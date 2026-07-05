@@ -7,6 +7,7 @@ import { useGameConfig } from "@/lib/use-game-config";
 import { Button } from "../_components/button";
 import { Card } from "../_components/card";
 import { GameGate } from "../_components/game-gate";
+import { BackgroundBlur } from "../_components/utils";
 
 export default function LudoLobby() {
 
@@ -88,9 +89,7 @@ export default function LudoLobby() {
         </div>
 
         {/* Background Orbs */}
-        <div className="absolute top-[-20%] left-[-10%] w-[60%] aspect-square rounded-full bg-red-900/10 dark:bg-red-900/20 blur-[120px] pointer-events-none" />
-        <div className="absolute bottom-[-20%] right-[-10%] w-[60%] aspect-square rounded-full bg-blue-900/10 dark:bg-blue-900/20 blur-[120px] pointer-events-none" />
-
+      <BackgroundBlur/>
         <div className="w-full max-w-5xl z-10 space-y-12">
           {/* Header */}
           <div className="text-center space-y-4">

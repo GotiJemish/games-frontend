@@ -8,6 +8,7 @@ import {
   MessageSquare, AlertCircle, Sparkles, Award, Shield, Star,
   Link
 } from "lucide-react";
+import { BackgroundBlur } from "@/app/_components/utils";
 
 // Track coordinate points around the Ludo board (0-51)
 const TRACK_COORDINATES: [number, number][] = [
@@ -460,9 +461,7 @@ export default function LudoAIPage() {
   return (
     <main className="min-h-screen bg-background text-foreground flex items-center justify-center p-4 md:p-8 transition-colors duration-300 relative overflow-x-hidden">
       {/* Glow Orbs */}
-      <div className="absolute top-[-20%] left-[-10%] w-[60%] aspect-square rounded-full bg-red-900/10 dark:bg-red-900/20 blur-[120px] pointer-events-none z-0" />
-      <div className="absolute bottom-[-20%] right-[-10%] w-[60%] aspect-square rounded-full bg-blue-900/10 dark:bg-blue-900/20 blur-[120px] pointer-events-none z-0" />
-
+ <BackgroundBlur/>
       {!isJoined ? (
         <div className="w-full max-w-md bg-white dark:bg-zinc-900/80 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 shadow-xl dark:shadow-2xl relative z-10 transition-colors duration-300">
           <div className="text-center mb-6">

@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import api from "@/lib/axios";
 import { useTheme } from "@/lib/use-theme";
 import { User, Play, Award, Shield, Send } from "lucide-react";
+import { BackgroundBlur } from "@/app/_components/utils";
 
 interface GamePlayer { username: string; color: string; }
 interface GameState {
@@ -175,9 +176,7 @@ export default function CheckersAI() {
 
   return (
     <main className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-4 md:p-8 transition-colors duration-300 relative overflow-hidden">
-      <div className="absolute top-[-20%] left-[-10%] w-[60%] aspect-square rounded-full bg-red-900/10 dark:bg-red-900/20 blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-20%] right-[-10%] w-[60%] aspect-square rounded-full bg-amber-900/10 dark:bg-amber-900/20 blur-[120px] pointer-events-none" />
-
+     <BackgroundBlur/>
       {errorMsg && (
         <div className="fixed bottom-6 left-6 z-50 bg-red-500 text-white font-semibold py-3 px-6 rounded-2xl shadow-xl animate-bounce flex items-center gap-2">
           <span>{errorMsg}</span>
