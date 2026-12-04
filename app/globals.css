@@ -2,17 +2,22 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  
-  --card: #ffffff;
-  --card-foreground: #1e293b;
-  
-  --muted: #64748b;
-  --border: #e2e8f0;
-  
-  --accent: #4f46e5;
-  
+  --background: #e7eff8;
+  --foreground: #09111e;
+
+  --card: #f8fbff;
+  --card-foreground: #0f172a;
+
+  --muted: #51647d;
+  --border: #b6cbe3;
+
+  --accent: #0284c7;
+
+  --surface-highlight: rgba(255, 255, 255, 0.95);
+  --surface-edge: #9fb7d3;
+  --surface-shadow: rgba(8, 35, 68, 0.18);
+  --hud-glow: rgba(6, 182, 212, 0.22);
+
   color-scheme: light;
 }
 
@@ -24,30 +29,59 @@
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-accent: var(--accent);
-  
+
+  --color-zinc-150: #eceef1;
+  --color-zinc-250: #dcdde2;
+  --color-zinc-350: #b8bcc6;
+  --color-zinc-450: #8a919e;
+  --color-zinc-550: #626975;
+  --color-zinc-650: #484e58;
+  --color-zinc-850: #1f2026;
+
+  --color-indigo-550: #5850ec;
+  --color-indigo-650: #463acb;
+  --color-purple-550: #9d4edd;
+  --color-purple-650: #7e22ce;
+  --color-blue-550: #2f75f5;
+  --color-blue-650: #1e56d9;
+  --color-teal-550: #10a597;
+  --color-orange-550: #f26419;
+  --color-emerald-450: #20cb88;
+  --color-rose-650: #d61f4d;
+  --color-violet-650: #6d28d9;
+  --color-red-550: #e53535;
+  --color-red-650: #c81e1e;
+  --color-amber-550: #e58a08;
+  --color-cyan-550: #0ea5c6;
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 .dark {
-  --background: #0b0f19;
-  --foreground: #f1f5f9;
-  
-  --card: #121826;
+  --background: #030712;
+  --foreground: #ecfeff;
+
+  --card: #081122;
   --card-foreground: #e2e8f0;
-  
-  --muted: #94a3b8;
-  --border: #1e293b;
-  
-  --accent: #6366f1;
-  
+
+  --muted: #7dd3fc;
+  --border: #172b4d;
+
+  --accent: #06b6d4;
+
+  --surface-highlight: rgba(34, 211, 238, 0.14);
+  --surface-edge: #02050d;
+  --surface-shadow: rgba(0, 0, 0, 0.72);
+  --hud-glow: rgba(6, 182, 212, 0.28);
+
   color-scheme: dark;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
 }
 
 /* Custom Scrollbars */
@@ -97,28 +131,146 @@ body {
   background-clip: padding-box;
 }
 
-/* Minimalist Sharp-Edge Design Overrides */
+/* Crisp Architectural Radii (Restrained, never overly rounded) */
 .rounded,
 .rounded-xs,
-.rounded-sm,
+.rounded-sm {
+  border-radius: 3px !important;
+}
+
 .rounded-md,
 .rounded-lg,
-.rounded-xl,
+.rounded-xl {
+  border-radius: 5px !important;
+}
+
 .rounded-2xl,
 .rounded-3xl,
 .rounded-4xl {
-  border-radius: 0px !important;
+  border-radius: 6px !important;
 }
 
-/* Flat Minimalist Shadows Override */
-.shadow,
-.shadow-sm,
-.shadow-md,
-.shadow-lg,
-.shadow-xl,
-.shadow-2xl {
-  box-shadow: none !important;
-  border-width: 1px;
+/* Futuristic 3D Perspective Grid & Cyber HUD Utilities */
+.arcade-3d-grid {
+  background-image:
+    linear-gradient(to right, rgba(6, 182, 212, 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(6, 182, 212, 0.11) 1px, transparent 1px),
+    radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.14), transparent 60%);
+  background-size: 40px 40px, 40px 40px, 100% 100%;
+  mask-image: radial-gradient(ellipse 85% 70% at 50% 35%, #000 40%, transparent 100%);
+}
+
+.dark .arcade-3d-grid {
+  background-image:
+    linear-gradient(to right, rgba(34, 211, 238, 0.13) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(99, 102, 241, 0.13) 1px, transparent 1px),
+    radial-gradient(circle at 50% 0%, rgba(6, 182, 212, 0.2), transparent 60%);
+}
+
+.hud-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(6, 182, 212, 0.03) 0px,
+    rgba(6, 182, 212, 0.03) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+.surface-3d {
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight),
+    0 3px 0 0 var(--surface-edge),
+    0 14px 28px -10px var(--surface-shadow),
+    0 0 22px -12px var(--hud-glow);
+}
+
+.surface-3d-inset {
+  box-shadow:
+    inset 0 2px 6px rgba(8, 35, 68, 0.15),
+    inset 0 1px 0 rgba(6, 182, 212, 0.12),
+    0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.dark .surface-3d-inset {
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.8),
+    inset 0 0 10px rgba(6, 182, 212, 0.08),
+    0 1px 0 rgba(34, 211, 238, 0.12);
+}
+
+.btn-3d {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 4px 0 0 rgba(8, 35, 68, 0.34),
+    0 10px 18px -6px rgba(6, 182, 212, 0.25);
+  transform: translateY(0);
+}
+
+.dark .btn-3d {
+  box-shadow:
+    inset 0 1px 0 rgba(165, 243, 252, 0.3),
+    0 4px 0 0 rgba(2, 6, 23, 0.92),
+    0 10px 22px -6px rgba(6, 182, 212, 0.3);
+}
+
+.btn-3d:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 5px 0 0 rgba(8, 35, 68, 0.36),
+    0 14px 24px -5px rgba(6, 182, 212, 0.38);
+}
+
+.dark .btn-3d:hover:not(:disabled) {
+  box-shadow:
+    inset 0 1px 0 rgba(165, 243, 252, 0.4),
+    0 5px 0 0 rgba(2, 6, 23, 0.96),
+    0 14px 26px -5px rgba(34, 211, 238, 0.42);
+}
+
+.btn-3d:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 1px 0 0 rgba(8, 35, 68, 0.38),
+    0 3px 8px -2px rgba(6, 182, 212, 0.2);
+}
+
+/* 3D Rotating Holographic Cube */
+@keyframes hero-cube-float {
+  0%, 100% {
+    transform: rotateX(-20deg) rotateY(28deg) translateY(0px);
+  }
+  50% {
+    transform: rotateX(-12deg) rotateY(48deg) translateY(-7px);
+  }
+}
+
+.hero-cube-scene {
+  perspective: 750px;
+}
+
+.hero-cube {
+  width: 64px;
+  height: 64px;
+  position: relative;
+  transform-style: preserve-3d;
+  animation: hero-cube-float 5.2s ease-in-out infinite;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 12px 22px rgba(6, 182, 212, 0.32));
+}
+
+.hero-cube-scene:hover .hero-cube {
+  animation-play-state: paused;
+  transform: rotateX(-14deg) rotateY(215deg) scale(1.07);
+}
+
+.hero-cube-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+  backface-visibility: visible;
 }
 
 /* Premium Dice Roll Keyframe Animation */

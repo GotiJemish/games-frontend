@@ -3,7 +3,7 @@ import axios from 'axios';
 // Create a configured axios instance
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/',
-  timeout: 5000, // 5s timeout — fail fast instead of hanging
+  timeout: 15000, // 15s timeout to accommodate remote/serverless DB cold starts
   headers: {
     'Content-Type': 'application/json',
   },

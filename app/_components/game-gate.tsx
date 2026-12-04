@@ -17,7 +17,7 @@ export function GameGate({ config, loading, children }: GameGateProps) {
   if (!loading && config && !config.is_public) {
     return (
       <main className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-4">
-        <div className="w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 text-center shadow-xl">
+        <div className="w-full max-w-md bg-white/95 dark:bg-[#081122]/95 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-8 text-center surface-3d backdrop-blur-xl">
           <Shield className="w-12 h-12 text-red-500 mx-auto mb-4" />
           <h1 className="text-2xl font-black mb-2 text-zinc-900 dark:text-white">Game Closed</h1>
           <p className="text-zinc-505 dark:text-zinc-400 text-sm mb-6">

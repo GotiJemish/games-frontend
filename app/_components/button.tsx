@@ -21,20 +21,20 @@ export function Button({
   disabled,
   ...props
 }: ButtonProps) {
-  const baseStyles = "inline-flex items-center justify-center font-bold transition-all duration-200 select-none outline-none active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100";
+  const baseStyles = "inline-flex items-center justify-center font-bold tracking-wide transition-all duration-150 select-none outline-none disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none";
 
   const variants = {
-    primary: "bg-gradient-to-r from-indigo-650 to-purple-650 hover:opacity-95 text-white shadow-md shadow-indigo-500/10 cursor-pointer border border-transparent",
-    secondary: "bg-zinc-900 border border-zinc-800 hover:bg-zinc-850 hover:border-zinc-700/60 text-zinc-200 cursor-pointer",
-    outline: "bg-transparent border border-zinc-800 hover:border-zinc-700 hover:bg-zinc-900/40 text-zinc-300 cursor-pointer",
-    danger: "bg-gradient-to-r from-red-600 to-rose-650 hover:opacity-95 text-white shadow-md cursor-pointer border border-transparent",
-    ghost: "bg-transparent hover:bg-zinc-900/60 text-zinc-450 hover:text-zinc-200 cursor-pointer"
+    primary: "bg-gradient-to-b from-cyan-500 via-sky-600 to-indigo-700 hover:from-cyan-400 hover:to-indigo-600 text-white border border-cyan-300/50 border-b-indigo-950/80 btn-3d cursor-pointer",
+    secondary: "bg-gradient-to-b from-white to-slate-100 dark:from-slate-900 dark:to-slate-950 border border-slate-300 dark:border-cyan-500/30 hover:border-cyan-500/70 dark:hover:border-cyan-400/70 text-slate-800 dark:text-cyan-50 btn-3d cursor-pointer",
+    outline: "bg-white/40 dark:bg-slate-950/60 border border-slate-300 dark:border-cyan-500/30 hover:border-cyan-500/70 hover:bg-cyan-500/5 text-slate-700 dark:text-cyan-100 shadow-sm active:translate-y-[1px] cursor-pointer",
+    danger: "bg-gradient-to-b from-rose-500 via-red-600 to-rose-800 hover:from-rose-400 hover:to-red-600 text-white border border-rose-300/40 border-b-rose-950/80 btn-3d cursor-pointer",
+    ghost: "bg-transparent border border-transparent hover:bg-cyan-500/10 text-slate-600 dark:text-cyan-300/70 hover:text-cyan-700 dark:hover:text-cyan-200 active:translate-y-[1px] cursor-pointer"
   };
 
   const sizes = {
-    sm: "px-3.5 py-2 text-[10px] tracking-wider uppercase rounded-xl",
-    md: "px-4.5 py-3 text-xs rounded-xl",
-    lg: "px-6 py-3.5 text-sm rounded-2xl"
+    sm: "px-3.5 py-2 text-[11px] tracking-wider uppercase rounded-[4px]",
+    md: "px-4.5 py-2.5 text-xs rounded-[4px]",
+    lg: "px-6 py-3.5 text-sm rounded-[5px]"
   };
 
   return (

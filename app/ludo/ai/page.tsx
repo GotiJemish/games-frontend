@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import Link from "next/link";
 import api from "@/lib/axios";
 import { Dice } from "@/app/_components/dice";
 import {
-  User, ArrowLeft, Play, Check, LogOut, Send,
-  MessageSquare, AlertCircle, Sparkles, Award, Shield, Star,
-  Link
+  User, ArrowLeft, Play, Check, LogOut,
+  AlertCircle, Sparkles, Shield, Star
 } from "lucide-react";
 import { BackgroundBlur } from "@/app/_components/utils";
 
@@ -45,34 +45,42 @@ const STARTING_TRACK_INDICES: Record<string, number> = {
 
 const SAFE_TRACK_INDICES = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
 
-const COLOR_THEMES: Record<string, { bg: string; text: string; border: string; token: string; hover: string }> = {
+const COLOR_THEMES: Record<string, { bg: string; text: string; border: string; token: string; hover: string; tint: string; ring: string }> = {
   RED: { 
     bg: "bg-red-600", 
-    text: "text-red-600 dark:text-red-500", 
+    text: "text-red-600 dark:text-red-400", 
     border: "border-red-500",
     token: "bg-red-500 shadow-red-500/50 hover:shadow-red-500/80", 
-    hover: "hover:bg-red-600" 
+    hover: "hover:bg-red-600",
+    tint: "bg-red-500/12",
+    ring: "ring-red-500/50"
   },
   GREEN: { 
     bg: "bg-emerald-600", 
-    text: "text-emerald-650 dark:text-emerald-500", 
+    text: "text-emerald-600 dark:text-emerald-400", 
     border: "border-emerald-500",
     token: "bg-emerald-500 shadow-emerald-500/50 hover:shadow-emerald-500/80", 
-    hover: "hover:bg-emerald-600" 
+    hover: "hover:bg-emerald-600",
+    tint: "bg-emerald-500/12",
+    ring: "ring-emerald-500/50"
   },
   YELLOW: { 
     bg: "bg-amber-500", 
-    text: "text-amber-600 dark:text-amber-500", 
+    text: "text-amber-600 dark:text-amber-400", 
     border: "border-amber-500",
     token: "bg-amber-400 text-zinc-950 shadow-amber-400/50 hover:shadow-amber-400/80", 
-    hover: "hover:bg-amber-500" 
+    hover: "hover:bg-amber-500",
+    tint: "bg-amber-500/12",
+    ring: "ring-amber-500/50"
   },
   BLUE: { 
     bg: "bg-blue-600", 
-    text: "text-blue-600 dark:text-blue-500", 
+    text: "text-blue-600 dark:text-blue-400", 
     border: "border-blue-500",
     token: "bg-blue-500 shadow-blue-500/50 hover:shadow-blue-500/80", 
-    hover: "hover:bg-blue-600" 
+    hover: "hover:bg-blue-600",
+    tint: "bg-blue-500/12",
+    ring: "ring-blue-500/50"
   }
 };
 
@@ -104,7 +112,6 @@ export default function LudoAIPage() {
   // Setup state
   const [username, setUsername] = useState("");
   const [color, setColor] = useState("RED");
-  const [gameId, setGameId] = useState("");
   const [isJoined, setIsJoined] = useState(false);
 
   // Gameplay state
@@ -113,22 +120,31 @@ export default function LudoAIPage() {
   const [chatInput, setChatInput] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [isRolling, setIsRolling] = useState(false);
+  const [isStartingMatch, setIsStartingMatch] = useState(false);
+  const [isActionPending, setIsActionPending] = useState(false);
+  const [isWsConnected, setIsWsConnected] = useState(false);
 
   const wsRef = useRef<WebSocket | null>(null);
-  const chatBottomRef = useRef<HTMLDivElement | null>(null);
+  const pendingWsMessagesRef = useRef<string[]>([]);
+  const intentionalLeaveRef = useRef(false);
+  const logContainerRef = useRef<HTMLDivElement | null>(null);
 
   // Resolve API Base URL
   const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/";
   const httpUrl = apiBaseUrl.endsWith("/") ? apiBaseUrl : `${apiBaseUrl}/`;
 
-  // Autoscroll logs/chat
+  // Autoscroll logs inside container without scrolling window
   useEffect(() => {
-    chatBottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (logContainerRef.current) {
+      logContainerRef.current.scrollTop = logContainerRef.current.scrollHeight;
+    }
   }, [chatMessages]);
 
   // WS Connect
   const connectWebSocket = (gId: string, uName: string) => {
     if (wsRef.current) wsRef.current.close();
+    pendingWsMessagesRef.current = [];
+    setIsWsConnected(false);
 
     const wsProto = httpUrl.startsWith("https") ? "wss:" : "ws:";
     const cleanHost = httpUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -136,17 +152,25 @@ export default function LudoAIPage() {
 
     const ws = new WebSocket(wsUrl);
     wsRef.current = ws;
+    intentionalLeaveRef.current = false;
 
     ws.onopen = () => {
       setErrorMsg("");
+      setIsWsConnected(true);
+      while (pendingWsMessagesRef.current.length > 0 && ws.readyState === WebSocket.OPEN) {
+        const queued = pendingWsMessagesRef.current.shift();
+        if (queued) ws.send(queued);
+      }
     };
 
     ws.onmessage = (event) => {
       const data = JSON.parse(event.data);
       if (data.type === "state") {
         setOnlineGame(data.game);
+        setIsActionPending(false);
       } else if (data.type === "roll") {
         setOnlineGame(data.game);
+        setIsActionPending(false);
         setChatMessages(prev => [...prev, {
           type: "roll",
           username: data.username,
@@ -155,6 +179,7 @@ export default function LudoAIPage() {
         }]);
       } else if (data.type === "move") {
         setOnlineGame(data.game);
+        setIsActionPending(false);
         setChatMessages(prev => [...prev, {
           type: "move",
           username: data.username,
@@ -174,19 +199,43 @@ export default function LudoAIPage() {
           message: data.message
         }]);
       } else if (data.type === "error") {
+        setIsActionPending(false);
         setErrorMsg(data.message);
         setTimeout(() => setErrorMsg(""), 4000);
       }
     };
 
     ws.onclose = () => {
-      setIsJoined(false);
-      setOnlineGame(null);
+      pendingWsMessagesRef.current = [];
+      setIsWsConnected(false);
+      setIsActionPending(false);
+      if (intentionalLeaveRef.current) {
+        setIsJoined(false);
+        setOnlineGame(null);
+      } else {
+        setErrorMsg("Connection lost. Exit and start a new match if needed.");
+      }
     };
+  };
+
+  const sendWsPayload = (payload: Record<string, unknown>) => {
+    const ws = wsRef.current;
+    if (!ws) return;
+    const serialized = JSON.stringify(payload);
+    if (ws.readyState === WebSocket.OPEN) {
+      ws.send(serialized);
+    } else if (ws.readyState === WebSocket.CONNECTING) {
+      pendingWsMessagesRef.current.push(serialized);
+    } else {
+      setErrorMsg("WebSocket disconnected. Please rejoin the match.");
+    }
   };
 
   const handlePlayVsComputer = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isStartingMatch) return;
+    setIsStartingMatch(true);
+
     const uName = username.trim() || "Player";
     const myCol = color || "RED";
     
@@ -212,44 +261,51 @@ export default function LudoAIPage() {
       const startRes = await api.post(`games/${gId}/start`);
       
       setOnlineGame(startRes.data);
-      setGameId(gId);
       setIsJoined(true);
       connectWebSocket(gId, uName);
     } catch (err: any) {
       setErrorMsg(err.response?.data?.detail || "Failed to start bot match");
       setTimeout(() => setErrorMsg(""), 4000);
+    } finally {
+      setIsStartingMatch(false);
     }
   };
 
   const handleRollDice = () => {
-    if (!wsRef.current || !onlineGame) return;
+    if (!wsRef.current || !onlineGame || isRolling || isActionPending) return;
     setIsRolling(true);
+    setIsActionPending(true);
     setTimeout(() => {
-      wsRef.current?.send(JSON.stringify({ action: "roll_dice" }));
+      sendWsPayload({ action: "roll_dice" });
       setIsRolling(false);
-    }, 800);
+    }, 650);
   };
 
   const handleMoveToken = (tokenIdx: number) => {
-    if (!wsRef.current || !onlineGame) return;
-    wsRef.current.send(JSON.stringify({
+    if (!wsRef.current || !onlineGame || isActionPending) return;
+    setIsActionPending(true);
+    sendWsPayload({
       action: "move_token",
       token_idx: tokenIdx
-    }));
+    });
   };
 
   const handleSendChat = (e: React.FormEvent) => {
     e.preventDefault();
     if (!wsRef.current || !chatInput.trim()) return;
 
-    wsRef.current.send(JSON.stringify({
+    sendWsPayload({
       action: "chat",
       message: chatInput.trim()
-    }));
+    });
     setChatInput("");
   };
 
   const handleLeaveGame = () => {
+    intentionalLeaveRef.current = true;
+    pendingWsMessagesRef.current = [];
+    setIsWsConnected(false);
+    setIsActionPending(false);
     if (wsRef.current) wsRef.current.close();
     setIsJoined(false);
     setOnlineGame(null);
@@ -262,7 +318,7 @@ export default function LudoAIPage() {
   const isMyTurn = game?.status === "playing" && game?.current_turn === myColor;
 
   const getEligibleMoves = (col: string, tokens: number[], roll: number | null): number[] => {
-    if (roll === null) return [];
+    if (roll === null || !Array.isArray(tokens)) return [];
     const eligible: number[] = [];
     tokens.forEach((pos, idx) => {
       if (pos === 56) return;
@@ -285,6 +341,7 @@ export default function LudoAIPage() {
     if (!game || game.status === "waiting") return cells;
 
     Object.entries(game.board_state).forEach(([color, tokens]) => {
+      if (!Array.isArray(tokens)) return;
       tokens.forEach((stepCount, tokenIdx) => {
         if (stepCount === -1 || stepCount === 56) return;
 
@@ -318,6 +375,7 @@ export default function LudoAIPage() {
     if (!game || game.status === "waiting") return home;
 
     Object.entries(game.board_state).forEach(([color, tokens]) => {
+      if (!Array.isArray(tokens) || !home[color]) return;
       tokens.forEach((stepCount, tokenIdx) => {
         if (stepCount === 56) {
           home[color].push({ tokenIdx });
@@ -361,38 +419,38 @@ export default function LudoAIPage() {
     const key = `${r}_${c}`;
     const cellTokens = tokensByCell[key] || [];
 
-    let cellBg = "bg-white dark:bg-zinc-900 border border-zinc-250 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400";
+    let cellBg = "bg-white dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400";
     let isStar = false;
     let label = "";
 
     if (SAFE_TRACK_INDICES.has(TRACK_COORDINATES.findIndex(coord => coord[0] === r && coord[1] === c))) {
       isStar = true;
-      cellBg = "bg-[#f5f5f5] dark:bg-zinc-850 border border-zinc-300 dark:border-zinc-700 text-zinc-405 dark:text-zinc-400";
+      cellBg = "bg-slate-100 dark:bg-slate-800/90 border border-slate-300 dark:border-cyan-500/30 text-slate-500 dark:text-cyan-300";
     }
 
     if (r === 6 && c === 1) {
-      cellBg = "bg-red-600 dark:bg-red-500 border border-red-700 dark:border-red-600 text-white font-extrabold";
+      cellBg = "bg-red-600 dark:bg-red-500 border border-red-700 dark:border-red-400 text-white font-extrabold";
       label = "➔";
     } else if (r === 7 && c >= 1 && c <= 5) {
-      cellBg = "bg-red-500 border border-red-200 dark:border-red-500/30 text-white";
+      cellBg = "bg-red-500/90 border border-red-300/60 dark:border-red-400/40 text-white";
     }
     else if (r === 1 && c === 8) {
-      cellBg = "bg-emerald-600 dark:bg-emerald-500 border border-emerald-700 dark:border-emerald-600 text-white font-extrabold";
+      cellBg = "bg-emerald-600 dark:bg-emerald-500 border border-emerald-700 dark:border-emerald-400 text-white font-extrabold";
       label = "↓";
     } else if (c === 7 && r >= 1 && r <= 5) {
-      cellBg = "bg-emerald-500 border border-emerald-250 dark:border-emerald-500/30 text-white";
+      cellBg = "bg-emerald-500/90 border border-emerald-300/60 dark:border-emerald-400/40 text-white";
     }
     else if (r === 8 && c === 13) {
-      cellBg = "bg-amber-500 dark:bg-amber-400 border border-amber-600 dark:border-amber-500 text-zinc-950 font-extrabold";
+      cellBg = "bg-amber-500 dark:bg-amber-400 border border-amber-600 dark:border-amber-300 text-slate-950 font-extrabold";
       label = "←";
     } else if (r === 7 && c >= 9 && c <= 13) {
-      cellBg = "bg-amber-500 border border-amber-250 dark:border-amber-500/30 text-zinc-955";
+      cellBg = "bg-amber-400/90 border border-amber-300/60 dark:border-amber-300/40 text-slate-950";
     }
     else if (r === 13 && c === 6) {
-      cellBg = "bg-blue-600 dark:bg-blue-500 border border-blue-700 dark:border-blue-600 text-white font-extrabold";
+      cellBg = "bg-blue-600 dark:bg-blue-500 border border-blue-700 dark:border-blue-400 text-white font-extrabold";
       label = "↑";
     } else if (c === 7 && r >= 9 && r <= 13) {
-      cellBg = "bg-blue-500 border border-blue-250 dark:border-blue-500/30 text-white";
+      cellBg = "bg-blue-500/90 border border-blue-300/60 dark:border-blue-400/40 text-white";
     }
 
     return (
@@ -424,23 +482,26 @@ export default function LudoAIPage() {
   const renderYard = (yardColor: string, colStart: number, rowStart: number) => {
     const themeInfo = COLOR_THEMES[yardColor];
     const isYardOwner = myColor === yardColor;
+    const isActiveTurn = game?.status === "playing" && game?.current_turn === yardColor;
 
     return (
       <div 
         style={{ gridColumn: `${colStart} / span 6`, gridRow: `${rowStart} / span 6` }}
-        className={`bg-slate-100/90 dark:bg-zinc-950/60 border-2 ${themeInfo.border} rounded-2xl relative flex items-center justify-center p-3 transition-all duration-300 shadow-lg`}
+        className={`bg-slate-100/95 dark:bg-[#071021]/90 border-2 ${themeInfo.border} ${isActiveTurn ? `ring-2 ${themeInfo.ring} shadow-[0_0_20px_-4px_rgba(6,182,212,0.45)]` : ""} rounded-[5px] relative flex items-center justify-center p-2.5 md:p-3 transition-all duration-300`}
       >
-        <div className={`absolute top-2 left-3 text-xs font-bold tracking-widest ${themeInfo.text}`}>
-          {yardColor} {isYardOwner && "(ACTIVE)"}
+        <div className={`absolute top-1.5 left-2.5 font-mono text-[10px] font-bold uppercase tracking-widest flex items-center gap-1.5 ${themeInfo.text}`}>
+          <span>{yardColor}</span>
+          {isYardOwner && <span className="opacity-75">(YOU)</span>}
+          {isActiveTurn && <span className="w-1.5 h-1.5 rounded-full bg-current animate-ping" />}
         </div>
         
-        <div className={`w-3/4 h-3/4 rounded-xl border border-zinc-200 dark:border-zinc-800 grid grid-cols-2 grid-rows-2 gap-3 p-3 bg-white dark:bg-zinc-900/90 shadow-inner`}>
+        <div className="w-3/4 h-3/4 rounded-[4px] border border-slate-300 dark:border-slate-700/80 grid grid-cols-2 grid-rows-2 gap-2.5 md:gap-3 p-2.5 md:p-3 bg-white dark:bg-slate-900/95 surface-3d-inset">
           {YARD_SEAT_OFFSETS.map((seatIdx) => {
             const hasToken = game?.board_state[yardColor]?.[seatIdx] === -1;
             return (
               <div 
                 key={seatIdx} 
-                className="bg-slate-55/60 dark:bg-zinc-950/90 border border-zinc-200 dark:border-zinc-850 border-dashed rounded-full flex items-center justify-center aspect-square shadow-inner"
+                className="bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-slate-700/80 border-dashed rounded-full flex items-center justify-center aspect-square shadow-inner"
               >
                 {hasToken && (
                   <Token 
@@ -459,23 +520,25 @@ export default function LudoAIPage() {
   };
 
   return (
-    <main className="min-h-screen bg-background text-foreground flex items-center justify-center p-4 md:p-8 transition-colors duration-300 relative overflow-x-hidden">
+    <main className="flex-1 w-full bg-background text-foreground flex items-center justify-center px-4 py-4 md:px-6 transition-colors duration-300 relative overflow-hidden">
+      <div className="absolute inset-0 arcade-3d-grid pointer-events-none" />
+      <div className="absolute inset-0 hud-scanlines pointer-events-none opacity-50" />
       {/* Glow Orbs */}
- <BackgroundBlur/>
+      <BackgroundBlur/>
       {!isJoined ? (
-        <div className="w-full max-w-md bg-white dark:bg-zinc-900/80 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 shadow-xl dark:shadow-2xl relative z-10 transition-colors duration-300">
+        <div className="w-full max-w-md bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-8 surface-3d relative z-10 transition-colors duration-300">
           <div className="text-center mb-6">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-red-650 text-white shadow-xl shadow-red-600/35 mb-4">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-[5px] bg-gradient-to-b from-rose-500 to-red-700 text-white border border-rose-300/40 shadow-[0_4px_0_#881337,0_12px_24px_-4px_rgba(225,29,72,0.4)] mb-4">
               <Shield className="w-8 h-8" />
             </div>
-            <h1 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-red-600 dark:from-red-300 via-amber-500 dark:via-zinc-400 to-blue-600 dark:to-blue-300 bg-clip-text text-transparent">
+            <h1 className="text-3xl font-black tracking-tight bg-gradient-to-r from-rose-600 dark:from-rose-400 via-amber-500 dark:via-amber-300 to-cyan-600 dark:to-cyan-400 bg-clip-text text-transparent">
               Play vs. Computer
             </h1>
-            <p className="text-zinc-500 dark:text-zinc-400 text-sm mt-1">Single Player Ludo Bot Match</p>
+            <p className="text-slate-500 dark:text-slate-400 font-mono text-[11px] uppercase tracking-wider mt-1">Single Player // Ludo Bot Arena</p>
           </div>
 
           {errorMsg && (
-            <div className="bg-red-500/15 dark:bg-red-500/10 border border-red-500/20 text-red-650 dark:text-red-400 p-4 rounded-xl flex items-start gap-3 mb-6 text-sm">
+            <div className="bg-red-500/15 dark:bg-red-500/10 border border-red-500/25 text-red-600 dark:text-red-400 p-4 rounded-[4px] flex items-start gap-3 mb-6 text-sm">
               <AlertCircle className="w-5 h-5 shrink-0 text-red-600 dark:text-red-500" />
               <span>{errorMsg}</span>
             </div>
@@ -483,7 +546,7 @@ export default function LudoAIPage() {
 
           <form onSubmit={handlePlayVsComputer} className="space-y-6">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">Username</label>
+              <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-cyan-400/80 mb-2">Username</label>
               <div className="relative">
                 <input
                   type="text"
@@ -491,24 +554,24 @@ export default function LudoAIPage() {
                   placeholder="Enter your name"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-250 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-red-550/50 pl-10 text-zinc-900 dark:text-zinc-100 transition-colors duration-300"
+                  className="w-full bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500/40 pl-10 text-slate-900 dark:text-cyan-50 surface-3d-inset transition-all"
                 />
-                <User className="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-3.5 top-3.5" />
+                <User className="w-4 h-4 text-slate-400 dark:text-cyan-400/70 absolute left-3.5 top-3.5" />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">Your Color</label>
+              <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-cyan-400/80 mb-2">Your Color</label>
               <div className="grid grid-cols-4 gap-2">
                 {Object.keys(COLOR_THEMES).map((c) => (
                   <button
                     key={c}
                     type="button"
                     onClick={() => setColor(c)}
-                    className={`py-3 rounded-xl border text-xs font-bold tracking-wider transition-all cursor-pointer
+                    className={`py-3 rounded-[4px] border font-mono text-xs font-bold tracking-wider transition-all cursor-pointer
                       ${color === c 
-                        ? `${COLOR_THEMES[c].bg} text-white border-transparent scale-105 shadow-lg` 
-                        : "bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 hover:border-zinc-350"
+                        ? `${COLOR_THEMES[c].bg} text-white border-white/40 btn-3d` 
+                        : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-slate-600 dark:text-slate-400 hover:border-cyan-500/50"
                       }
                     `}
                   >
@@ -522,25 +585,59 @@ export default function LudoAIPage() {
               <Link href="/ludo" className="flex-1">
                 <button
                   type="button"
-                  className="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-xl py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-zinc-700"
+                  className="w-full bg-gradient-to-b from-white to-slate-100 dark:from-slate-800 dark:to-slate-900 text-slate-800 dark:text-cyan-100 font-bold rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-slate-300 dark:border-cyan-500/30 btn-3d"
                 >
                   <ArrowLeft className="w-4 h-4" /> Back
                 </button>
               </Link>
               <button
                 type="submit"
-                className="flex-[2] bg-gradient-to-r from-red-600 to-amber-500 hover:opacity-95 text-white font-bold rounded-xl py-3.5 flex items-center justify-center gap-2 cursor-pointer shadow-lg active:scale-98 transition-all"
+                disabled={isStartingMatch}
+                className="flex-[2] bg-gradient-to-b from-rose-500 to-red-700 hover:brightness-110 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold font-mono text-xs uppercase tracking-wider rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer border border-rose-300/40 btn-3d transition-all"
               >
-                <Play className="w-4 h-4 fill-current" /> Play VS Bot
+                <Play className="w-4 h-4 fill-current" /> {isStartingMatch ? "Launching Match..." : "Play VS Bot"}
               </button>
             </div>
           </form>
         </div>
       ) : (
-        <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 relative z-10">
-          {/* Main Board Area */}
-          <div className="lg:col-span-8 flex items-center justify-center">
-            <div className="w-full max-w-[620px] aspect-square bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-4 md:p-6 shadow-xl dark:shadow-2xl relative transition-all">
+        <div className="w-full max-w-[1100px] mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_390px] xl:grid-cols-[minmax(0,1fr)_420px] gap-5 items-stretch relative z-10">
+          {/* Left / Center Stage: HUD Bar + 3D Board */}
+          <div className="flex flex-col items-center justify-center gap-2.5">
+            {/* Board Top HUD Bar */}
+            <div className="w-full max-w-[min(610px,calc(100vh-152px))] bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[5px] px-4 py-2.5 flex items-center justify-between gap-3 surface-3d backdrop-blur-xl">
+              <div className="flex items-center gap-2.5">
+                <span className="px-2 py-0.5 rounded-[3px] bg-cyan-500/15 border border-cyan-500/30 font-mono text-[10px] font-bold uppercase tracking-widest text-cyan-700 dark:text-cyan-300">
+                  LUDO // AI
+                </span>
+                {!isWsConnected && (
+                  <span className="font-mono text-[10px] text-amber-600 dark:text-amber-400 animate-pulse">
+                    SYNCING...
+                  </span>
+                )}
+                <span className="font-mono text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">
+                  ID: <strong className="text-slate-800 dark:text-cyan-100 select-all">{game?.id}</strong>
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2 font-mono text-xs font-bold">
+                {game?.status === "finished" ? (
+                  <span className="inline-flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
+                    <Sparkles className="w-3.5 h-3.5" /> WINNER: {game.winner}
+                  </span>
+                ) : (
+                  <>
+                    <span className={`w-2.5 h-2.5 rounded-full ${COLOR_THEMES[game?.current_turn || "RED"]?.bg} animate-pulse`} />
+                    <span className="text-slate-600 dark:text-slate-300 uppercase tracking-wider text-[11px]">
+                      TURN: <strong className={COLOR_THEMES[game?.current_turn || "RED"]?.text}>{game?.current_turn}</strong>
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* 3D Board Slab */}
+            <div className="w-full max-w-[min(610px,calc(100vh-152px))] aspect-square bg-white/95 dark:bg-[#081122]/95 border border-slate-300 dark:border-cyan-500/35 rounded-[6px] p-3 md:p-4 surface-3d relative transition-all">
               <div 
                 className="grid w-full h-full gap-0.5 md:gap-1"
                 style={{ 
@@ -575,15 +672,15 @@ export default function LudoAIPage() {
                 {/* Center Home Triangle */}
                 <div 
                   style={{ gridColumn: "7 / span 3", gridRow: "7 / span 3" }}
-                  className="relative w-full h-full border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-zinc-50 dark:bg-zinc-900 rounded-xl"
+                  className="relative w-full h-full border border-slate-300 dark:border-cyan-500/30 overflow-hidden bg-slate-100 dark:bg-slate-900 rounded-[4px]"
                 >
                   <div className="absolute inset-0 bg-red-600 dark:bg-red-500 border-r border-red-500/10" style={{ clipPath: "polygon(0% 0%, 50% 50%, 0% 100%)" }} />
                   <div className="absolute inset-0 bg-emerald-600 dark:bg-emerald-500 border-b border-emerald-500/10" style={{ clipPath: "polygon(0% 0%, 100% 0%, 50% 50%)" }} />
                   <div className="absolute inset-0 bg-amber-500 dark:bg-amber-400 border-l border-amber-500/10" style={{ clipPath: "polygon(100% 0%, 100% 100%, 50% 50%)" }} />
                   <div className="absolute inset-0 bg-blue-600 dark:bg-blue-500 border-t border-blue-500/10" style={{ clipPath: "polygon(0% 100%, 100% 100%, 50% 50%)" }} />
 
-                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-full z-15 flex items-center justify-center">
-                    <Check className="w-2.5 h-2.5 text-zinc-400 dark:text-zinc-500" />
+                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 bg-white dark:bg-slate-950 border border-slate-300 dark:border-cyan-400/40 rounded-full z-15 flex items-center justify-center shadow">
+                    <Check className="w-3 h-3 text-cyan-600 dark:text-cyan-400" />
                   </div>
 
                   {/* Finished Tokens */}
@@ -612,50 +709,55 @@ export default function LudoAIPage() {
             </div>
           </div>
 
-          {/* Right Panel */}
-          <div className="lg:col-span-4 flex flex-col space-y-6">
-            <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-lg backdrop-blur-md">
-              <div className="flex justify-between items-center mb-4">
-                <h2 className="text-lg font-extrabold text-zinc-900 dark:text-white flex items-center gap-2">
-                  <Shield className="w-5 h-5 text-red-500" /> Ludo Bot Match
+          {/* Right Desktop Command Deck */}
+          <div className="flex flex-col gap-4 lg:h-[min(662px,calc(100vh-100px))]">
+            {/* Control & Dice Panel */}
+            <div className="bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d backdrop-blur-xl shrink-0">
+              <div className="flex justify-between items-center pb-3 mb-4 border-b border-slate-200 dark:border-cyan-500/20">
+                <h2 className="text-base font-black tracking-tight text-slate-900 dark:text-cyan-50 flex items-center gap-2">
+                  <Shield className="w-4 h-4 text-rose-500" /> Command Deck
                 </h2>
                 <button
                   onClick={handleLeaveGame}
-                  className="p-2 hover:bg-red-500/10 text-zinc-400 hover:text-red-500 rounded-xl cursor-pointer transition-colors active:scale-95 flex items-center gap-1 text-xs font-bold"
+                  className="px-2.5 py-1.5 bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-600 dark:text-red-400 rounded-[4px] cursor-pointer transition-colors flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-wider"
                 >
-                  <LogOut className="w-4 h-4" /> Exit
+                  <LogOut className="w-3.5 h-3.5" /> Exit
                 </button>
               </div>
 
-              <div className="space-y-3.5 text-sm">
-                <div className="flex justify-between border-b border-zinc-150 dark:border-zinc-850 pb-2">
-                  <span className="text-zinc-400">Match ID:</span>
-                  <span className="font-mono font-bold text-zinc-850 dark:text-zinc-250 select-all">{game?.id}</span>
-                </div>
-                
-                {/* Players */}
-                <div className="space-y-1.5">
+              <div className="space-y-4 text-sm">
+                {/* 2x2 Desktop Player Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {game?.players.map((p) => {
                     const isTurn = game?.status === "playing" && game?.current_turn === p.color;
                     const isMe = p.username === username;
+                    const theme = COLOR_THEMES[p.color] || COLOR_THEMES.RED;
+                    const homeCount = Array.isArray(game?.board_state?.[p.color])
+                      ? game.board_state[p.color].filter((pos) => pos === 56).length
+                      : 0;
                     return (
                       <div 
                         key={p.username} 
-                        className={`flex items-center justify-between px-3 py-2 rounded-xl border transition-all duration-200
+                        className={`flex items-center justify-between px-3 py-2.5 rounded-[4px] border transition-all duration-200
                           ${isTurn 
-                            ? `${COLOR_THEMES[p.color].border} bg-${p.color.toLowerCase()}-500/5 ring-1 ring-${p.color.toLowerCase()}-500/10` 
-                            : "bg-zinc-50/60 dark:bg-zinc-950/60 border-zinc-200 dark:border-zinc-850"
+                            ? `${theme.border} ${theme.tint} ring-1 ${theme.ring}` 
+                            : "bg-slate-50 dark:bg-[#040914] border-slate-200 dark:border-slate-800"
                           }
                         `}
                       >
-                        <div className="flex items-center gap-2">
-                          <span className={`w-3 h-3 rounded-full ${COLOR_THEMES[p.color].bg} shadow-sm`} />
-                          <span className={`text-xs font-medium ${isMe ? "text-zinc-900 dark:text-zinc-100 font-semibold" : "text-zinc-650 dark:text-zinc-300"}`}>
-                            {p.username} {isMe && "(You)"}
-                          </span>
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${theme.bg} shadow-sm`} />
+                          <div className="min-w-0">
+                            <p className={`text-xs truncate ${isMe ? "text-slate-900 dark:text-cyan-50 font-bold" : "text-slate-700 dark:text-slate-300 font-medium"}`}>
+                              {p.username} {isMe && "(You)"}
+                            </p>
+                            <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
+                              Home: {homeCount}/4
+                            </p>
+                          </div>
                         </div>
                         {isTurn && (
-                          <span className={`text-[9px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md ${COLOR_THEMES[p.color].bg} text-white animate-pulse`}>
+                          <span className={`font-mono text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-[3px] ${theme.bg} text-white animate-pulse shrink-0`}>
                             Turn
                           </span>
                         )}
@@ -664,19 +766,23 @@ export default function LudoAIPage() {
                   })}
                 </div>
 
-                <div className="flex items-center justify-between bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-850 p-4 rounded-2xl gap-4 mt-4">
+                {/* Recessed Dice Dock */}
+                <div className="flex items-center justify-between bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 px-4 py-3 rounded-[5px] surface-3d-inset gap-4">
                   <div className="flex-1">
+                    <div className="font-mono text-[10px] uppercase tracking-widest text-slate-400 dark:text-cyan-400/70 mb-1">
+                      Dice Control
+                    </div>
                     {game?.status === "finished" ? (
                       <div className="text-amber-600 dark:text-amber-400 font-extrabold text-sm flex items-center gap-1.5 animate-pulse">
                         <Sparkles className="w-4 h-4" /> {game?.winner} Wins!
                       </div>
                     ) : isMyTurn ? (
-                      <div className="text-red-650 dark:text-red-400 font-bold text-sm">
-                        {game?.has_rolled ? "Select token to move" : "Your Turn: Roll!"}
+                      <div className="text-rose-600 dark:text-rose-400 font-bold text-sm">
+                        {game?.has_rolled ? "Select a glowing token" : "Your Turn — Click Dice to Roll"}
                       </div>
                     ) : (
-                      <div className="text-zinc-550 dark:text-zinc-400 text-sm">
-                        Waiting for <span className="font-semibold text-zinc-700 dark:text-zinc-200">{game?.current_turn}</span>
+                      <div className="text-slate-500 dark:text-slate-400 text-xs font-mono">
+                        Waiting for <span className="font-bold text-slate-800 dark:text-cyan-200">{game?.current_turn}</span>...
                       </div>
                     )}
                   </div>
@@ -686,26 +792,27 @@ export default function LudoAIPage() {
                       val={game?.last_roll || 0}
                       isRolling={isRolling}
                       onClick={handleRollDice}
-                      disabled={!isMyTurn || !!game?.has_rolled || isRolling}
+                      disabled={!isMyTurn || !!game?.has_rolled || isRolling || isActionPending}
                       color={myColor || "RED"}
                     />
                   )}
                 </div>
 
                 {isMyTurn && game?.has_rolled && eligibleMoves.length > 0 && (
-                  <div className="bg-red-500/5 border border-red-500/20 p-4 rounded-2xl mt-3">
-                    <div className="text-xs font-bold text-red-650 dark:text-red-400 uppercase tracking-wider mb-2">Available Token Moves</div>
+                  <div className="bg-rose-500/8 border border-rose-500/30 p-3.5 rounded-[5px]">
+                    <div className="font-mono text-[10px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-widest mb-2">Available Token Moves</div>
                     <div className="flex flex-wrap gap-2">
                       {eligibleMoves.map((tIdx) => {
-                        const pos = game?.board_state[myColor || ""][tIdx];
+                        const pos = game?.board_state[myColor || ""]?.[tIdx];
                         return (
                           <button
                             key={tIdx}
+                            disabled={isActionPending}
                             onClick={() => handleMoveToken(tIdx)}
-                            className="bg-red-655 hover:bg-red-500 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl cursor-pointer transition-all active:scale-95 flex items-center gap-1"
+                            className="bg-gradient-to-b from-rose-500 to-red-700 hover:brightness-110 disabled:opacity-50 text-white font-bold font-mono text-xs px-3 py-2 rounded-[4px] border border-rose-300/40 btn-3d cursor-pointer flex items-center gap-1.5"
                           >
-                            Token {tIdx + 1}
-                            <span className="text-[10px] font-normal text-red-200">
+                            <span>Token {tIdx + 1}</span>
+                            <span className="text-[10px] font-normal text-rose-100/90">
                               ({pos === -1 ? "Yard ➔ 0" : `${pos} ➔ ${pos + (game?.last_roll || 0)}`})
                             </span>
                           </button>
@@ -718,21 +825,20 @@ export default function LudoAIPage() {
             </div>
 
             {/* Move Log */}
-            <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-lg backdrop-blur-md flex-1 flex flex-col min-h-[250px] max-h-[350px]">
-              <h2 className="text-sm font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3 flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-red-500" /> Move Log
+            <div className="bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d backdrop-blur-xl flex-1 flex flex-col min-h-[200px] overflow-hidden">
+              <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-slate-600 dark:text-cyan-300 mb-3 flex items-center gap-2 shrink-0">
+                <Sparkles className="w-4 h-4 text-cyan-500" /> Telemetry // Move Log
               </h2>
-              <div className="flex-1 overflow-y-auto space-y-2 pr-1 border border-zinc-150 dark:border-zinc-850/80 rounded-2xl p-3 bg-zinc-50/50 dark:bg-zinc-950/40 text-xs font-mono text-zinc-550 dark:text-zinc-350">
+              <div ref={logContainerRef} className="flex-1 overflow-y-auto space-y-2 pr-1.5 border border-slate-300 dark:border-cyan-500/20 rounded-[4px] p-3 bg-slate-100 dark:bg-[#040914] surface-3d-inset text-xs font-mono text-slate-600 dark:text-slate-300">
                 {chatMessages.filter(m => m.type === "roll" || m.type === "move" || m.type === "system").length === 0 ? (
-                  <div className="text-zinc-500 text-center py-8">Game started. Good luck!</div>
+                  <div className="text-slate-500 text-center py-8">Match initialized. Roll dice to begin.</div>
                 ) : (
                   chatMessages.filter(m => m.type === "roll" || m.type === "move" || m.type === "system").map((log, idx) => (
-                    <div key={idx} className={`pb-1 border-b border-zinc-100 dark:border-zinc-900/50 last:border-0 ${log.type === "system" ? "text-amber-500 dark:text-amber-400 font-sans" : ""}`}>
-                      {log.type === "system" ? log.message : `${log.color ? `${log.color}: ` : ""}${log.message}`}
+                    <div key={idx} className={`pb-1.5 border-b border-slate-200 dark:border-slate-800/70 last:border-0 ${log.type === "system" ? "text-amber-600 dark:text-amber-400 font-sans" : ""}`}>
+                      {log.type === "system" ? log.message : `${log.color ? `[${log.color}] ` : ""}${log.message}`}
                     </div>
                   ))
                 )}
-                <div ref={chatBottomRef} />
               </div>
             </div>
           </div>

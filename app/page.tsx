@@ -2,7 +2,19 @@
 
 import React from "react";
 import Link from "next/link";
-import { Gamepad2, Trophy, Shield } from "lucide-react";
+import {
+  Gamepad2,
+  Trophy,
+  Shield,
+  Dices,
+  TrendingUp,
+  CircleDot,
+  Crown,
+  Hash,
+  Sparkles,
+  Building2,
+  Disc
+} from "lucide-react";
 import { useGameConfig } from "@/lib/use-game-config";
 import { Button } from "./_components/button";
 import { Card } from "./_components/card";
@@ -15,11 +27,12 @@ export default function GameLobby() {
       name: "Classic Ludo",
       description: "Roll 6s, navigate the path, capture opponent tokens, and race home in this classic 2-4 player board game.",
       route: "/ludo",
-      color: "from-rose-500 to-orange-500",
-      accentColor: "text-rose-500 dark:text-rose-400",
+      icon: Dices,
+      color: "from-rose-500 to-orange-600",
+      accentColor: "text-rose-600 dark:text-rose-400",
       bgGradient: "bg-rose-500/10 dark:bg-rose-500/20",
-      borderColor: "border-rose-500/20 hover:border-rose-500/50",
-      shadow: "shadow-rose-500/10 hover:shadow-rose-500/25",
+      borderColor: "border-rose-500/25 hover:border-rose-500/60",
+      shadow: "hover:shadow-rose-500/20",
       badge: "Fast Matches"
     },
     {
@@ -27,11 +40,12 @@ export default function GameLobby() {
       name: "Snakes & Ladders",
       description: "Climb mighty ladders to speed ahead, but beware of slithering snakes that drop you back down in this exciting race to 100.",
       route: "/snake-ladder",
-      color: "from-emerald-500 to-teal-500",
-      accentColor: "text-emerald-500 dark:text-emerald-400",
+      icon: TrendingUp,
+      color: "from-emerald-500 to-teal-600",
+      accentColor: "text-emerald-600 dark:text-emerald-400",
       bgGradient: "bg-emerald-500/10 dark:bg-emerald-500/20",
-      borderColor: "border-emerald-500/20 hover:border-emerald-500/50",
-      shadow: "shadow-emerald-500/10 hover:shadow-emerald-500/25",
+      borderColor: "border-emerald-500/25 hover:border-emerald-500/60",
+      shadow: "hover:shadow-emerald-500/20",
       badge: "Popular Game"
     },
     {
@@ -39,11 +53,12 @@ export default function GameLobby() {
       name: "Go (Weiqi)",
       description: "Place stones to capture territory, encircle opponent groups, and dominate the board in the ancient 2-player game of strategy.",
       route: "/go",
+      icon: CircleDot,
       color: "from-slate-700 to-zinc-900",
       accentColor: "text-slate-700 dark:text-zinc-300",
       bgGradient: "bg-slate-500/10 dark:bg-slate-500/20",
-      borderColor: "border-slate-500/20 hover:border-slate-500/50",
-      shadow: "shadow-slate-500/10 hover:shadow-slate-500/25",
+      borderColor: "border-slate-500/25 hover:border-slate-500/60",
+      shadow: "hover:shadow-slate-500/20",
       badge: "Pure Strategy"
     },
     {
@@ -51,11 +66,12 @@ export default function GameLobby() {
       name: "Royal Chess",
       description: "Command your army, control the center, execute tactics, and checkmate the enemy king in the ultimate battle of wits.",
       route: "/chess",
+      icon: Crown,
       color: "from-indigo-500 to-purple-650",
-      accentColor: "text-indigo-500 dark:text-indigo-400",
+      accentColor: "text-indigo-600 dark:text-indigo-400",
       bgGradient: "bg-indigo-500/10 dark:bg-indigo-500/20",
-      borderColor: "border-indigo-500/20 hover:border-indigo-500/50",
-      shadow: "shadow-indigo-500/10 hover:shadow-indigo-500/25",
+      borderColor: "border-indigo-500/25 hover:border-indigo-500/60",
+      shadow: "hover:shadow-indigo-500/20",
       badge: "Ultimate Wits"
     },
     {
@@ -63,11 +79,12 @@ export default function GameLobby() {
       name: "Tic-Tac-Toe",
       description: "Get three marks in a line (row, column, or diagonal) to win in this quick 3x3 layout classic.",
       route: "/tic-tac-toe",
-      color: "from-fuchsia-500 to-pink-500",
-      accentColor: "text-fuchsia-500 dark:text-fuchsia-400",
+      icon: Hash,
+      color: "from-fuchsia-500 to-pink-600",
+      accentColor: "text-fuchsia-600 dark:text-fuchsia-400",
       bgGradient: "bg-fuchsia-500/10 dark:bg-fuchsia-500/20",
-      borderColor: "border-fuchsia-500/20 hover:border-fuchsia-500/50",
-      shadow: "shadow-fuchsia-500/10 hover:shadow-fuchsia-500/25",
+      borderColor: "border-fuchsia-500/25 hover:border-fuchsia-500/60",
+      shadow: "hover:shadow-fuchsia-500/20",
       badge: "Quick Rounds"
     },
     {
@@ -75,11 +92,12 @@ export default function GameLobby() {
       name: "Royal Bingo",
       description: "Cross out numbers randomly announced and race to spell B-I-N-G-O horizontally, vertically, or diagonally.",
       route: "/bingo",
-      color: "from-blue-500 to-indigo-550",
-      accentColor: "text-blue-500 dark:text-blue-400",
+      icon: Sparkles,
+      color: "from-blue-500 to-indigo-600",
+      accentColor: "text-blue-600 dark:text-blue-400",
       bgGradient: "bg-blue-500/10 dark:bg-blue-500/20",
-      borderColor: "border-blue-500/20 hover:border-blue-500/50",
-      shadow: "shadow-blue-500/10 hover:shadow-blue-500/25",
+      borderColor: "border-blue-500/25 hover:border-blue-500/60",
+      shadow: "hover:shadow-blue-500/20",
       badge: "Classic Board"
     },
     {
@@ -87,11 +105,12 @@ export default function GameLobby() {
       name: "Monopoly Royale",
       description: "Purchase properties, construct hotels, pay rent, trade with players, and bankrupt your competition in the classic real-estate game.",
       route: "/monopoly",
+      icon: Building2,
       color: "from-amber-500 to-orange-600",
-      accentColor: "text-amber-500 dark:text-amber-400",
+      accentColor: "text-amber-600 dark:text-amber-400",
       bgGradient: "bg-amber-500/10 dark:bg-amber-500/20",
-      borderColor: "border-amber-500/20 hover:border-amber-500/50",
-      shadow: "shadow-amber-500/10 hover:shadow-amber-500/25",
+      borderColor: "border-amber-500/25 hover:border-amber-500/60",
+      shadow: "hover:shadow-amber-500/20",
       badge: "Real Estate"
     },
     {
@@ -99,11 +118,12 @@ export default function GameLobby() {
       name: "Classic Checkers",
       description: "Jump, capture, and king your pieces on the 8x8 board. Eliminate all opponent pieces to claim victory!",
       route: "/checkers",
+      icon: Disc,
       color: "from-red-600 to-amber-500",
-      accentColor: "text-red-500 dark:text-red-400",
+      accentColor: "text-red-600 dark:text-red-400",
       bgGradient: "bg-red-500/10 dark:bg-red-500/20",
-      borderColor: "border-red-500/20 hover:border-red-500/50",
-      shadow: "shadow-red-500/10 hover:shadow-red-500/25",
+      borderColor: "border-red-500/25 hover:border-red-500/60",
+      shadow: "hover:shadow-red-500/20",
       badge: "Tactical Jumps"
     }
   ];
@@ -113,7 +133,7 @@ export default function GameLobby() {
   // Build config map from the array response
   const configs: Record<string, { is_public: boolean }> = {};
   if (Array.isArray(allConfigs)) {
-    allConfigs.forEach((cfg: any) => {
+    allConfigs.forEach((cfg: { id: string; is_public: boolean }) => {
       configs[cfg.id] = { is_public: cfg.is_public };
     });
   }
@@ -124,40 +144,87 @@ export default function GameLobby() {
   });
 
   return (
-    <main className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-4 md:p-8 transition-colors duration-300 relative overflow-hidden">
+    <main className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center px-4 py-10 md:p-10 transition-colors duration-300 relative overflow-hidden">
+      {/* 3D Futuristic Holo-Grid & Scanline Backdrop */}
+      <div className="absolute inset-0 arcade-3d-grid pointer-events-none" />
+      <div className="absolute inset-0 hud-scanlines pointer-events-none opacity-60" />
+
       {/* Admin Button */}
       <div className="absolute top-4 right-4 z-20">
         <Link href="/admin">
           <Button
             variant="secondary"
             size="sm"
-            leftIcon={<Shield className="w-3.5 h-3.5 text-indigo-400" />}
+            leftIcon={<Shield className="w-3.5 h-3.5 text-cyan-500 dark:text-cyan-400" />}
           >
             Admin Console
           </Button>
         </Link>
       </div>
 
-      {/* Background Orbs */}
-      <div className="absolute top-[-20%] left-[-10%] w-[60%] aspect-square rounded-full bg-indigo-900/10 dark:bg-indigo-900/20 blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-20%] right-[-10%] w-[60%] aspect-square rounded-full bg-purple-900/10 dark:bg-purple-900/20 blur-[120px] pointer-events-none" />
+      {/* Ambient Cyber Depth Glows */}
+      <div className="absolute top-[-18%] left-[-10%] w-[55%] aspect-square rounded-full bg-cyan-500/12 dark:bg-cyan-500/15 blur-[130px] pointer-events-none" />
+      <div className="absolute bottom-[-18%] right-[-10%] w-[55%] aspect-square rounded-full bg-indigo-500/12 dark:bg-indigo-600/18 blur-[130px] pointer-events-none" />
 
       <div className="w-full max-w-7xl z-10 space-y-12">
-        {/* Header */}
-        <div className="text-center space-y-4">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-indigo-600 text-white shadow-xl shadow-indigo-600/35 mb-2 animate-pulse">
-            <Gamepad2 className="w-10 h-10" />
+        {/* 3D Holographic Hero Header */}
+        <div className="text-center space-y-5 pt-4">
+          <div className="flex justify-center">
+            <div className="hero-cube-scene w-20 h-20 flex items-center justify-center">
+              <div className="hero-cube">
+                {/* Front */}
+                <div
+                  className="hero-cube-face bg-gradient-to-br from-cyan-400 via-sky-500 to-indigo-700 border border-cyan-200/70 flex items-center justify-center text-white shadow-[0_0_24px_rgba(6,182,212,0.5)]"
+                  style={{ transform: "translateZ(32px)" }}
+                >
+                  <Gamepad2 className="w-8 h-8 drop-shadow" />
+                </div>
+                {/* Back */}
+                <div
+                  className="hero-cube-face bg-gradient-to-br from-indigo-600 to-cyan-700 border border-cyan-300/40 flex items-center justify-center text-white/95"
+                  style={{ transform: "rotateY(180deg) translateZ(32px)" }}
+                >
+                  <Trophy className="w-7 h-7" />
+                </div>
+                {/* Right */}
+                <div
+                  className="hero-cube-face bg-gradient-to-b from-sky-500 to-indigo-900 border border-cyan-300/35"
+                  style={{ transform: "rotateY(90deg) translateZ(32px)" }}
+                />
+                {/* Left */}
+                <div
+                  className="hero-cube-face bg-gradient-to-b from-cyan-300 to-sky-700 border border-cyan-200/45"
+                  style={{ transform: "rotateY(-90deg) translateZ(32px)" }}
+                />
+                {/* Top */}
+                <div
+                  className="hero-cube-face bg-gradient-to-br from-cyan-200 to-sky-400 border border-white/60"
+                  style={{ transform: "rotateX(90deg) translateZ(32px)" }}
+                />
+                {/* Bottom */}
+                <div
+                  className="hero-cube-face bg-slate-950 border border-cyan-500/40"
+                  style={{ transform: "rotateX(-90deg) translateZ(32px)" }}
+                />
+              </div>
+            </div>
           </div>
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 dark:from-indigo-400 via-purple-500 dark:via-purple-400 to-indigo-600 dark:to-indigo-400 bg-clip-text text-transparent">
+
+          <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-[4px] bg-white/85 dark:bg-[#081122]/90 border border-cyan-500/35 dark:border-cyan-400/35 font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-700 dark:text-cyan-300 surface-3d">
+            <span className="w-2 h-2 rounded-full bg-cyan-500 shadow-[0_0_8px_#06b6d4] animate-pulse inline-block" />
+            NEXUS // 3D MULTIPLAYER PROTOCOL
+          </div>
+
+          <h1 className="text-4xl md:text-6xl font-black tracking-tight bg-gradient-to-b from-slate-950 via-sky-700 to-indigo-700 dark:from-white dark:via-cyan-200 dark:to-sky-400 bg-clip-text text-transparent">
             Web Board Arcade
           </h1>
-          <p className="text-zinc-500 dark:text-zinc-400 text-base md:text-lg max-w-lg mx-auto">
-            Experience classic board games online with real-time multiplayer lobbies or local pass & play on a single device.
+          <p className="text-slate-600 dark:text-slate-400 text-base md:text-lg max-w-xl mx-auto leading-relaxed">
+            Experience classic board games online with real-time multiplayer lobbies or local pass &amp; play on a single device.
           </p>
         </div>
 
-        {/* Game Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
+        {/* 3D Game Cards Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-7">
           {visibleGames.map((game) => (
             <Card
               key={game.id}
@@ -170,19 +237,20 @@ export default function GameLobby() {
               borderColor={game.borderColor}
               shadow={game.shadow}
               badge={game.badge}
+              icon={game.icon}
               buttonText="Play Game"
             />
           ))}
         </div>
 
         {/* Footer */}
-        <div className="flex justify-center items-center gap-6 text-xs text-zinc-400 dark:text-zinc-600 border-t border-zinc-200 dark:border-zinc-900 pt-8 select-none">
-          <div className="flex items-center gap-1.5">
-            <Trophy className="w-3.5 h-3.5" />
-            <span>Leaderboards Coming Soon</span>
+        <div className="flex flex-wrap justify-center items-center gap-4 md:gap-6 text-xs font-mono text-slate-500 dark:text-cyan-400/70 border-t border-cyan-500/20 pt-7 select-none">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[4px] bg-white/80 dark:bg-[#081122]/85 border border-cyan-500/25">
+            <Trophy className="w-3.5 h-3.5 text-cyan-500" />
+            <span className="font-bold uppercase tracking-wider">Leaderboards // Online Soon</span>
           </div>
-          <span>•</span>
-          <span>Fast, Light, & Offline-First Mode Enabled</span>
+          <span className="hidden sm:inline text-cyan-500/50">•</span>
+          <span className="font-semibold uppercase tracking-wider">Fast, Light, &amp; Offline-First Mode Enabled</span>
         </div>
       </div>
     </main>

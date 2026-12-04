@@ -41,26 +41,42 @@ export function Navbar({
   const activeOnBackClick = onBackClick !== undefined ? onBackClick : (context?.navbarConfig.onBackClick ?? null);
 
   return (
-    <header className="sticky top-0 z-30 w-full backdrop-blur-md bg-white/60 dark:bg-zinc-950/60 border-b border-zinc-200 dark:border-zinc-900">
+    <header className="sticky top-0 z-30 w-full backdrop-blur-xl bg-slate-50/85 dark:bg-[#040914]/85 border-b border-cyan-500/25 dark:border-cyan-400/20 shadow-[0_4px_24px_-6px_rgba(6,182,212,0.18)] dark:shadow-[0_6px_28px_-6px_rgba(0,0,0,0.75)]">
       <div className="w-full max-w-7xl mx-auto flex items-center justify-between px-4 md:px-6 py-3">
         {activeShowBack ? (
           activeOnBackClick ? (
             <button
               onClick={activeOnBackClick}
-              className="inline-flex items-center gap-2 px-3 py-2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm rounded-2xl text-zinc-650 dark:text-zinc-400 hover:text-indigo-650 dark:hover:text-white cursor-pointer active:scale-95 transition-all text-sm font-bold"
+              className="inline-flex items-center gap-2 px-3.5 py-2 bg-gradient-to-b from-white to-slate-100 dark:from-slate-900 dark:to-slate-950 border border-slate-300 dark:border-cyan-500/30 rounded-[4px] font-mono text-slate-700 dark:text-cyan-100 hover:border-cyan-500/70 hover:text-cyan-700 dark:hover:text-cyan-300 cursor-pointer btn-3d transition-all text-xs font-bold uppercase tracking-wider"
             >
               <ArrowLeft className="w-4 h-4" /> {activeBackLabel}
             </button>
           ) : (
             <Link
               href={activeBackHref ?? "/"}
-              className="inline-flex items-center gap-2 px-3 py-2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm rounded-2xl text-zinc-650 dark:text-zinc-400 hover:text-indigo-650 dark:hover:text-white cursor-pointer active:scale-95 transition-all text-sm font-bold"
+              className="inline-flex items-center gap-2 px-3.5 py-2 bg-gradient-to-b from-white to-slate-100 dark:from-slate-900 dark:to-slate-950 border border-slate-300 dark:border-cyan-500/30 rounded-[4px] font-mono text-slate-700 dark:text-cyan-100 hover:border-cyan-500/70 hover:text-cyan-700 dark:hover:text-cyan-300 cursor-pointer btn-3d transition-all text-xs font-bold uppercase tracking-wider"
             >
               <ArrowLeft className="w-4 h-4" /> {activeBackLabel}
             </Link>
           )
         ) : (
-          <span className="w-9 h-9" aria-hidden />
+          <Link
+            href="/"
+            className="inline-flex items-center gap-3 select-none group"
+          >
+            <span className="w-8 h-8 rounded-[4px] bg-gradient-to-br from-cyan-400 via-sky-500 to-indigo-600 border border-cyan-200/60 text-white font-mono text-xs font-black flex items-center justify-center shadow-[0_3px_0_#1e3a8a,0_0_14px_rgba(6,182,212,0.45)]">
+              3D
+            </span>
+            <span className="flex flex-col">
+              <span className="text-xs font-black uppercase tracking-[0.2em] text-slate-800 dark:text-cyan-50 group-hover:text-cyan-600 dark:group-hover:text-cyan-300 transition-colors">
+                Web Board Arcade
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-cyan-600 dark:text-cyan-400/80">
+                <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 animate-pulse" />
+                NEXUS // ONLINE
+              </span>
+            </span>
+          </Link>
         )}
         <ThemeToggle />
       </div>
