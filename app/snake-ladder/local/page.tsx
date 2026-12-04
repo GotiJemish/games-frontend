@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import Link from "next/link";
 import { useTheme } from "@/lib/use-theme";
 import { Dice } from "@/app/_components/dice";
-import { 
-  User, ArrowLeft, Play, Check, LogOut, Sparkles, Monitor, Users
+import {
+  ArrowLeft, Play, LogOut, Sparkles, Monitor, Users
 } from "lucide-react";
 
 // Board size definitions
@@ -37,33 +38,33 @@ const LADDERS: Record<number, number> = {
 };
 
 const COLOR_THEMES: Record<string, { bg: string; text: string; border: string; token: string; hover: string }> = {
-  RED: { 
-    bg: "bg-red-600", 
-    text: "text-red-655 dark:text-red-500", 
+  RED: {
+    bg: "bg-red-600",
+    text: "text-red-655 dark:text-red-500",
     border: "border-red-500",
-    token: "bg-red-500 shadow-red-500/50 hover:shadow-red-500/80", 
-    hover: "hover:bg-red-600" 
+    token: "bg-red-500 shadow-red-500/50 hover:shadow-red-500/80",
+    hover: "hover:bg-red-600"
   },
-  GREEN: { 
-    bg: "bg-emerald-600", 
-    text: "text-emerald-650 dark:text-emerald-500", 
+  GREEN: {
+    bg: "bg-emerald-600",
+    text: "text-emerald-650 dark:text-emerald-500",
     border: "border-emerald-500",
-    token: "bg-emerald-500 shadow-emerald-500/50 hover:shadow-emerald-500/80", 
-    hover: "hover:bg-emerald-600" 
+    token: "bg-emerald-500 shadow-emerald-500/50 hover:shadow-emerald-500/80",
+    hover: "hover:bg-emerald-600"
   },
-  YELLOW: { 
-    bg: "bg-amber-500", 
-    text: "text-amber-600 dark:text-amber-550", 
+  YELLOW: {
+    bg: "bg-amber-500",
+    text: "text-amber-600 dark:text-amber-550",
     border: "border-amber-500",
-    token: "bg-amber-400 text-zinc-955 shadow-amber-400/50 hover:shadow-amber-400/80", 
-    hover: "hover:bg-amber-500" 
+    token: "bg-amber-400 text-zinc-955 shadow-amber-400/50 hover:shadow-amber-400/80",
+    hover: "hover:bg-amber-500"
   },
-  BLUE: { 
-    bg: "bg-blue-600", 
-    text: "text-blue-600 dark:text-blue-500", 
+  BLUE: {
+    bg: "bg-blue-600",
+    text: "text-blue-600 dark:text-blue-500",
     border: "border-blue-500",
-    token: "bg-blue-500 shadow-blue-500/50 hover:shadow-blue-500/80", 
-    hover: "hover:bg-blue-600" 
+    token: "bg-blue-500 shadow-blue-500/50 hover:shadow-blue-500/80",
+    hover: "hover:bg-blue-600"
   }
 };
 
@@ -169,7 +170,7 @@ export default function SnakeLadderLocalPage() {
 
   const handleStartLocalGame = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     let colors: string[] = [];
     if (localPlayerCount === 2) colors = ["RED", "YELLOW"];
     else if (localPlayerCount === 3) colors = ["RED", "GREEN", "YELLOW"];
@@ -201,7 +202,7 @@ export default function SnakeLadderLocalPage() {
   const handleRollDice = () => {
     if (!localGame || localGame.status !== "playing") return;
     setIsRolling(true);
-    
+
     setTimeout(() => {
       const roll = Math.floor(Math.random() * 6) + 1;
       const turnColor = localGame.current_turn!;
@@ -213,7 +214,7 @@ export default function SnakeLadderLocalPage() {
         roll
       );
 
-      let updatedGame: GameState = {
+      const updatedGame: GameState = {
         ...localGame,
         board_state: nextBoardState,
         last_roll: roll
@@ -302,8 +303,8 @@ export default function SnakeLadderLocalPage() {
         const cellTokens = tokensByCell[cellNum] || [];
         const isAlternate = (r + c) % 2 === 1;
 
-        let cellBg = isAlternate 
-          ? "bg-zinc-100/60 dark:bg-zinc-900/60 border border-zinc-200/50 dark:border-zinc-800/50" 
+        let cellBg = isAlternate
+          ? "bg-zinc-100/60 dark:bg-zinc-900/60 border border-zinc-200/50 dark:border-zinc-800/50"
           : "bg-white dark:bg-zinc-950 border border-zinc-200/50 dark:border-zinc-800/50";
 
         if (cellNum === 100) {
@@ -314,11 +315,10 @@ export default function SnakeLadderLocalPage() {
 
         cells.push(
           <div key={cellNum} className={`w-full aspect-square relative flex flex-col justify-between p-1 rounded-sm select-none transition-all ${cellBg}`}>
-            <span className={`text-[9px] md:text-xs font-bold leading-none ${
-              cellNum === 100 ? "text-amber-600 dark:text-amber-400" :
-              cellNum === 1 ? "text-indigo-600 dark:text-indigo-400" :
-              "text-zinc-400 dark:text-zinc-650"
-            }`}>
+            <span className={`text-[9px] md:text-xs font-bold leading-none ${cellNum === 100 ? "text-amber-600 dark:text-amber-400" :
+                cellNum === 1 ? "text-indigo-600 dark:text-indigo-400" :
+                  "text-zinc-400 dark:text-zinc-650"
+              }`}>
               {cellNum}
             </span>
 
@@ -326,7 +326,7 @@ export default function SnakeLadderLocalPage() {
               {cellTokens.length > 0 && (
                 <div className={`grid gap-0.5 justify-center items-center ${cellTokens.length > 1 ? "grid-cols-2 p-0.5" : "grid-cols-1"}`}>
                   {cellTokens.map((t, idx) => (
-                    <div 
+                    <div
                       key={idx}
                       title={t.username}
                       className={`w-4 h-4 md:w-6 md:h-6 rounded-full border border-white dark:border-zinc-900 flex items-center justify-center font-extrabold text-[8px] md:text-[10px] select-none shadow-md ${COLOR_THEMES[t.color].token}`}
@@ -450,8 +450,8 @@ export default function SnakeLadderLocalPage() {
                     type="button"
                     onClick={() => setLocalPlayerCount(num as 2 | 3 | 4)}
                     className={`py-3 rounded-xl border text-sm font-bold transition-all cursor-pointer
-                      ${localPlayerCount === num 
-                        ? "bg-amber-500 text-white border-transparent scale-105 shadow-md" 
+                      ${localPlayerCount === num
+                        ? "bg-amber-500 text-white border-transparent scale-105 shadow-md"
                         : "bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 text-zinc-505 dark:text-zinc-400 hover:border-zinc-350"
                       }
                     `}
@@ -464,7 +464,7 @@ export default function SnakeLadderLocalPage() {
 
             <div className="space-y-3">
               <label className="block text-xs font-bold uppercase tracking-wider text-zinc-550 dark:text-zinc-400">Player Names</label>
-              
+
               <div className="space-y-2">
                 <div>
                   <span className="text-[10px] font-bold text-red-500 uppercase tracking-widest">Player 1 (RED)</span>
@@ -540,14 +540,14 @@ export default function SnakeLadderLocalPage() {
         <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 relative z-10">
           {/* Main Board Area */}
           <div className="lg:col-span-8 flex flex-col items-center justify-center space-y-4">
-            
+
             {/* The Board */}
             <div className="w-full max-w-[560px] aspect-square bg-zinc-100 dark:bg-zinc-900 rounded-3xl p-3 border border-zinc-200 dark:border-zinc-800 shadow-2xl relative">
-              <div 
+              <div
                 className="grid w-full h-full gap-0.5"
-                style={{ 
-                  gridTemplateColumns: "repeat(10, minmax(0, 1fr))", 
-                  gridTemplateRows: "repeat(10, minmax(0, 1fr))" 
+                style={{
+                  gridTemplateColumns: "repeat(10, minmax(0, 1fr))",
+                  gridTemplateRows: "repeat(10, minmax(0, 1fr))"
                 }}
               >
                 {renderGridCells()}
@@ -591,18 +591,18 @@ export default function SnakeLadderLocalPage() {
                     {game?.players.find(p => p.color === game.current_turn)?.username || game?.current_turn}
                   </span>
                 </div>
-                
+
                 {/* Players */}
                 <div className="space-y-1.5">
                   {game?.players.map((p) => {
                     const isTurn = game?.status === "playing" && game?.current_turn === p.color;
                     const pos = game.board_state[p.color]?.[0] || 0;
                     return (
-                      <div 
-                        key={p.username} 
+                      <div
+                        key={p.username}
                         className={`flex items-center justify-between px-3 py-2 rounded-xl border transition-all duration-200
-                          ${isTurn 
-                            ? `${COLOR_THEMES[p.color].border} bg-${p.color.toLowerCase()}-500/5 ring-1 ring-${p.color.toLowerCase()}-500/10` 
+                          ${isTurn
+                            ? `${COLOR_THEMES[p.color].border} bg-${p.color.toLowerCase()}-500/5 ring-1 ring-${p.color.toLowerCase()}-500/10`
                             : "bg-zinc-50/60 dark:bg-zinc-950/60 border-zinc-200 dark:border-zinc-850"
                           }
                         `}

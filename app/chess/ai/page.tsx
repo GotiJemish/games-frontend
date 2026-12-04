@@ -1,8 +1,11 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import axios from "axios";
 import api from "@/lib/axios";
-import { Chess } from "chess.js";
+import { Chess, Square } from "chess.js";
 import {
   User, ArrowLeft, Play, LogOut, Send,
   MessageSquare, AlertCircle, Sparkles, Award, Shield
@@ -57,7 +60,6 @@ export default function ChessAIPage() {
   // General state
   const [username, setUsername] = useState("");
   const [color, setColor] = useState("WHITE"); // WHITE or BLACK
-  const [gameId, setGameId] = useState("");
   const [isJoined, setIsJoined] = useState(false);
 
   // Match states
@@ -159,24 +161,25 @@ export default function ChessAIPage() {
       const startRes = await api.post(`chess/${gId}/start`);
       
       setOnlineGame(startRes.data);
-      setGameId(gId);
       setIsJoined(true);
       connectWebSocket(gId, uName);
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.detail || "Failed to start bot match");
+    } catch (err: unknown) {
+      const msg = axios.isAxiosError(err) ? err.response?.data?.detail : undefined;
+      setErrorMsg(msg || "Failed to start bot match");
       setTimeout(() => setErrorMsg(""), 4000);
     }
   };
 
   const game = onlineGame;
-  
+  const fen = game?.board_state?.fen;
+
   // Create current active chess instance helper
   const activeChess = useMemo(() => {
-    if (game?.board_state?.fen) {
-      return new Chess(game.board_state.fen);
+    if (fen) {
+      return new Chess(fen);
     }
     return null;
-  }, [game?.board_state?.fen]);
+  }, [fen]);
 
   // Chess board coordinates logic
   const perspective = useMemo(() => {
@@ -194,8 +197,9 @@ export default function ChessAIPage() {
     return perspective === "BLACK" ? [...list].reverse() : list;
   }, [perspective]);
 
-  const getKingSquare = (squareColor: "w" | "b") => {
-    if (!activeChess) return null;
+  const checkKingSquare = useMemo(() => {
+    if (!activeChess || !activeChess.inCheck()) return null;
+    const squareColor = activeChess.turn();
     const boardMat = activeChess.board();
     for (let r = 0; r < 8; r++) {
       for (let c = 0; c < 8; c++) {
@@ -208,11 +212,6 @@ export default function ChessAIPage() {
       }
     }
     return null;
-  };
-
-  const checkKingSquare = useMemo(() => {
-    if (!activeChess || !activeChess.inCheck()) return null;
-    return getKingSquare(activeChess.turn());
   }, [activeChess]);
 
   // Active turn calculation
@@ -222,7 +221,7 @@ export default function ChessAIPage() {
 
   // Captured pieces computation
   const capturedPieces = useMemo(() => {
-    if (!game?.board_state?.fen) return { WHITE: [], BLACK: [] };
+    if (!fen) return { WHITE: [], BLACK: [] };
     
     const startCounts = {
       p: 8, n: 2, b: 2, r: 2, q: 1
@@ -233,7 +232,7 @@ export default function ChessAIPage() {
       b: { p: 0, n: 0, b: 0, r: 0, q: 0 }
     };
 
-    const parts = game.board_state.fen.split(" ");
+    const parts = fen.split(" ");
     const boardPart = parts[0];
     for (const char of boardPart) {
       if (char === "/" || /[0-9]/.test(char) || char.toLowerCase() === "k") continue;
@@ -264,7 +263,7 @@ export default function ChessAIPage() {
       WHITE: capturedW,
       BLACK: capturedB
     };
-  }, [game?.board_state?.fen]);
+  }, [fen]);
 
   // Click handler on board square
   const handleSquareClick = (square: string) => {
@@ -273,7 +272,7 @@ export default function ChessAIPage() {
     if (promotionTarget) return;
 
     if (possibleMoves.includes(square) && selectedSquare) {
-      const piece = activeChess.get(selectedSquare as any);
+      const piece = activeChess.get(selectedSquare as Square);
       const isPawn = piece?.type === "p";
       const targetRank = square[1];
       const isPromotion = isPawn && (targetRank === "8" || targetRank === "1");
@@ -286,13 +285,13 @@ export default function ChessAIPage() {
       return;
     }
 
-    const piece = activeChess.get(square as any);
+    const piece = activeChess.get(square as Square);
     const activeColorSymbol = activeChess.turn(); // 'w' or 'b'
     const expectedColor = activeColorSymbol === "w" ? "WHITE" : "BLACK";
 
     if (piece && piece.color === activeColorSymbol && expectedColor === myColor) {
       setSelectedSquare(square);
-      const moves = activeChess.moves({ square: square as any, verbose: true }) as any[];
+      const moves = activeChess.moves({ square: square as Square, verbose: true });
       setPossibleMoves(moves.map(m => m.to));
     } else {
       setSelectedSquare(null);
@@ -400,11 +399,11 @@ export default function ChessAIPage() {
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">Difficulty</label>
               <div className="grid grid-cols-3 gap-2">
-                {["easy", "medium", "hard"].map((d) => (
+                {(["easy", "medium", "hard"] as const).map((d) => (
                   <button
                     key={d}
                     type="button"
-                    onClick={() => setDifficulty(d as any)}
+                    onClick={() => setDifficulty(d)}
                     className={`py-2.5 rounded-xl border text-xs font-bold capitalize transition-all cursor-pointer
                       ${difficulty === d 
                         ? "bg-indigo-650 text-white border-transparent shadow-md" 
@@ -502,7 +501,7 @@ export default function ChessAIPage() {
                     const square = `${file}${rank}`;
                     const isDark = (rankIdx + fileIdx) % 2 === 1;
                     const squareColor = isDark ? "#b58863" : "#f0d9b5";
-                    const piece = activeChess?.get(square as any);
+                    const piece = activeChess?.get(square as Square);
                     const isSelected = selectedSquare === square;
                     const isTarget = possibleMoves.includes(square);
                     const isCheck = checkKingSquare === square;
@@ -523,8 +522,11 @@ export default function ChessAIPage() {
                               {PIECE_SYMBOLS[piece.type]}
                             </span>
                           ) : (
-                            <img
+                            <Image
                               src={`https://lichess1.org/assets/piece/cburnett/${piece.color}${piece.type.toUpperCase()}.svg`}
+                              width={64}
+                              height={64}
+                              unoptimized
                               onError={() => setImageErrors(prev => ({ ...prev, [square]: true }))}
                               className="w-[90%] h-[90%] object-contain select-none pointer-events-none z-10 transition-transform duration-100 active:scale-95"
                               alt={`${piece.color === 'w' ? 'White' : 'Black'} ${PIECE_NAMES[piece.type]}`}

@@ -340,13 +340,13 @@ export default function GoLocalPage() {
     const activePlayer = localGame.players.find(p => p.color === turnColor)!;
 
     const nextPasses = localGame.board_state.consecutive_passes + 1;
-    let nextBoardState = {
+    const nextBoardState = {
       ...localGame.board_state,
       consecutive_passes: nextPasses
     };
 
     let logMsg = `${activePlayer.username} (${turnColor}) passed.`;
-    let updatedGame: GameState = {
+    const updatedGame: GameState = {
       ...localGame,
       board_state: nextBoardState
     };

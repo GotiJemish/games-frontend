@@ -10,13 +10,13 @@ interface TableProps<T> {
   className?: string;
 }
 
-export function Table({
+export function Table<T>({
   headers,
   data,
   renderRow,
   emptyMessage = "No records found.",
   className = ""
-}: TableProps<any>) {
+}: TableProps<T>) {
   return (
     <div className={`overflow-x-auto w-full border border-slate-300 dark:border-cyan-500/25 bg-white/95 dark:bg-[#081122]/90 rounded-[6px] surface-3d dark:backdrop-blur-xl ${className}`}>
       <table className="min-w-full divide-y divide-slate-200 dark:divide-cyan-500/15 text-left border-collapse select-none">

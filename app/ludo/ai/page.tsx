@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
+import axios from "axios";
 import api from "@/lib/axios";
 import { Dice } from "@/app/_components/dice";
 import {
@@ -117,7 +118,6 @@ export default function LudoAIPage() {
   // Gameplay state
   const [onlineGame, setOnlineGame] = useState<GameState | null>(null);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
-  const [chatInput, setChatInput] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [isRolling, setIsRolling] = useState(false);
   const [isStartingMatch, setIsStartingMatch] = useState(false);
@@ -263,8 +263,9 @@ export default function LudoAIPage() {
       setOnlineGame(startRes.data);
       setIsJoined(true);
       connectWebSocket(gId, uName);
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.detail || "Failed to start bot match");
+    } catch (err: unknown) {
+      const detail = axios.isAxiosError(err) ? err.response?.data?.detail : undefined;
+      setErrorMsg(detail || "Failed to start bot match");
       setTimeout(() => setErrorMsg(""), 4000);
     } finally {
       setIsStartingMatch(false);
@@ -288,17 +289,6 @@ export default function LudoAIPage() {
       action: "move_token",
       token_idx: tokenIdx
     });
-  };
-
-  const handleSendChat = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!wsRef.current || !chatInput.trim()) return;
-
-    sendWsPayload({
-      action: "chat",
-      message: chatInput.trim()
-    });
-    setChatInput("");
   };
 
   const handleLeaveGame = () => {

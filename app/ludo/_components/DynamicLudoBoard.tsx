@@ -58,7 +58,7 @@ export function DynamicLudoBoard({
   const appRef = useRef<PIXI.Application | null>(null);
   const { theme } = useTheme();
   
-  const [tokensData, setTokensData] = useState<{color: string, tx: number, ty: number, idx: number, isTurn: boolean, tokenHex: string}[]>([]);
+  const [tokensData, setTokensData] = useState<{color: string, tx: number, ty: number, idx: number, isTurn: boolean, tokenHex: number}[]>([]);
 
   const CANVAS_SIZE = 800; 
   const isDark = theme === "dark";

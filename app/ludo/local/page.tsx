@@ -332,7 +332,7 @@ export default function LudoLocalPage() {
       boardStateCopy, turnColor, tokenIdx, roll
     );
 
-    let updatedGame: GameState = { ...localGame, board_state: nextBoardState };
+    const updatedGame: GameState = { ...localGame, board_state: nextBoardState };
     let logMsg = message;
 
     const hasWon = nextBoardState[turnColor].every(pos => pos === 56);

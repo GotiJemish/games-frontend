@@ -1,12 +1,10 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import axios from "axios";
 import api from "@/lib/axios";
-import Link from "next/link";
 import { useTheme } from "@/lib/use-theme";
-import { 
-  User, ArrowLeft, Play, LogOut, Sparkles, Award, Globe, Users, Copy, Send
-} from "lucide-react";
+import { Play, Award, Globe, Users, Copy, Send } from "lucide-react";
 
 interface GamePlayer {
   username: string;
@@ -35,31 +33,14 @@ interface ChatMessage {
 }
 
 export default function BingoOnline() {
-  const { theme, setNavbarConfig } = useTheme();
+  const { setNavbarConfig } = useTheme();
 
   // Room config / Join states
   const [username, setUsername] = useState("");
   const [color, setColor] = useState("BLUE"); // BLUE or RED
   const [roomCodeInput, setRoomCodeInput] = useState("");
-  
   const [isLobbyCreator, setIsLobbyCreator] = useState(false);
   const [isJoined, setIsJoined] = useState(false);
-
-  useEffect(() => {
-    if (isJoined) {
-      setNavbarConfig({
-        backLabel: "Leave Room",
-        onBackClick: handleLeaveGame,
-        backHref: null,
-      });
-    } else {
-      setNavbarConfig({
-        backHref: "/bingo",
-        backLabel: "Back to Bingo Lobby",
-        onBackClick: null,
-      });
-    }
-  }, [isJoined, setNavbarConfig]);
   const [copiedText, setCopiedText] = useState(false);
 
   // Gameplay State
@@ -152,8 +133,9 @@ export default function BingoOnline() {
       setIsJoined(true);
       setChatMessages([]);
       connectWebSocket(lobby.id, uName);
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.detail || "Failed to create room");
+    } catch (err: unknown) {
+      const msg = axios.isAxiosError(err) ? err.response?.data?.detail : undefined;
+      setErrorMsg(msg || "Failed to create room");
       setTimeout(() => setErrorMsg(""), 4000);
     }
   };
@@ -176,7 +158,7 @@ export default function BingoOnline() {
           username: uName,
           color: joinCol
         });
-      } catch (joinErr: any) {
+      } catch {
         joinCol = joinCol === "BLUE" ? "RED" : "BLUE";
         joinRes = await api.post(`games/${code}/join`, {
           username: uName,
@@ -191,8 +173,9 @@ export default function BingoOnline() {
       setIsJoined(true);
       setChatMessages([]);
       connectWebSocket(lobby.id, uName);
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.detail || "Failed to join room. Verify code or username.");
+    } catch (err: unknown) {
+      const msg = axios.isAxiosError(err) ? err.response?.data?.detail : undefined;
+      setErrorMsg(msg || "Failed to join room. Verify code or username.");
       setTimeout(() => setErrorMsg(""), 4000);
     }
   };
@@ -201,8 +184,9 @@ export default function BingoOnline() {
     if (!gameId) return;
     try {
       await api.post(`games/${gameId}/start`);
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.detail || "Failed to start game");
+    } catch (err: unknown) {
+      const msg = axios.isAxiosError(err) ? err.response?.data?.detail : undefined;
+      setErrorMsg(msg || "Failed to start game");
       setTimeout(() => setErrorMsg(""), 4000);
     }
   };
@@ -226,12 +210,28 @@ export default function BingoOnline() {
     setChatInput("");
   };
 
-  const handleLeaveGame = () => {
+  const handleLeaveGame = useCallback(() => {
     if (wsRef.current) wsRef.current.close();
     setIsJoined(false);
     setIsLobbyCreator(false);
     setOnlineGame(null);
-  };
+  }, []);
+
+  useEffect(() => {
+    if (isJoined) {
+      setNavbarConfig({
+        backLabel: "Leave Room",
+        onBackClick: handleLeaveGame,
+        backHref: null,
+      });
+    } else {
+      setNavbarConfig({
+        backHref: "/bingo",
+        backLabel: "Back to Bingo Lobby",
+        onBackClick: null,
+      });
+    }
+  }, [isJoined, setNavbarConfig, handleLeaveGame]);
 
   const copyRoomCode = () => {
     if (typeof navigator !== "undefined" && gameId) {
@@ -248,7 +248,6 @@ export default function BingoOnline() {
   const myBoard = myPlayer ? onlineGame?.board_state?.boards[myPlayer.color] || [] : [];
   const opponentBoard = opponentPlayer ? onlineGame?.board_state?.boards[opponentPlayer.color] || [] : [];
   const crossed = onlineGame?.board_state?.crossed || [];
-  
   const myLines = myPlayer ? onlineGame?.board_state?.player_lines[myPlayer.color] || 0 : 0;
   const opponentLines = opponentPlayer ? onlineGame?.board_state?.player_lines[opponentPlayer.color] || 0 : 0;
 
@@ -262,8 +261,8 @@ export default function BingoOnline() {
             <span
               key={i}
               className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black transition-all border duration-300
-                ${isActive 
-                  ? "bg-amber-500 border-amber-400 text-black shadow-md shadow-amber-500/20 scale-110 animate-pulse" 
+                ${isActive
+                  ? "bg-amber-500 border-amber-400 text-black shadow-md shadow-amber-500/20 scale-110 animate-pulse"
                   : "bg-zinc-100 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 text-zinc-400 dark:text-zinc-650"
                 }
               `}
@@ -316,22 +315,20 @@ export default function BingoOnline() {
                     <button
                       type="button"
                       onClick={() => setColor("BLUE")}
-                      className={`py-3 rounded-2xl border text-sm font-bold active:scale-95 transition-all cursor-pointer ${
-                        color === "BLUE" 
-                          ? "bg-blue-500/10 border-blue-500 text-blue-500 shadow-md" 
-                          : "bg-zinc-100 dark:bg-zinc-950/60 border-zinc-200 dark:border-zinc-800 hover:bg-zinc-200/50 dark:hover:bg-zinc-900"
-                      }`}
+                      className={`py-3 rounded-2xl border text-sm font-bold active:scale-95 transition-all cursor-pointer ${color === "BLUE"
+                        ? "bg-blue-500/10 border-blue-500 text-blue-500 shadow-md"
+                        : "bg-zinc-100 dark:bg-zinc-950/60 border-zinc-200 dark:border-zinc-800 hover:bg-zinc-200/50 dark:hover:bg-zinc-900"
+                        }`}
                     >
                       Blue
                     </button>
                     <button
                       type="button"
                       onClick={() => setColor("RED")}
-                      className={`py-3 rounded-2xl border text-sm font-bold active:scale-95 transition-all cursor-pointer ${
-                        color === "RED" 
-                          ? "bg-red-500/10 border-red-500 text-red-500 shadow-md" 
-                          : "bg-zinc-100 dark:bg-zinc-950/60 border-zinc-200 dark:border-zinc-800 hover:bg-zinc-200/50 dark:hover:bg-zinc-900"
-                      }`}
+                      className={`py-3 rounded-2xl border text-sm font-bold active:scale-95 transition-all cursor-pointer ${color === "RED"
+                        ? "bg-red-500/10 border-red-500 text-red-500 shadow-md"
+                        : "bg-zinc-100 dark:bg-zinc-950/60 border-zinc-200 dark:border-zinc-800 hover:bg-zinc-200/50 dark:hover:bg-zinc-900"
+                        }`}
                     >
                       Red
                     </button>
@@ -411,11 +408,10 @@ export default function BingoOnline() {
                       {onlineGame.players.map((p, idx) => (
                         <div key={idx} className="flex justify-between items-center px-4 py-3 bg-zinc-50 dark:bg-zinc-950/40 border border-zinc-200/50 dark:border-zinc-850/50 rounded-xl">
                           <span className="text-sm font-bold">{p.username}</span>
-                          <span className={`text-xs font-extrabold px-2.5 py-1 rounded-lg border ${
-                            p.color === "BLUE" 
-                              ? "bg-blue-500/10 border-blue-500/20 text-blue-500" 
-                              : "bg-red-500/10 border-red-500/20 text-red-500"
-                          }`}>{p.color}</span>
+                          <span className={`text-xs font-extrabold px-2.5 py-1 rounded-lg border ${p.color === "BLUE"
+                            ? "bg-blue-500/10 border-blue-500/20 text-blue-500"
+                            : "bg-red-500/10 border-red-500/20 text-red-500"
+                            }`}>{p.color}</span>
                         </div>
                       ))}
                     </div>
@@ -457,12 +453,12 @@ export default function BingoOnline() {
                             onClick={() => handleNumberSelect(num)}
                             disabled={isCrossed || onlineGame.status === "finished" || !isMyTurn}
                             className={`w-full aspect-square rounded-xl border flex items-center justify-center text-sm font-black transition-all duration-200 cursor-pointer active:scale-90
-                              ${isCrossed 
-                                ? myPlayer?.color === "BLUE" 
-                                  ? "bg-blue-500/10 border-blue-500/40 text-blue-500 line-through decoration-blue-500 decoration-2" 
+                              ${isCrossed
+                                ? myPlayer?.color === "BLUE"
+                                  ? "bg-blue-500/10 border-blue-500/40 text-blue-500 line-through decoration-blue-500 decoration-2"
                                   : "bg-red-500/10 border-red-500/40 text-red-500 line-through decoration-red-500 decoration-2"
-                                : isMyTurn 
-                                  ? "bg-zinc-100 dark:bg-zinc-950 border-zinc-250 dark:border-zinc-850 hover:border-blue-500/50 hover:bg-blue-500/5 hover:text-blue-400" 
+                                : isMyTurn
+                                  ? "bg-zinc-100 dark:bg-zinc-950 border-zinc-250 dark:border-zinc-850 hover:border-blue-500/50 hover:bg-blue-500/5 hover:text-blue-400"
                                   : "bg-zinc-100/50 dark:bg-zinc-950/30 border-zinc-200/50 dark:border-zinc-850/40 opacity-70 cursor-not-allowed"
                               }
                             `}
@@ -504,7 +500,7 @@ export default function BingoOnline() {
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-zinc-400 opacity-75"></span>
                                 <span className="relative inline-flex rounded-full h-2 w-2 bg-zinc-550"></span>
                               </span>
-                              <span>Opponent's Turn...</span>
+                              <span>Opponent&apos;s Turn...</span>
                             </>
                           )}
                         </div>
@@ -534,7 +530,7 @@ export default function BingoOnline() {
                           <div
                             key={idx}
                             className={`w-full aspect-square rounded-xl border flex items-center justify-center text-xs font-bold select-none
-                              ${isCrossed 
+                              ${isCrossed
                                 ? opponentPlayer?.color === "BLUE"
                                   ? "bg-blue-500/10 border-blue-500/30 text-blue-500/60 font-black animate-pulse"
                                   : "bg-red-500/10 border-red-500/30 text-red-500/60 font-black animate-pulse"
@@ -566,12 +562,12 @@ export default function BingoOnline() {
                   <p className="text-zinc-400 italic">Welcome to the lobby feed.</p>
                 ) : (
                   chatMessages.map((msg, i) => (
-                    <div 
-                      key={i} 
+                    <div
+                      key={i}
                       className={`p-2.5 rounded-xl border break-words
-                        ${msg.type === "move" 
-                          ? "bg-blue-500/5 text-blue-755 dark:text-blue-300 border-blue-500/10" 
-                          : msg.type === "system" 
+                        ${msg.type === "move"
+                          ? "bg-blue-500/5 text-blue-755 dark:text-blue-300 border-blue-500/10"
+                          : msg.type === "system"
                             ? "bg-zinc-100 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-850 text-zinc-500 dark:text-zinc-400"
                             : "bg-purple-500/5 text-purple-755 dark:text-purple-300 border-purple-500/10"
                         }

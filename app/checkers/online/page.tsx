@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import axios from "axios";
 import api from "@/lib/axios";
 import { useTheme } from "@/lib/use-theme";
 import { User, Play, Award, Globe, Users, Copy, Send } from "lucide-react";
@@ -37,14 +38,6 @@ export default function CheckersOnline() {
   const httpUrl = apiBaseUrl.endsWith("/") ? apiBaseUrl : `${apiBaseUrl}/`;
 
   useEffect(() => { chatBottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [chatMessages]);
-
-  useEffect(() => {
-    if (isJoined) {
-      setNavbarConfig({ backLabel: "Leave Room", onBackClick: handleLeaveGame, backHref: null });
-    } else {
-      setNavbarConfig({ backHref: "/checkers", backLabel: "Back to Checkers Lobby", onBackClick: null });
-    }
-  }, [isJoined, setNavbarConfig]);
 
   const connectWebSocket = (gId: string, uName: string) => {
     if (wsRef.current) wsRef.current.close();
@@ -84,8 +77,9 @@ export default function CheckersOnline() {
       setChatMessages([]);
       setOnlineGame(res.data);
       connectWebSocket(gId, uName);
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.detail || "Failed to create room");
+    } catch (err: unknown) {
+      const msg = axios.isAxiosError(err) ? err.response?.data?.detail : undefined;
+      setErrorMsg(msg || "Failed to create room");
       setTimeout(() => setErrorMsg(""), 4000);
     }
   };
@@ -103,8 +97,9 @@ export default function CheckersOnline() {
       setChatMessages([]);
       setOnlineGame(res.data);
       connectWebSocket(rCode, uName);
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.detail || "Failed to join room");
+    } catch (err: unknown) {
+      const msg = axios.isAxiosError(err) ? err.response?.data?.detail : undefined;
+      setErrorMsg(msg || "Failed to join room");
       setTimeout(() => setErrorMsg(""), 4000);
     }
   };
@@ -112,8 +107,9 @@ export default function CheckersOnline() {
   const handleStartGame = async () => {
     try {
       await api.post(`checkers/${gameId}/start`);
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.detail || "Failed to start game");
+    } catch (err: unknown) {
+      const msg = axios.isAxiosError(err) ? err.response?.data?.detail : undefined;
+      setErrorMsg(msg || "Failed to start game");
       setTimeout(() => setErrorMsg(""), 4000);
     }
   };
@@ -140,8 +136,10 @@ export default function CheckersOnline() {
         const nr = r+dr, nc = c+dc;
         if (nr>=0&&nr<8&&nc>=0&&nc<8&&board[nr*8+nc]===null) moves.push([pos, nr*8+nc]);
         const jr = r+2*dr, jc = c+2*dc, mr = r+dr, mc = c+dc;
-        if (jr>=0&&jr<8&&jc>=0&&jc<8&&mr>=0&&mr<8&&mc>=0&&mc<8)
-          if (opp.includes(board[mr*8+mc]) && board[jr*8+jc]===null) captures.push([pos, jr*8+jc]);
+        if (jr>=0&&jr<8&&jc>=0&&jc<8&&mr>=0&&mr<8&&mc>=0&&mc<8) {
+          const mid = board[mr*8+mc];
+          if (mid && opp.includes(mid) && board[jr*8+jc]===null) captures.push([pos, jr*8+jc]);
+        }
       }
     }
     return captures.length > 0 ? captures : moves;
@@ -187,12 +185,20 @@ export default function CheckersOnline() {
     setChatInput("");
   };
 
-  const handleLeaveGame = () => {
+  const handleLeaveGame = useCallback(() => {
     if (wsRef.current) wsRef.current.close();
     setIsJoined(false);
     setOnlineGame(null);
     setSelectedPos(null);
-  };
+  }, []);
+
+  useEffect(() => {
+    if (isJoined) {
+      setNavbarConfig({ backLabel: "Leave Room", onBackClick: handleLeaveGame, backHref: null });
+    } else {
+      setNavbarConfig({ backHref: "/checkers", backLabel: "Back to Checkers Lobby", onBackClick: null });
+    }
+  }, [isJoined, setNavbarConfig, handleLeaveGame]);
 
   const getPieceColor = (piece: string | null) => {
     if (piece === "RED" || piece === "RED_KING") return "red";

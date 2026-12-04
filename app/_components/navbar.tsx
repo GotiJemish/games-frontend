@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { ThemeToggle } from "./theme-toggle";
-import { useTheme } from "@/lib/use-theme";
+import { useOptionalTheme } from "@/lib/use-theme";
 
 interface NavbarProps {
   /** Where the left "Back" link points. Defaults to using context config. */
@@ -28,12 +28,7 @@ export function Navbar({
   showBack,
   onBackClick,
 }: NavbarProps) {
-  let context;
-  try {
-    context = useTheme();
-  } catch (e) {
-    // Fail-safe if rendered outside ThemeProvider
-  }
+  const context = useOptionalTheme();
 
   const activeShowBack = showBack !== undefined ? showBack : (context?.navbarConfig.showBack ?? true);
   const activeBackHref = backHref !== undefined ? backHref : (context?.navbarConfig.backHref ?? "/");

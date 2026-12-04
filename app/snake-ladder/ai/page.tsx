@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import Link from "next/link";
 import api from "@/lib/axios";
 import { useTheme } from "@/lib/use-theme";
 import { Dice } from "@/app/_components/dice";

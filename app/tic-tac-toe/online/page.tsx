@@ -455,7 +455,7 @@ export default function TicTacToeOnline() {
                               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-zinc-400 opacity-75"></span>
                               <span className="relative inline-flex rounded-full h-2 w-2 bg-zinc-550"></span>
                             </span>
-                            <span>Waiting for opponent's move...</span>
+                            <span>Waiting for opponent&apos;s move...</span>
                           </>
                         )}
                       </div>

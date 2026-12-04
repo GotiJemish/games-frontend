@@ -2,11 +2,21 @@
 
 import React from "react";
 
+interface PlayerTokenSubProps {
+  color?: string;
+  size?: string | number;
+  style?: React.CSSProperties;
+}
+
+interface PlayerTokenProps extends PlayerTokenSubProps {
+  theme?: string;
+}
+
 // Helper to check if a color is a valid hex, if not fallback to red for shading
-const isHex = (color: any) => typeof color === 'string' && color.startsWith("#");
+const isHex = (color: unknown): color is string => typeof color === "string" && color.startsWith("#");
 
 // 1. CuteBoyCookie (Gingerbread Boy)
-export function CuteBoyCookie({ color, size = "100%", style }: any) {
+export function CuteBoyCookie({ color, size = "100%", style }: PlayerTokenSubProps) {
   const c = isHex(color) ? color : "#ef4444";
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" style={style} className="drop-shadow-lg transition-transform hover:scale-110" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -34,7 +44,7 @@ export function CuteBoyCookie({ color, size = "100%", style }: any) {
 }
 
 // 2. CyberRobotToken
-export function CyberRobotToken({ color, size = "100%", style }: any) {
+export function CyberRobotToken({ color, size = "100%", style }: PlayerTokenSubProps) {
   const c = isHex(color) ? color : "#3b82f6";
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" style={style} className="drop-shadow-[0_0_8px_rgba(0,0,0,0.5)] transition-transform hover:scale-110" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -63,7 +73,7 @@ export function CyberRobotToken({ color, size = "100%", style }: any) {
 }
 
 // 3. WoodlandFoxToken
-export function WoodlandFoxToken({ color, size = "100%", style }: any) {
+export function WoodlandFoxToken({ color, size = "100%", style }: PlayerTokenSubProps) {
   const c = isHex(color) ? color : "#ea580c";
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" style={style} className="drop-shadow-md transition-transform hover:scale-110" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -88,7 +98,7 @@ export function WoodlandFoxToken({ color, size = "100%", style }: any) {
 }
 
 // 4. CosmicAstronautToken
-export function CosmicAstronautToken({ color, size = "100%", style }: any) {
+export function CosmicAstronautToken({ color, size = "100%", style }: PlayerTokenSubProps) {
   const c = isHex(color) ? color : "#a855f7";
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" style={style} className="drop-shadow-lg transition-transform hover:scale-110" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -114,7 +124,7 @@ export function CosmicAstronautToken({ color, size = "100%", style }: any) {
 }
 
 // 5. CuteSakuraBunny
-export function CuteSakuraBunny({ color, size = "100%", style }: any) {
+export function CuteSakuraBunny({ color, size = "100%", style }: PlayerTokenSubProps) {
   const c = isHex(color) ? color : "#f472b6";
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" style={style} className="drop-shadow-md transition-transform hover:scale-110" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -138,7 +148,7 @@ export function CuteSakuraBunny({ color, size = "100%", style }: any) {
 }
 
 // 6. SweetCupcakeToken
-export function SweetCupcakeToken({ color, size = "100%", style }: any) {
+export function SweetCupcakeToken({ color, size = "100%", style }: PlayerTokenSubProps) {
   const c = isHex(color) ? color : "#8b5cf6";
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" style={style} className="drop-shadow-xl transition-transform hover:scale-110" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -168,7 +178,7 @@ export function SweetCupcakeToken({ color, size = "100%", style }: any) {
 }
 
 // Router Component
-export default function PlayerToken({ theme = "CuteBoyCookie", color, size = "100%", style }: any) {
+export default function PlayerToken({ theme = "CuteBoyCookie", color, size = "100%", style }: PlayerTokenProps) {
   switch (theme) {
     case "CyberRobotToken":
       return <CyberRobotToken color={color} size={size} style={style} />;

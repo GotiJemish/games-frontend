@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { Chess } from "chess.js";
+import Link from "next/link";
+import Image from "next/image";
+import { Chess, Square } from "chess.js";
 import {
   User, ArrowLeft, Play, LogOut, Sparkles, Award, Users
 } from "lucide-react";
@@ -82,14 +84,18 @@ export default function ChessLocalPage() {
     setIsStarted(true);
   };
 
-  const activeChess = chessRef.current;
+  const activeChess = useMemo(() => {
+    if (!isStarted) return null;
+    return new Chess(fen);
+  }, [isStarted, fen]);
 
   // Chess board coordinates logic
   const files = ["a", "b", "c", "d", "e", "f", "g", "h"];
   const ranks = ["8", "7", "6", "5", "4", "3", "2", "1"];
 
-  const getKingSquare = (squareColor: "w" | "b") => {
-    if (!activeChess) return null;
+  const checkKingSquare = useMemo(() => {
+    if (!activeChess || !activeChess.inCheck()) return null;
+    const squareColor = activeChess.turn();
     const boardMat = activeChess.board();
     for (let r = 0; r < 8; r++) {
       for (let c = 0; c < 8; c++) {
@@ -102,12 +108,7 @@ export default function ChessLocalPage() {
       }
     }
     return null;
-  };
-
-  const checkKingSquare = useMemo(() => {
-    if (!activeChess || !activeChess.inCheck()) return null;
-    return getKingSquare(activeChess.turn());
-  }, [activeChess, fen]);
+  }, [activeChess]);
 
   // Captured pieces computation
   const capturedPieces = useMemo(() => {
@@ -144,11 +145,12 @@ export default function ChessLocalPage() {
 
   // Click handler on board square
   const handleSquareClick = (square: string) => {
-    if (!activeChess || isGameOver) return;
+    const chessInstance = chessRef.current;
+    if (!chessInstance || isGameOver) return;
     if (promotionTarget) return;
 
     if (possibleMoves.includes(square) && selectedSquare) {
-      const piece = activeChess.get(selectedSquare as any);
+      const piece = chessInstance.get(selectedSquare as Square);
       const isPawn = piece?.type === "p";
       const targetRank = square[1];
       const isPromotion = isPawn && (targetRank === "8" || targetRank === "1");
@@ -161,13 +163,12 @@ export default function ChessLocalPage() {
       return;
     }
 
-    const piece = activeChess.get(square as any);
-    const activeColorSymbol = activeChess.turn(); // 'w' or 'b'
-    const expectedColor = activeColorSymbol === "w" ? "WHITE" : "BLACK";
+    const piece = chessInstance.get(square as Square);
+    const activeColorSymbol = chessInstance.turn(); // 'w' or 'b'
 
     if (piece && piece.color === activeColorSymbol) {
       setSelectedSquare(square);
-      const moves = activeChess.moves({ square: square as any, verbose: true }) as any[];
+      const moves = chessInstance.moves({ square: square as Square, verbose: true });
       setPossibleMoves(moves.map(m => m.to));
     } else {
       setSelectedSquare(null);
@@ -176,19 +177,20 @@ export default function ChessLocalPage() {
   };
 
   const executeMove = (from: string, to: string, promotionPiece?: string) => {
-    if (!activeChess) return;
+    const chessInstance = chessRef.current;
+    if (!chessInstance) return;
 
     try {
-      const moveResult = activeChess.move({
-        from: from as any,
-        to: to as any,
+      const moveResult = chessInstance.move({
+        from: from as Square,
+        to: to as Square,
         promotion: promotionPiece || undefined
       });
 
       if (moveResult) {
-        setFen(activeChess.fen());
-        setHistory(activeChess.history());
-        const turnColor = activeChess.turn() === "w" ? "WHITE" : "BLACK";
+        setFen(chessInstance.fen());
+        setHistory(chessInstance.history());
+        const turnColor = chessInstance.turn() === "w" ? "WHITE" : "BLACK";
         setCurrentTurn(turnColor);
         
         // Log move
@@ -200,16 +202,16 @@ export default function ChessLocalPage() {
         }]);
 
         // Check game over conditions
-        if (activeChess.isGameOver()) {
+        if (chessInstance.isGameOver()) {
           setIsGameOver(true);
-          if (activeChess.isCheckmate()) {
+          if (chessInstance.isCheckmate()) {
             const winnerName = currentTurn === "WHITE" ? playerWhite : playerBlack;
             setWinner(winnerName);
             setLogMessages(prev => [...prev, {
               type: "system",
               message: `Checkmate! Winner: ${winnerName}`
             }]);
-          } else if (activeChess.isDraw()) {
+          } else if (chessInstance.isDraw()) {
             setLogMessages(prev => [...prev, {
               type: "system",
               message: "Game ended in a Draw."
@@ -217,7 +219,7 @@ export default function ChessLocalPage() {
           }
         }
       }
-    } catch (err) {
+    } catch {
       // Invalid move
     }
 
@@ -369,7 +371,7 @@ export default function ChessLocalPage() {
                     const square = `${file}${rank}`;
                     const isDark = (rankIdx + fileIdx) % 2 === 1;
                     const squareColor = isDark ? "#b58863" : "#f0d9b5";
-                    const piece = activeChess?.get(square as any);
+                    const piece = activeChess?.get(square as Square);
                     const isSelected = selectedSquare === square;
                     const isTarget = possibleMoves.includes(square);
                     const isCheck = checkKingSquare === square;
@@ -390,8 +392,11 @@ export default function ChessLocalPage() {
                               {PIECE_SYMBOLS[piece.type]}
                             </span>
                           ) : (
-                            <img
+                            <Image
                               src={`https://lichess1.org/assets/piece/cburnett/${piece.color}${piece.type.toUpperCase()}.svg`}
+                              width={64}
+                              height={64}
+                              unoptimized
                               onError={() => setImageErrors(prev => ({ ...prev, [square]: true }))}
                               className="w-[90%] h-[90%] object-contain select-none pointer-events-none z-10 transition-transform duration-100 active:scale-95"
                               alt={`${piece.color === 'w' ? 'White' : 'Black'} ${PIECE_NAMES[piece.type]}`}
