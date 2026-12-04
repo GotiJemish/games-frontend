@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import axios from "axios";
 import api from "@/lib/axios";
 import { useTheme } from "@/lib/use-theme";
 import { User, Play, Award, Shield, Send } from "lucide-react";
@@ -22,8 +23,8 @@ export default function CheckersAI() {
   const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">("medium");
   const [username, setUsername] = useState("");
   const [color, setColor] = useState("RED");
-  const [gameId, setGameId] = useState("");
   const [isJoined, setIsJoined] = useState(false);
+  const [isStartingMatch, setIsStartingMatch] = useState(false);
   const [onlineGame, setOnlineGame] = useState<GameState | null>(null);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [chatInput, setChatInput] = useState("");
@@ -31,9 +32,20 @@ export default function CheckersAI() {
   const [selectedPos, setSelectedPos] = useState<number | null>(null);
 
   const wsRef = useRef<WebSocket | null>(null);
+  const pendingWsMessagesRef = useRef<string[]>([]);
+  const intentionalLeaveRef = useRef(false);
   const chatBottomRef = useRef<HTMLDivElement | null>(null);
   const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/";
   const httpUrl = apiBaseUrl.endsWith("/") ? apiBaseUrl : `${apiBaseUrl}/`;
+
+  const handleLeaveGame = useCallback(() => {
+    intentionalLeaveRef.current = true;
+    pendingWsMessagesRef.current = [];
+    if (wsRef.current) wsRef.current.close();
+    setIsJoined(false);
+    setOnlineGame(null);
+    setSelectedPos(null);
+  }, []);
 
   useEffect(() => { chatBottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [chatMessages]);
 
@@ -43,17 +55,51 @@ export default function CheckersAI() {
     } else {
       setNavbarConfig({ backHref: "/checkers", backLabel: "Back to Checkers Lobby", onBackClick: null });
     }
-  }, [isJoined, setNavbarConfig]);
+  }, [isJoined, setNavbarConfig, handleLeaveGame]);
+
+  useEffect(() => {
+    return () => {
+      intentionalLeaveRef.current = true;
+      wsRef.current?.close();
+    };
+  }, []);
+
+  const sendWsPayload = (payload: Record<string, unknown>) => {
+    const serialized = JSON.stringify(payload);
+    const ws = wsRef.current;
+    if (!ws) return;
+    if (ws.readyState === WebSocket.OPEN) {
+      ws.send(serialized);
+    } else if (ws.readyState === WebSocket.CONNECTING) {
+      pendingWsMessagesRef.current.push(serialized);
+    }
+  };
 
   const connectWebSocket = (gId: string, uName: string) => {
-    if (wsRef.current) wsRef.current.close();
+    const prevWs = wsRef.current;
+    intentionalLeaveRef.current = false;
+    pendingWsMessagesRef.current = [];
+
     const wsProto = httpUrl.startsWith("https") ? "wss:" : "ws:";
     const cleanHost = httpUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
     const wsUrl = `${wsProto}//${cleanHost}/checkers/${gId}/ws?username=${encodeURIComponent(uName)}`;
     const ws = new WebSocket(wsUrl);
     wsRef.current = ws;
 
+    if (prevWs && prevWs.readyState !== WebSocket.CLOSED) {
+      prevWs.close();
+    }
+
+    ws.onopen = () => {
+      if (wsRef.current !== ws) return;
+      while (pendingWsMessagesRef.current.length > 0 && ws.readyState === WebSocket.OPEN) {
+        const queued = pendingWsMessagesRef.current.shift();
+        if (queued) ws.send(queued);
+      }
+    };
+
     ws.onmessage = (event) => {
+      if (wsRef.current !== ws) return;
       const data = JSON.parse(event.data);
       if (data.type === "state") { setOnlineGame(data.game); }
       else if (data.type === "move") {
@@ -68,11 +114,23 @@ export default function CheckersAI() {
         setTimeout(() => setErrorMsg(""), 4000);
       }
     };
-    ws.onclose = () => { setIsJoined(false); setOnlineGame(null); };
+    ws.onclose = () => {
+      if (wsRef.current !== ws) return;
+      wsRef.current = null;
+      if (!intentionalLeaveRef.current) {
+        setErrorMsg("Connection to game server closed.");
+        setTimeout(() => setErrorMsg(""), 4000);
+      }
+      setIsJoined(false);
+      setOnlineGame(null);
+      setSelectedPos(null);
+    };
   };
 
   const handlePlayVsComputer = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isStartingMatch) return;
+    setIsStartingMatch(true);
     const uName = username.trim() || "Player";
     const myCol = color;
     const botCol = myCol === "RED" ? "BLACK" : "RED";
@@ -82,14 +140,16 @@ export default function CheckersAI() {
       await api.post(`checkers/${gId}/add_bot`, { username: `Computer (Bot) ${botCol}`, color: botCol });
       const startRes = await api.post(`checkers/${gId}/start`);
       setOnlineGame(startRes.data);
-      setGameId(gId);
       setIsJoined(true);
       setChatMessages([]);
       setSelectedPos(null);
       connectWebSocket(gId, uName);
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.detail || "Failed to start bot match");
+    } catch (err: unknown) {
+      const detail = axios.isAxiosError(err) ? err.response?.data?.detail : undefined;
+      setErrorMsg(detail || "Failed to start bot match");
       setTimeout(() => setErrorMsg(""), 4000);
+    } finally {
+      setIsStartingMatch(false);
     }
   };
 
@@ -123,19 +183,19 @@ export default function CheckersAI() {
   const board = onlineGame?.board_state?.board || [];
   const chainFrom = onlineGame?.board_state?.chain_from ?? null;
 
-  const validMoves = isMyTurn && myColor ? getValidMovesLocal(board, myColor) : [];
-  const selectedMoves = selectedPos !== null ? validMoves.filter(([f]) => f === selectedPos).map(([, t]) => t) : [];
+  const allValidMoves = isMyTurn && myColor ? getValidMovesLocal(board, myColor) : [];
+  const validMoves = chainFrom !== null ? allValidMoves.filter(([f]) => f === chainFrom) : allValidMoves;
+  const effectiveSelectedPos = chainFrom !== null ? chainFrom : selectedPos;
+  const selectedMoves = effectiveSelectedPos !== null ? validMoves.filter(([f]) => f === effectiveSelectedPos).map(([, t]) => t) : [];
 
   const handleCellClick = (pos: number) => {
     if (!wsRef.current || !onlineGame || !isMyTurn) return;
 
-    // In chain mode, only allow moves from chain position
+    // In chain mode, keep the active piece selected and jump directly when clicking a valid target
     if (chainFrom !== null) {
-      if (pos === chainFrom) { setSelectedPos(pos); return; }
-      if (selectedPos === chainFrom && selectedMoves.includes(pos)) {
-        wsRef.current.send(JSON.stringify({ action: "move_piece", from_pos: chainFrom, to_pos: pos }));
+      if (selectedMoves.includes(pos)) {
+        sendWsPayload({ action: "move_piece", from_pos: chainFrom, to_pos: pos });
         setSelectedPos(null);
-        return;
       }
       return;
     }
@@ -143,12 +203,17 @@ export default function CheckersAI() {
     const ownPieces = myColor === "RED" ? ["RED", "RED_KING"] : ["BLACK", "BLACK_KING"];
     if (ownPieces.includes(board[pos] as string)) {
       const pieceMoves = validMoves.filter(([f]) => f === pos);
-      if (pieceMoves.length > 0) setSelectedPos(pos);
+      if (pieceMoves.length > 0) {
+        setSelectedPos(pos);
+      } else if (validMoves.some(([f, t]) => Math.abs(Math.floor(f / 8) - Math.floor(t / 8)) === 2)) {
+        setErrorMsg("Forced capture! You must jump with a piece that can capture.");
+        setTimeout(() => setErrorMsg(""), 3000);
+      }
       return;
     }
 
-    if (selectedPos !== null && selectedMoves.includes(pos)) {
-      wsRef.current.send(JSON.stringify({ action: "move_piece", from_pos: selectedPos, to_pos: pos }));
+    if (effectiveSelectedPos !== null && selectedMoves.includes(pos)) {
+      sendWsPayload({ action: "move_piece", from_pos: effectiveSelectedPos, to_pos: pos });
       setSelectedPos(null);
     }
   };
@@ -156,15 +221,8 @@ export default function CheckersAI() {
   const handleSendChat = (e: React.FormEvent) => {
     e.preventDefault();
     if (!wsRef.current || !chatInput.trim()) return;
-    wsRef.current.send(JSON.stringify({ action: "chat", message: chatInput.trim() }));
+    sendWsPayload({ action: "chat", message: chatInput.trim() });
     setChatInput("");
-  };
-
-  const handleLeaveGame = () => {
-    if (wsRef.current) wsRef.current.close();
-    setIsJoined(false);
-    setOnlineGame(null);
-    setSelectedPos(null);
   };
 
   const botPlayer = onlineGame?.players.find(p => p.username.startsWith("Computer (Bot)"));
@@ -228,8 +286,8 @@ export default function CheckersAI() {
                 </div>
               </div>
 
-              <button type="submit" className="w-full mt-6 bg-gradient-to-r from-red-600 to-amber-500 hover:opacity-95 text-white font-bold rounded-2xl py-4 flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all active:scale-95">
-                <Play className="w-5 h-5" /> Play Game
+              <button type="submit" disabled={isStartingMatch} className="w-full mt-6 bg-gradient-to-r from-red-600 to-amber-500 hover:opacity-95 disabled:opacity-60 text-white font-bold rounded-2xl py-4 flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all active:scale-95">
+                <Play className="w-5 h-5" /> {isStartingMatch ? "Starting Match..." : "Play Game"}
               </button>
             </form>
           </div>
@@ -290,7 +348,7 @@ export default function CheckersAI() {
                     const col = idx % 8;
                     const isDark = (row + col) % 2 === 1;
                     const piece = board[idx];
-                    const isSelected = selectedPos === idx;
+                    const isSelected = effectiveSelectedPos === idx;
                     const isTarget = selectedMoves.includes(idx);
                     const pieceColor = getPieceColor(piece);
                     const isKing = piece?.toString().endsWith("_KING");

@@ -3,11 +3,9 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
 import api from "@/lib/axios";
-import { useTheme } from "@/lib/use-theme";
 import { Dice } from "@/app/_components/dice";
 import { 
-  User, ArrowLeft, Play, Check, LogOut, Send, 
-  MessageSquare, AlertCircle, Sparkles, Award, Shield
+  User, ArrowLeft, Play, LogOut, Sparkles, Award, Shield
 } from "lucide-react";
 
 // Board size definitions
@@ -104,19 +102,19 @@ const getCellCoords = (cellNum: number): { col: number; row: number } => {
 };
 
 export default function SnakeLadderAIPage() {
-  const { theme } = useTheme();
+  // const { theme } = useTheme();
 
   // Setup state
   const [username, setUsername] = useState("");
   const [color, setColor] = useState("RED");
-  const [gameId, setGameId] = useState("");
+  // const [gameId, setGameId] = useState("");
   const [isJoined, setIsJoined] = useState(false);
 
   // Gameplay state
   const [onlineGame, setOnlineGame] = useState<GameState | null>(null);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
-  const [chatInput, setChatInput] = useState("");
-  const [errorMsg, setErrorMsg] = useState("");
+  // const [chatInput, setChatInput] = useState("");
+  // const [errorMsg, setErrorMsg] = useState("");
   const [isRolling, setIsRolling] = useState(false);
 
   const wsRef = useRef<WebSocket | null>(null);
@@ -144,9 +142,9 @@ export default function SnakeLadderAIPage() {
     const ws = new WebSocket(wsUrl);
     wsRef.current = ws;
 
-    ws.onopen = () => {
-      setErrorMsg("");
-    };
+    // ws.onopen = () => {
+    //   setErrorMsg("");
+    // };
 
     ws.onmessage = (event) => {
       const data = JSON.parse(event.data);
@@ -173,8 +171,8 @@ export default function SnakeLadderAIPage() {
           message: data.message
         }]);
       } else if (data.type === "error") {
-        setErrorMsg(data.message);
-        setTimeout(() => setErrorMsg(""), 4000);
+        // setErrorMsg(data.message);
+        // setTimeout(() => setErrorMsg(""), 4000);
       }
     };
 
@@ -211,12 +209,13 @@ export default function SnakeLadderAIPage() {
       const startRes = await api.post(`games/${gId}/start`);
       
       setOnlineGame(startRes.data);
-      setGameId(gId);
+      // setGameId(gId);
       setIsJoined(true);
       connectWebSocket(gId, uName);
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.detail || "Failed to start bot match");
-      setTimeout(() => setErrorMsg(""), 4000);
+    } catch (err: unknown) {
+      console.error(err)
+      // setErrorMsg(err.response?.data?.detail || "Failed to start bot match");
+      // setTimeout(() => setErrorMsg(""), 4000);
     }
   };
 
@@ -229,16 +228,16 @@ export default function SnakeLadderAIPage() {
     }, 800);
   };
 
-  const handleSendChat = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!wsRef.current || !chatInput.trim()) return;
+  // const handleSendChat = (e: React.FormEvent) => {
+  //   e.preventDefault();
+  //   if (!wsRef.current || !chatInput.trim()) return;
 
-    wsRef.current.send(JSON.stringify({
-      action: "chat",
-      message: chatInput.trim()
-    }));
-    setChatInput("");
-  };
+  //   wsRef.current.send(JSON.stringify({
+  //     action: "chat",
+  //     message: chatInput.trim()
+  //   }));
+  //   setChatInput("");
+  // };
 
   const handleLeaveGame = () => {
     if (wsRef.current) wsRef.current.close();
