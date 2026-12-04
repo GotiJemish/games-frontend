@@ -2,16 +2,27 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import axios from "axios";
 import api from "@/lib/axios";
 import { 
-  Building2, Users, Coins, ArrowLeft, Globe, Copy, Send, 
-  Sparkles, ShieldAlert, CheckCircle2, ChevronRight, HelpCircle, LogOut
+  Coins, ArrowLeft, Globe, Copy, Send, 
+  ShieldAlert, CheckCircle2, ChevronRight, HelpCircle, LogOut
 } from "lucide-react";
 import { Dice } from "../../_components/dice";
 
+type PlayerColor = "RED" | "GREEN" | "BLUE" | "YELLOW";
+const PLAYER_COLOR_OPTIONS: PlayerColor[] = ["RED", "GREEN", "BLUE", "YELLOW"];
+
+const getErrorMessage = (err: unknown, fallback: string): string => {
+  if (axios.isAxiosError<{ detail?: string }>(err)) {
+    return err.response?.data?.detail || fallback;
+  }
+  return fallback;
+};
+
 interface GamePlayer {
   username: string;
-  color: "RED" | "GREEN" | "BLUE" | "YELLOW";
+  color: PlayerColor;
 }
 
 interface PlayerState {
@@ -20,7 +31,7 @@ interface PlayerState {
   in_jail: boolean;
   jail_turns: number;
   bankrupt: boolean;
-  color: "RED" | "GREEN" | "BLUE" | "YELLOW";
+  color: PlayerColor;
 }
 
 interface PropertyState {
@@ -105,19 +116,6 @@ const SPACES: Space[] = [
   { name: "Boardwalk", type: "property", color: "darkblue", price: 400, rent: [50, 200, 600, 1400, 1700, 2000], house_cost: 200 }
 ];
 
-const COLOR_GROUPS: Record<string, number[]> = {
-  brown: [1, 3],
-  lightblue: [6, 8, 9],
-  pink: [11, 13, 14],
-  orange: [16, 18, 19],
-  red: [21, 23, 24],
-  yellow: [26, 27, 29],
-  green: [31, 32, 34],
-  darkblue: [37, 39],
-  railroad: [5, 15, 25, 35],
-  utility: [12, 28]
-};
-
 const BOARD_COLOR_CLASSES: Record<string, string> = {
   brown: "bg-amber-800",
   lightblue: "bg-sky-300",
@@ -164,15 +162,26 @@ export default function MonopolyOnlinePage() {
   const [selectedSpaceIdx, setSelectedSpaceIdx] = useState<number | null>(null);
 
   const wsRef = useRef<WebSocket | null>(null);
-  const chatBottomRef = useRef<HTMLDivElement | null>(null);
+  const pendingWsMessagesRef = useRef<string[]>([]);
+  const intentionalLeaveRef = useRef(false);
+  const feedContainerRef = useRef<HTMLDivElement | null>(null);
 
   const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/";
   const httpUrl = apiBaseUrl.endsWith("/") ? apiBaseUrl : `${apiBaseUrl}/`;
 
-  // Autoscroll chats
+  // Autoscroll feed inside container without scrolling outer viewport
   useEffect(() => {
-    chatBottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [chatMessages]);
+    if (feedContainerRef.current) {
+      feedContainerRef.current.scrollTop = feedContainerRef.current.scrollHeight;
+    }
+  }, [chatMessages, onlineGame?.board_state?.logs]);
+
+  useEffect(() => {
+    return () => {
+      intentionalLeaveRef.current = true;
+      wsRef.current?.close();
+    };
+  }, []);
 
   const copyToClipboard = () => {
     if (typeof navigator !== "undefined") {
@@ -183,6 +192,8 @@ export default function MonopolyOnlinePage() {
   };
 
   const connectWebSocket = (gId: string, uName: string) => {
+    intentionalLeaveRef.current = false;
+    pendingWsMessagesRef.current = [];
     if (wsRef.current) wsRef.current.close();
 
     const wsProto = httpUrl.startsWith("https") ? "wss:" : "ws:";
@@ -193,10 +204,16 @@ export default function MonopolyOnlinePage() {
     wsRef.current = ws;
 
     ws.onopen = () => {
+      if (wsRef.current !== ws) return;
       setErrorMsg("");
+      while (pendingWsMessagesRef.current.length > 0 && ws.readyState === WebSocket.OPEN) {
+        const queued = pendingWsMessagesRef.current.shift();
+        if (queued) ws.send(queued);
+      }
     };
 
     ws.onmessage = (event) => {
+      if (wsRef.current !== ws) return;
       const data = JSON.parse(event.data);
       if (data.type === "state") {
         setOnlineGame(data.game);
@@ -227,14 +244,20 @@ export default function MonopolyOnlinePage() {
     };
 
     ws.onclose = () => {
-      setIsJoined(false);
-      setOnlineGame(null);
+      if (wsRef.current !== ws) return;
+      wsRef.current = null;
+      pendingWsMessagesRef.current = [];
+      if (!intentionalLeaveRef.current) {
+        setIsJoined(false);
+        setOnlineGame(null);
+      }
     };
   };
 
   const handleCreateRoom = async (e: React.FormEvent) => {
     e.preventDefault();
     const uName = username.trim() || "Player 1";
+    setUsername(uName);
     try {
       const res = await api.post("games/create", {
         username: uName,
@@ -246,19 +269,20 @@ export default function MonopolyOnlinePage() {
       setGameId(lobby.id);
       setIsJoined(true);
       connectWebSocket(lobby.id, uName);
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.detail || "Failed to create room");
+    } catch (err) {
+      setErrorMsg(getErrorMessage(err, "Failed to create room"));
     }
   };
 
   const handleJoinRoom = async (e: React.FormEvent) => {
     e.preventDefault();
     const uName = username.trim() || "Player 2";
-    const gId = gameIdInput.trim();
+    const gId = gameIdInput.trim().toLowerCase();
     if (!gId) {
       setErrorMsg("Please enter room code");
       return;
     }
+    setUsername(uName);
     try {
       const res = await api.post(`games/${gId}/join`, {
         username: uName,
@@ -268,8 +292,8 @@ export default function MonopolyOnlinePage() {
       setGameId(gId);
       setIsJoined(true);
       connectWebSocket(gId, uName);
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.detail || "Failed to join room");
+    } catch (err) {
+      setErrorMsg(getErrorMessage(err, "Failed to join room"));
     }
   };
 
@@ -278,12 +302,14 @@ export default function MonopolyOnlinePage() {
     try {
       const res = await api.post(`games/${gameId}/start`);
       setOnlineGame(res.data);
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.detail || "Failed to start match");
+    } catch (err) {
+      setErrorMsg(getErrorMessage(err, "Failed to start match"));
     }
   };
 
   const handleLeaveRoom = () => {
+    intentionalLeaveRef.current = true;
+    pendingWsMessagesRef.current = [];
     if (wsRef.current) wsRef.current.close();
     setIsJoined(false);
     setOnlineGame(null);
@@ -291,9 +317,14 @@ export default function MonopolyOnlinePage() {
     setActionType("select");
   };
 
-  const sendAction = (action: string, extra = {}) => {
-    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-      wsRef.current.send(JSON.stringify({ action, ...extra }));
+  const sendAction = (action: string, extra: Record<string, unknown> = {}) => {
+    const ws = wsRef.current;
+    if (!ws) return;
+    const serialized = JSON.stringify({ action, ...extra });
+    if (ws.readyState === WebSocket.OPEN) {
+      ws.send(serialized);
+    } else if (ws.readyState === WebSocket.CONNECTING) {
+      pendingWsMessagesRef.current.push(serialized);
     }
   };
 
@@ -376,7 +407,7 @@ export default function MonopolyOnlinePage() {
   };
 
   return (
-    <main className="min-h-screen bg-background text-foreground flex flex-col items-center justify-start p-4 md:p-6 transition-colors duration-300 relative overflow-x-hidden">
+    <main className="flex-1 w-full bg-background text-foreground flex flex-col items-center justify-start p-4 md:p-6 transition-colors duration-300 relative overflow-x-hidden">
       {/* Background decoration */}
       <div className="absolute top-[-10%] left-[-10%] w-[50%] aspect-square rounded-full bg-blue-500/5 dark:bg-blue-500/10 blur-[100px] pointer-events-none" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[50%] aspect-square rounded-full bg-indigo-500/5 dark:bg-indigo-500/10 blur-[100px] pointer-events-none" />
@@ -387,25 +418,25 @@ export default function MonopolyOnlinePage() {
           {isJoined ? (
             <button
               onClick={handleLeaveRoom}
-              className="p-2.5 bg-white dark:bg-zinc-900 border border-zinc-250 dark:border-zinc-850 hover:bg-red-50 dark:hover:bg-red-950/20 hover:text-red-550 rounded-2xl shadow-sm text-zinc-650 dark:text-zinc-350 cursor-pointer transition-colors"
+              className="p-2.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:bg-red-50 dark:hover:bg-red-950/20 hover:text-red-500 rounded-2xl shadow-sm text-zinc-600 dark:text-zinc-300 cursor-pointer transition-colors"
             >
               <LogOut className="w-5 h-5" />
             </button>
           ) : (
-            <Link href="/monopoly" className="p-2.5 bg-white dark:bg-zinc-900 border border-zinc-250 dark:border-zinc-850 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-2xl shadow-sm text-zinc-650 dark:text-zinc-350 cursor-pointer">
+            <Link href="/monopoly" className="p-2.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-2xl shadow-sm text-zinc-600 dark:text-zinc-300 cursor-pointer">
               <ArrowLeft className="w-5 h-5" />
             </Link>
           )}
-          <h1 className="text-xl md:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-blue-550 to-indigo-650 bg-clip-text text-transparent">
+          <h1 className="text-xl md:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-blue-500 to-indigo-600 bg-clip-text text-transparent">
             Monopoly Royale (Online)
           </h1>
         </div>
         {onlineGame && (
           <div className="flex items-center gap-2">
-            <span className="text-xs text-zinc-400 dark:text-zinc-550 font-bold select-all">Code: {gameId}</span>
+            <span className="text-xs text-zinc-400 dark:text-zinc-500 font-bold select-all">Code: {gameId}</span>
             <button
               onClick={copyToClipboard}
-              className="p-2 text-zinc-500 hover:text-zinc-800 dark:hover:text-white rounded-xl bg-zinc-50 dark:bg-zinc-850 cursor-pointer"
+              className="p-2 text-zinc-500 hover:text-zinc-800 dark:hover:text-white rounded-xl bg-zinc-50 dark:bg-zinc-800 cursor-pointer"
             >
               {copied ? <CheckCircle2 className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
             </button>
@@ -414,7 +445,7 @@ export default function MonopolyOnlinePage() {
       </header>
 
       {errorMsg && (
-        <div className="w-full max-w-md bg-red-500/10 border border-red-500/25 rounded-2xl p-4 mb-4 text-red-650 dark:text-red-400 flex items-center gap-3 text-sm z-25 animate-scale-up select-none">
+        <div className="w-full max-w-md bg-red-500/10 border border-red-500/25 rounded-2xl p-4 mb-4 text-red-600 dark:text-red-400 flex items-center gap-3 text-sm z-30 animate-scale-up select-none">
           <ShieldAlert className="w-5 h-5 shrink-0" />
           <span>{errorMsg}</span>
         </div>
@@ -422,7 +453,7 @@ export default function MonopolyOnlinePage() {
 
       {/* 1. LOBBY OPTIONS SCREEN */}
       {!isJoined && (
-        <div className="w-full max-w-md bg-white dark:bg-zinc-900/60 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 z-10 shadow-xl space-y-8 mt-12 animate-fade-in">
+        <div className="w-full max-w-md bg-white dark:bg-zinc-900/60 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 z-10 shadow-xl space-y-8 mt-6 animate-fade-in">
           {actionType === "select" && (
             <div className="space-y-6 text-center select-none">
               <Globe className="w-10 h-10 mx-auto text-blue-500 animate-pulse" />
@@ -434,13 +465,13 @@ export default function MonopolyOnlinePage() {
               <div className="grid grid-cols-1 gap-4 pt-4">
                 <button
                   onClick={() => setActionType("create")}
-                  className="py-4.5 bg-gradient-to-r from-blue-600 to-indigo-650 text-white font-extrabold rounded-2xl cursor-pointer hover:opacity-95 shadow-md text-sm active:scale-98 transition-all"
+                  className="py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-extrabold rounded-2xl cursor-pointer hover:opacity-95 shadow-md text-sm active:scale-95 transition-all"
                 >
                   Create New Room
                 </button>
                 <button
                   onClick={() => setActionType("join")}
-                  className="py-4.5 bg-zinc-100 dark:bg-zinc-850 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-foreground font-extrabold rounded-2xl cursor-pointer border border-zinc-200 dark:border-zinc-800 text-sm active:scale-98 transition-all"
+                  className="py-4 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-foreground font-extrabold rounded-2xl cursor-pointer border border-zinc-200 dark:border-zinc-700 text-sm active:scale-95 transition-all"
                 >
                   Join with Code
                 </button>
@@ -464,7 +495,7 @@ export default function MonopolyOnlinePage() {
                     maxLength={15}
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    className="w-full bg-zinc-50 dark:bg-zinc-850 border border-zinc-200 dark:border-zinc-850 hover:border-zinc-300 focus:border-blue-500 rounded-2xl px-4 py-3.5 focus:outline-none text-sm transition-colors"
+                    className="w-full bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 focus:border-blue-500 rounded-2xl px-4 py-3.5 focus:outline-none text-sm transition-colors"
                     placeholder="E.g., Landlord"
                   />
                 </div>
@@ -472,15 +503,15 @@ export default function MonopolyOnlinePage() {
                 <div className="space-y-2">
                   <label className="block text-xs font-bold text-zinc-400">Choose Color</label>
                   <div className="grid grid-cols-4 gap-2">
-                    {["RED", "GREEN", "BLUE", "YELLOW"].map(c => (
+                    {PLAYER_COLOR_OPTIONS.map(c => (
                       <button
                         key={c}
                         type="button"
-                        onClick={() => setColor(c as any)}
+                        onClick={() => setColor(c)}
                         className={`py-3 rounded-xl font-black text-xs cursor-pointer border transition-all ${
                           color === c
-                            ? "bg-blue-605 text-white border-blue-650 shadow-md shadow-blue-500/20 scale-102"
-                            : "bg-white dark:bg-zinc-850 border-zinc-200 dark:border-zinc-850 text-foreground"
+                            ? "bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-500/20 scale-105"
+                            : "bg-white dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-foreground"
                         }`}
                       >
                         {c}
@@ -494,13 +525,13 @@ export default function MonopolyOnlinePage() {
                 <button
                   type="button"
                   onClick={() => setActionType("select")}
-                  className="flex-1 py-4 bg-zinc-100 dark:bg-zinc-850 rounded-2xl font-bold text-sm cursor-pointer"
+                  className="flex-1 py-4 bg-zinc-100 dark:bg-zinc-800 rounded-2xl font-bold text-sm cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-4 bg-gradient-to-r from-blue-600 to-indigo-650 text-white font-extrabold rounded-2xl text-sm cursor-pointer shadow-md"
+                  className="flex-1 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-extrabold rounded-2xl text-sm cursor-pointer shadow-md"
                 >
                   Create
                 </button>
@@ -524,7 +555,7 @@ export default function MonopolyOnlinePage() {
                     maxLength={8}
                     value={gameIdInput}
                     onChange={(e) => setGameIdInput(e.target.value)}
-                    className="w-full bg-zinc-50 dark:bg-zinc-850 border border-zinc-200 dark:border-zinc-850 hover:border-zinc-300 focus:border-blue-500 rounded-2xl px-4 py-3.5 focus:outline-none text-sm transition-colors font-mono uppercase tracking-wider"
+                    className="w-full bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 focus:border-blue-500 rounded-2xl px-4 py-3.5 focus:outline-none text-sm transition-colors font-mono tracking-wider"
                     placeholder="E.g., abc12efg"
                   />
                 </div>
@@ -537,7 +568,7 @@ export default function MonopolyOnlinePage() {
                     maxLength={15}
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    className="w-full bg-zinc-50 dark:bg-zinc-850 border border-zinc-200 dark:border-zinc-850 hover:border-zinc-300 focus:border-blue-500 rounded-2xl px-4 py-3.5 focus:outline-none text-sm transition-colors"
+                    className="w-full bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 focus:border-blue-500 rounded-2xl px-4 py-3.5 focus:outline-none text-sm transition-colors"
                     placeholder="E.g., Tycoon"
                   />
                 </div>
@@ -545,15 +576,15 @@ export default function MonopolyOnlinePage() {
                 <div className="space-y-2">
                   <label className="block text-xs font-bold text-zinc-400">Choose Color</label>
                   <div className="grid grid-cols-4 gap-2">
-                    {["RED", "GREEN", "BLUE", "YELLOW"].map(c => (
+                    {PLAYER_COLOR_OPTIONS.map(c => (
                       <button
                         key={c}
                         type="button"
-                        onClick={() => setColor(c as any)}
+                        onClick={() => setColor(c)}
                         className={`py-3 rounded-xl font-black text-xs cursor-pointer border transition-all ${
                           color === c
-                            ? "bg-blue-605 text-white border-blue-650 shadow-md shadow-blue-500/20"
-                            : "bg-white dark:bg-zinc-850 border-zinc-200 dark:border-zinc-850 text-foreground"
+                            ? "bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-500/20"
+                            : "bg-white dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-foreground"
                         }`}
                       >
                         {c}
@@ -567,13 +598,13 @@ export default function MonopolyOnlinePage() {
                 <button
                   type="button"
                   onClick={() => setActionType("select")}
-                  className="flex-1 py-4 bg-zinc-100 dark:bg-zinc-850 rounded-2xl font-bold text-sm cursor-pointer"
+                  className="flex-1 py-4 bg-zinc-100 dark:bg-zinc-800 rounded-2xl font-bold text-sm cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-4 bg-gradient-to-r from-blue-600 to-indigo-650 text-white font-extrabold rounded-2xl text-sm cursor-pointer shadow-md"
+                  className="flex-1 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-extrabold rounded-2xl text-sm cursor-pointer shadow-md"
                 >
                   Join Room
                 </button>
@@ -585,11 +616,11 @@ export default function MonopolyOnlinePage() {
 
       {/* 2. ROOM LOBBY WAITING SCREEN */}
       {isJoined && onlineGame && onlineGame.status === "waiting" && (
-        <div className="w-full max-w-md bg-white dark:bg-zinc-900/60 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 z-10 shadow-xl space-y-8 mt-12 animate-fade-in select-none">
+        <div className="w-full max-w-md bg-white dark:bg-zinc-900/60 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 z-10 shadow-xl space-y-8 mt-6 animate-fade-in select-none">
           <div className="text-center space-y-2">
             <Globe className="w-10 h-10 mx-auto text-blue-500 animate-spin-slow" />
             <h2 className="text-2xl font-extrabold">Lobby Lounge</h2>
-            <p className="text-xs text-zinc-400 dark:text-zinc-550">Waiting for players to join... (Max 4)</p>
+            <p className="text-xs text-zinc-400 dark:text-zinc-400">Waiting for players to join... (Max 4)</p>
           </div>
 
           {/* Connected players list */}
@@ -598,7 +629,7 @@ export default function MonopolyOnlinePage() {
             {onlineGame.players.map((p, i) => (
               <div
                 key={i}
-                className="flex items-center justify-between p-3.5 rounded-2xl border border-zinc-150 dark:border-zinc-850 bg-zinc-50 dark:bg-zinc-900/20"
+                className="flex items-center justify-between p-3.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/20"
               >
                 <div className="flex items-center gap-3">
                   <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-black ${PLAYER_COLORS_BG[p.color]}`}>
@@ -615,13 +646,13 @@ export default function MonopolyOnlinePage() {
           {onlineGame.players.length >= 2 ? (
             <button
               onClick={handleStartGame}
-              className="w-full py-4.5 bg-gradient-to-r from-blue-650 to-indigo-650 text-white font-extrabold rounded-2xl text-sm cursor-pointer shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2 group"
+              className="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-extrabold rounded-2xl text-sm cursor-pointer shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2 group"
             >
               <span>Launch Match</span>
               <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </button>
           ) : (
-            <div className="text-center text-xs text-zinc-450 p-4 border border-zinc-200/50 dark:border-zinc-805/50 rounded-2xl bg-zinc-50/50 dark:bg-zinc-850/20">
+            <div className="text-center text-xs text-zinc-500 p-4 border border-zinc-200/50 dark:border-zinc-800/50 rounded-2xl bg-zinc-50/50 dark:bg-zinc-800/20">
               Need at least 2 players to launch the game
             </div>
           )}
@@ -634,14 +665,14 @@ export default function MonopolyOnlinePage() {
           
           {/* Left Panel: Grid Gameboard (cols 1 to 7) */}
           <div className="lg:col-span-7 flex justify-center items-center">
-            <div className="w-full max-w-[650px] aspect-square bg-zinc-200 dark:bg-zinc-900 border-4 border-zinc-850 dark:border-zinc-800 rounded-3xl p-1 relative shadow-2xl overflow-hidden grid grid-cols-11 grid-rows-11 gap-[2px]">
+            <div className="w-full max-w-[650px] aspect-square bg-zinc-200 dark:bg-zinc-900 border-4 border-zinc-800 rounded-3xl p-1 relative shadow-2xl overflow-hidden grid grid-cols-11 grid-rows-11 gap-[2px]">
               
               {/* Central Actions Center panel */}
               <div className="col-start-2 col-end-11 row-start-2 row-end-11 bg-white dark:bg-zinc-950 flex flex-col justify-between p-4 md:p-6 rounded-2xl m-0.5 relative border border-zinc-200 dark:border-zinc-800 shadow-inner overflow-hidden select-none">
                 
                 <div className="text-center space-y-1">
                   <div className="text-xs uppercase tracking-widest text-zinc-400 font-extrabold">MONOPOLY</div>
-                  <div className="text-[10px] text-zinc-400 font-bold dark:text-zinc-650">MULTIPLAYER ONLINE</div>
+                  <div className="text-[10px] text-zinc-400 font-bold dark:text-zinc-500">MULTIPLAYER ONLINE</div>
                 </div>
 
                 {/* Central displays */}
@@ -660,7 +691,7 @@ export default function MonopolyOnlinePage() {
                       </div>
                     ) : (
                       <>
-                        <div className="text-sm font-black text-zinc-805 dark:text-zinc-200 flex items-center gap-1.5 justify-center">
+                        <div className="text-sm font-black text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5 justify-center">
                           <span>Active Turn:</span>
                           <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${PLAYER_COLORS_BG[onlineGame.current_turn || "RED"]}`}>
                             {onlineGame.current_turn}
@@ -689,7 +720,7 @@ export default function MonopolyOnlinePage() {
                           <button
                             onClick={handlePayJailFine}
                             disabled={onlineGame.board_state.players[getMyColor() || "RED"]?.money < 50}
-                            className="flex-1 py-3 bg-yellow-600 hover:bg-yellow-750 text-white font-bold rounded-2xl text-xs cursor-pointer disabled:opacity-50"
+                            className="flex-1 py-3 bg-yellow-600 hover:bg-yellow-700 text-white font-bold rounded-2xl text-xs cursor-pointer disabled:opacity-50"
                           >
                             Pay $50 Fine
                           </button>
@@ -697,7 +728,7 @@ export default function MonopolyOnlinePage() {
                         <button
                           onClick={handleRollDice}
                           disabled={isRolling}
-                          className="flex-1 py-3.5 bg-gradient-to-r from-blue-600 to-indigo-650 text-white font-extrabold rounded-2xl text-sm shadow-md cursor-pointer hover:opacity-95"
+                          className="flex-1 py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-extrabold rounded-2xl text-sm shadow-md cursor-pointer hover:opacity-95"
                         >
                           {isRolling ? "Rolling..." : "Roll Dice"}
                         </button>
@@ -737,7 +768,7 @@ export default function MonopolyOnlinePage() {
                           <button
                             onClick={handleEndTurn}
                             disabled={(getMyPlayerState()?.money || 0) < 0}
-                            className="flex-1 py-3.5 bg-zinc-800 dark:bg-zinc-700 hover:bg-zinc-750 text-white font-extrabold rounded-2xl text-sm shadow-md cursor-pointer active:scale-95"
+                            className="flex-1 py-3.5 bg-zinc-800 dark:bg-zinc-700 hover:bg-zinc-600 text-white font-extrabold rounded-2xl text-sm shadow-md cursor-pointer active:scale-95"
                           >
                             End Turn
                           </button>
@@ -796,13 +827,13 @@ export default function MonopolyOnlinePage() {
                     key={idx}
                     onClick={handleSpaceClick}
                     style={gridPos}
-                    className={`border border-zinc-300 dark:border-zinc-805 bg-zinc-50 dark:bg-zinc-900/90 flex flex-col justify-between items-center p-[2px] cursor-pointer hover:bg-zinc-150 dark:hover:bg-zinc-800 transition-colors relative overflow-hidden select-none ${
+                    className={`border border-zinc-300 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/90 flex flex-col justify-between items-center p-[2px] cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors relative overflow-hidden select-none ${
                       [0, 10, 20, 30].includes(idx) ? "font-bold" : ""
                     }`}
                   >
                     {colorBar}
 
-                    <div className={`text-[6px] md:text-[8px] leading-tight text-center font-bold break-words px-0.5 mt-1 text-zinc-750 dark:text-zinc-350 ${
+                    <div className={`text-[6px] md:text-[8px] leading-tight text-center font-bold break-words px-0.5 mt-1 text-zinc-700 dark:text-zinc-300 ${
                       [0, 10, 20, 30].includes(idx) ? "font-black" : ""
                     }`}>
                       {space.name}
@@ -836,7 +867,7 @@ export default function MonopolyOnlinePage() {
                           <div 
                             key={i} 
                             className={`w-1.5 h-1.5 rounded-full ${
-                              propState.houses === 5 ? "bg-red-655" : "bg-green-600"
+                              propState.houses === 5 ? "bg-red-600" : "bg-green-600"
                             }`} 
                           />
                         ))}
@@ -844,7 +875,7 @@ export default function MonopolyOnlinePage() {
                     )}
 
                     {propState && propState.mortgaged && (
-                      <div className="absolute top-0.5 left-0.5 px-0.5 bg-red-550 text-white text-[5px] font-black rounded pointer-events-none">
+                      <div className="absolute top-0.5 left-0.5 px-0.5 bg-red-500 text-white text-[5px] font-black rounded pointer-events-none">
                         M
                       </div>
                     )}
@@ -876,8 +907,8 @@ export default function MonopolyOnlinePage() {
                       key={i}
                       className={`flex items-center justify-between p-3.5 rounded-2xl border ${
                         isCurrent
-                          ? `${PLAYER_COLORS_BORDER[gp.color]} bg-zinc-50 dark:bg-zinc-850/50 shadow-sm border-2`
-                          : "border-zinc-150 dark:border-zinc-850 bg-white dark:bg-zinc-900/20"
+                          ? `${PLAYER_COLORS_BORDER[gp.color]} bg-zinc-50 dark:bg-zinc-800/50 shadow-sm border-2`
+                          : "border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/20"
                       } ${state?.bankrupt ? "opacity-45" : ""}`}
                     >
                       <div className="flex items-center gap-3">
@@ -887,10 +918,10 @@ export default function MonopolyOnlinePage() {
                         <div>
                           <div className="text-sm font-bold flex items-center gap-1.5 text-zinc-900 dark:text-white">
                             <span>{gp.username}</span>
-                            {state?.bankrupt && <span className="text-[10px] text-red-550 font-black px-1.5 py-0.5 bg-red-500/10 rounded-full">Bankrupt</span>}
+                            {state?.bankrupt && <span className="text-[10px] text-red-500 font-black px-1.5 py-0.5 bg-red-500/10 rounded-full">Bankrupt</span>}
                           </div>
                           {state && (
-                            <div className="text-xs text-zinc-400 dark:text-zinc-550">
+                            <div className="text-xs text-zinc-400 dark:text-zinc-400">
                               Pos: {state.position} ({SPACES[state.position].name})
                             </div>
                           )}
@@ -898,11 +929,11 @@ export default function MonopolyOnlinePage() {
                       </div>
 
                       <div className="text-right">
-                        <div className="text-sm font-black text-zinc-905 dark:text-white">
+                        <div className="text-sm font-black text-zinc-900 dark:text-white">
                           ${state ? state.money : 1500}
                         </div>
                         {isCurrent && (
-                          <span className="text-[9px] font-extrabold text-blue-550 dark:text-blue-450 uppercase tracking-wider animate-pulse">
+                          <span className="text-[9px] font-extrabold text-blue-500 dark:text-blue-400 uppercase tracking-wider animate-pulse">
                             Active Turn
                           </span>
                         )}
@@ -920,11 +951,11 @@ export default function MonopolyOnlinePage() {
                 <span>Room Feed</span>
               </h2>
 
-              <div className="h-44 overflow-y-auto border border-zinc-150 dark:border-zinc-850/80 rounded-2xl p-4 bg-zinc-50 dark:bg-zinc-950 text-xs font-mono space-y-2 select-text">
+              <div ref={feedContainerRef} className="h-44 overflow-y-auto border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 bg-zinc-50 dark:bg-zinc-950 text-xs font-mono space-y-2 select-text">
                 {/* Display logs from board state */}
                 {onlineGame.board_state?.logs?.map((log, i) => (
-                  <div key={i} className="border-b border-zinc-100 dark:border-zinc-900 pb-1 last:border-b-0 text-zinc-650 dark:text-zinc-350 leading-relaxed">
-                    <span className="text-blue-550 font-bold select-none mr-1.5">&gt;</span>
+                  <div key={i} className="border-b border-zinc-100 dark:border-zinc-900 pb-1 last:border-b-0 text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                    <span className="text-blue-500 font-bold select-none mr-1.5">&gt;</span>
                     {log}
                   </div>
                 ))}
@@ -938,8 +969,6 @@ export default function MonopolyOnlinePage() {
                     <span>{chat.message}</span>
                   </div>
                 ))}
-
-                <div ref={chatBottomRef} />
               </div>
 
               {/* Chat Input Field */}
@@ -950,7 +979,7 @@ export default function MonopolyOnlinePage() {
                   maxLength={100}
                   onChange={(e) => setChatInput(e.target.value)}
                   placeholder="Type message to lobby..."
-                  className="flex-1 bg-zinc-50 dark:bg-zinc-850 border border-zinc-200 dark:border-zinc-850 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-blue-500"
+                  className="flex-1 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-blue-500"
                 />
                 <button
                   type="submit"
@@ -980,7 +1009,7 @@ export default function MonopolyOnlinePage() {
               <h3 className="text-lg font-black">{SPACES[selectedSpaceIdx].name}</h3>
             </div>
 
-            <div className="text-sm space-y-2 text-zinc-650 dark:text-zinc-350">
+            <div className="text-sm space-y-2 text-zinc-600 dark:text-zinc-300">
               <div className="flex justify-between border-b border-zinc-100 dark:border-zinc-800 pb-1.5">
                 <span>Value:</span>
                 <span className="font-bold text-zinc-800 dark:text-white">${SPACES[selectedSpaceIdx].price}</span>
@@ -997,7 +1026,7 @@ export default function MonopolyOnlinePage() {
               )}
               
               {/* Owner details */}
-              <div className="pt-2 text-xs border-t border-zinc-150 dark:border-zinc-800 mt-2 space-y-1">
+              <div className="pt-2 text-xs border-t border-zinc-200 dark:border-zinc-800 mt-2 space-y-1">
                 <div>Owner: <span className="font-bold text-zinc-900 dark:text-white">
                   {onlineGame.board_state.properties[selectedSpaceIdx.toString()]?.owner || "Bank"}
                 </span></div>
@@ -1013,7 +1042,7 @@ export default function MonopolyOnlinePage() {
             {/* Management panel if owner */}
             {onlineGame.board_state.properties[selectedSpaceIdx.toString()]?.owner === getMyColor() && isMyTurn() && onlineGame.status !== "finished" && (
               <div className="space-y-2">
-                <div className="text-xs font-bold text-zinc-400 dark:text-zinc-555">Asset Manager:</div>
+                <div className="text-xs font-bold text-zinc-400 dark:text-zinc-500">Asset Manager:</div>
                 <div className="grid grid-cols-2 gap-2">
                   {SPACES[selectedSpaceIdx].type === "property" && (
                     <>
@@ -1027,7 +1056,7 @@ export default function MonopolyOnlinePage() {
                       <button
                         onClick={() => handleSellHouse(selectedSpaceIdx)}
                         disabled={onlineGame.board_state.properties[selectedSpaceIdx.toString()].houses <= 0}
-                        className="py-2.5 bg-orange-550 hover:bg-orange-655 text-white font-bold rounded-xl text-xs cursor-pointer"
+                        className="py-2.5 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl text-xs cursor-pointer"
                       >
                         Sell House
                       </button>
@@ -1037,7 +1066,7 @@ export default function MonopolyOnlinePage() {
                   <button
                     onClick={() => handleToggleMortgage(selectedSpaceIdx)}
                     disabled={onlineGame.board_state.properties[selectedSpaceIdx.toString()].houses > 0}
-                    className="col-span-2 py-2.5 bg-zinc-800 dark:bg-zinc-700 hover:bg-zinc-755 text-white font-bold rounded-xl text-xs cursor-pointer"
+                    className="col-span-2 py-2.5 bg-zinc-800 dark:bg-zinc-700 hover:bg-zinc-600 text-white font-bold rounded-xl text-xs cursor-pointer"
                   >
                     {onlineGame.board_state.properties[selectedSpaceIdx.toString()].mortgaged ? "Unmortgage" : "Mortgage Property"}
                   </button>
@@ -1047,7 +1076,7 @@ export default function MonopolyOnlinePage() {
 
             <button
               onClick={() => setSelectedSpaceIdx(null)}
-              className="w-full py-3 bg-zinc-150 dark:bg-zinc-850 hover:bg-zinc-200 text-zinc-705 dark:text-zinc-200 font-bold rounded-2xl cursor-pointer text-xs"
+              className="w-full py-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 text-zinc-700 dark:text-zinc-200 font-bold rounded-2xl cursor-pointer text-xs"
             >
               Close
             </button>

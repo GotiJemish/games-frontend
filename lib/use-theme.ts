@@ -1,11 +1,12 @@
 "use client";
 
-import React, { createContext, useContext, useCallback, useEffect, useState } from "react";
+import React, { createContext, useContext, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 
 export type Theme = "light" | "dark";
 
 const STORAGE_KEY = "theme";
+const THEME_CHANGE_EVENT = "theme-change";
 
 interface NavbarConfig {
   backHref: string | null;
@@ -29,104 +30,114 @@ function applyDocumentTheme(theme: Theme) {
   document.documentElement.classList.toggle("dark", theme === "dark");
 }
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("light");
-  const [mounted, setMounted] = useState(false);
-  const pathname = usePathname();
-
-  const getDefaultNavbarConfig = useCallback((path: string): NavbarConfig => {
-    if (path === "/") {
-      return {
-        backHref: "/",
-        backLabel: "Back",
-        showBack: false,
-        onBackClick: null,
-      };
-    }
-
-    const parts = path.split("/").filter(Boolean);
-    if (parts.length === 1) {
-      return {
-        backHref: "/",
-        backLabel: "Back to Arcade",
-        showBack: true,
-        onBackClick: null,
-      };
-    }
-
-    const game = parts[0];
-    const gameNames: Record<string, string> = {
-      ludo: "Ludo",
-      chess: "Chess",
-      go: "Go",
-      "snake-ladder": "Snakes & Ladders",
-      "tic-tac-toe": "Tic-Tac-Toe",
-      bingo: "Bingo",
-    };
-    const gameName = gameNames[game] || game.charAt(0).toUpperCase() + game.slice(1);
-
+function getDefaultNavbarConfig(path: string): NavbarConfig {
+  if (path === "/") {
     return {
-      backHref: `/${game}`,
-      backLabel: `Back to ${gameName} Lobby`,
+      backHref: "/",
+      backLabel: "Back",
+      showBack: false,
+      onBackClick: null,
+    };
+  }
+
+  const parts = path.split("/").filter(Boolean);
+  if (parts.length === 1) {
+    return {
+      backHref: "/",
+      backLabel: "Back to Arcade",
       showBack: true,
       onBackClick: null,
     };
-  }, []);
+  }
 
-  const [navbarConfig, setNavbarConfigState] = useState<NavbarConfig>({
-    backHref: "/",
-    backLabel: "Back",
+  const game = parts[0];
+  const gameNames: Record<string, string> = {
+    ludo: "Ludo",
+    chess: "Chess",
+    go: "Go",
+    "snake-ladder": "Snakes & Ladders",
+    "tic-tac-toe": "Tic-Tac-Toe",
+    bingo: "Bingo",
+  };
+  const gameName = gameNames[game] || game.charAt(0).toUpperCase() + game.slice(1);
+
+  return {
+    backHref: `/${game}`,
+    backLabel: `Back to ${gameName} Lobby`,
     showBack: true,
     onBackClick: null,
-  });
+  };
+}
 
-  // Track page navigation to automatically compute/reset the Navbar config
-  useEffect(() => {
-    setNavbarConfigState(getDefaultNavbarConfig(pathname));
-  }, [pathname, getDefaultNavbarConfig]);
+const subscribeNoop = () => () => {};
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const initialTheme: Theme = stored === "light" || stored === "dark"
-      ? (stored as Theme)
-      : (systemPrefersDark ? "dark" : "light");
-
-    setThemeState(initialTheme);
-    applyDocumentTheme(initialTheme);
-    setMounted(true);
-
-    if (!stored) {
-      const mq = window.matchMedia("(prefers-color-scheme: dark)");
-      const handler = (e: MediaQueryListEvent) => {
-        const next: Theme = e.matches ? "dark" : "light";
-        setThemeState(next);
-        applyDocumentTheme(next);
-      };
-      mq.addEventListener("change", handler);
-      return () => mq.removeEventListener("change", handler);
+function subscribeTheme(onStoreChange: () => void) {
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  const handleMediaChange = () => {
+    if (!window.localStorage.getItem(STORAGE_KEY)) {
+      onStoreChange();
     }
-  }, []);
+  };
+  mq.addEventListener("change", handleMediaChange);
+  window.addEventListener("storage", onStoreChange);
+  window.addEventListener(THEME_CHANGE_EVENT, onStoreChange);
+  return () => {
+    mq.removeEventListener("change", handleMediaChange);
+    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener(THEME_CHANGE_EVENT, onStoreChange);
+  };
+}
+
+function getThemeSnapshot(): Theme {
+  const stored = window.localStorage.getItem(STORAGE_KEY);
+  if (stored === "light" || stored === "dark") {
+    return stored;
+  }
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function getThemeServerSnapshot(): Theme {
+  return "light";
+}
+
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const theme = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getThemeServerSnapshot);
+  const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
+  const pathname = usePathname();
+
+  const [navbarOverride, setNavbarOverride] = useState<{
+    pathname: string;
+    config: Partial<NavbarConfig>;
+  } | null>(null);
+
+  const navbarConfig = useMemo<NavbarConfig>(() => {
+    const base = getDefaultNavbarConfig(pathname);
+    if (navbarOverride && navbarOverride.pathname === pathname) {
+      return { ...base, ...navbarOverride.config };
+    }
+    return base;
+  }, [pathname, navbarOverride]);
+
+  useEffect(() => {
+    applyDocumentTheme(theme);
+  }, [theme]);
 
   const toggle = useCallback(() => {
-    setThemeState((prev) => {
-      const next: Theme = prev === "dark" ? "light" : "dark";
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem(STORAGE_KEY, next);
-      }
-      applyDocumentTheme(next);
-      return next;
-    });
+    const next: Theme = getThemeSnapshot() === "dark" ? "light" : "dark";
+    window.localStorage.setItem(STORAGE_KEY, next);
+    applyDocumentTheme(next);
+    window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
   }, []);
 
-  const setNavbarConfig = useCallback((config: Partial<NavbarConfig>) => {
-    setNavbarConfigState((prev) => ({
-      ...prev,
-      ...config,
-    }));
-  }, []);
+  const setNavbarConfig = useCallback(
+    (config: Partial<NavbarConfig>) => {
+      setNavbarOverride((prev) => ({
+        pathname,
+        config: prev && prev.pathname === pathname ? { ...prev.config, ...config } : config,
+      }));
+    },
+    [pathname]
+  );
 
   return React.createElement(
     ThemeContext.Provider,

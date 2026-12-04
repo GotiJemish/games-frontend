@@ -3,8 +3,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { 
-  Building2, Users, Coins, ArrowLeft, RotateCcw, 
-  Sparkles, ShieldAlert, CheckCircle2, ChevronRight, HelpCircle, Flame
+  Users, Coins, ArrowLeft, RotateCcw, 
+  CheckCircle2, ChevronRight, HelpCircle, Flame
 } from "lucide-react";
 import { Dice } from "../../_components/dice";
 
@@ -89,7 +89,12 @@ const COLOR_GROUPS: Record<string, number[]> = {
   utility: [12, 28]
 };
 
-const CHANCE_CARDS = [
+type MonopolyCard =
+  | { text: string; type: "move"; target: number }
+  | { text: string; type: "money"; amount: number }
+  | { text: string; type: "jail" };
+
+const CHANCE_CARDS: MonopolyCard[] = [
   { text: "Advance to GO (Collect $200)", type: "move", target: 0 },
   { text: "Advance to Illinois Avenue", type: "move", target: 24 },
   { text: "Advance to St. Charles Place", type: "move", target: 11 },
@@ -101,7 +106,7 @@ const CHANCE_CARDS = [
   { text: "You won crossword competition. Collect $100", type: "money", amount: 100 }
 ];
 
-const COMMUNITY_CHEST_CARDS = [
+const COMMUNITY_CHEST_CARDS: MonopolyCard[] = [
   { text: "Advance to GO (Collect $200)", type: "move", target: 0 },
   { text: "Bank error in your favor. Collect $200", type: "money", amount: 200 },
   { text: "Doctor's fees. Pay $50", type: "money", amount: -50 },
@@ -113,6 +118,14 @@ const COMMUNITY_CHEST_CARDS = [
   { text: "You inherit $100", type: "money", amount: 100 },
   { text: "Holiday fund matures. Receive $100", type: "money", amount: 100 }
 ];
+
+const rollDieValue = () => Math.floor(Math.random() * 6) + 1;
+const pickRandomCard = (deck: MonopolyCard[]): MonopolyCard =>
+  deck[Math.floor(Math.random() * deck.length)];
+
+const clonePlayers = (list: Player[]): Player[] => list.map(p => ({ ...p }));
+const cloneProperties = (map: Record<string, PropertyState>): Record<string, PropertyState> =>
+  Object.fromEntries(Object.entries(map).map(([k, v]) => [k, { ...v }]));
 
 const BOARD_COLOR_CLASSES: Record<string, string> = {
   brown: "bg-amber-800",
@@ -139,15 +152,8 @@ const PLAYER_COLORS_BORDER: Record<string, string> = {
   YELLOW: "border-yellow-400"
 };
 
-const PLAYER_COLORS_TEXT: Record<string, string> = {
-  RED: "text-red-500",
-  GREEN: "text-green-500",
-  BLUE: "text-blue-500",
-  YELLOW: "text-yellow-500 dark:text-yellow-400"
-};
-
 export default function MonopolyLocalPage() {
-  const [phase, setPhase] = useState<"setup" | "roll" | "action" | "jail_decision" | "finished">("setup");
+  const [phase, setPhase] = useState<"setup" | "roll" | "action" | "finished">("setup");
   const [players, setPlayers] = useState<Player[]>([]);
   const [properties, setProperties] = useState<Record<string, PropertyState>>({});
   const [currentTurn, setCurrentTurn] = useState<number>(0);
@@ -170,12 +176,23 @@ export default function MonopolyLocalPage() {
 
   // Logs
   const [logs, setLogs] = useState<string[]>([]);
-  const logsEndRef = useRef<HTMLDivElement | null>(null);
+  const logsContainerRef = useRef<HTMLDivElement | null>(null);
+  const rollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const cardTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Scroll to bottom of logs
+  // Scroll to bottom of logs container without scrolling the outer page
   useEffect(() => {
-    logsEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (logsContainerRef.current) {
+      logsContainerRef.current.scrollTop = logsContainerRef.current.scrollHeight;
+    }
   }, [logs]);
+
+  useEffect(() => {
+    return () => {
+      if (rollIntervalRef.current) clearInterval(rollIntervalRef.current);
+      if (cardTimerRef.current) clearTimeout(cardTimerRef.current);
+    };
+  }, []);
 
   // Initializing board properties
   const initializeProperties = () => {
@@ -211,14 +228,14 @@ export default function MonopolyLocalPage() {
     setCurrentTurn(0);
     setLogs(["Monopoly Royale local match started!"]);
     setDoubleRollCount(0);
+    setDrawnCard(null);
+    setSelectedSpaceIdx(null);
     setPhase("roll");
   };
 
   const addLog = (msg: string) => {
     setLogs(prev => [...prev, msg]);
   };
-
-  const getActivePlayers = () => players.filter(p => !p.bankrupt);
 
   const getGridPosition = (index: number) => {
     if (index >= 0 && index <= 10) {
@@ -232,18 +249,141 @@ export default function MonopolyLocalPage() {
     }
   };
 
+  const calculateRentAmount = (
+    propMap: Record<string, PropertyState>,
+    pos: number,
+    rollTotal: number
+  ): number => {
+    const space = SPACES[pos];
+    const propState = propMap[pos.toString()];
+    const owner = propState?.owner;
+    if (!owner) return 0;
+
+    if (space.type === "property") {
+      const houses = propState.houses;
+      if (houses > 0) {
+        return space.rent ? space.rent[houses] : 0;
+      }
+      const group = space.color || "";
+      const groupIndices = COLOR_GROUPS[group] || [];
+      const hasMonopoly = groupIndices.every(idx => propMap[idx.toString()]?.owner === owner);
+      const baseRent = space.rent ? space.rent[0] : 0;
+      return hasMonopoly ? baseRent * 2 : baseRent;
+    } else if (space.type === "railroad") {
+      const groupIndices = COLOR_GROUPS.railroad;
+      const count = groupIndices.filter(idx => propMap[idx.toString()]?.owner === owner).length;
+      return 25 * Math.pow(2, count - 1);
+    } else if (space.type === "utility") {
+      const groupIndices = COLOR_GROUPS.utility;
+      const count = groupIndices.filter(idx => propMap[idx.toString()]?.owner === owner).length;
+      const multiplier = count === 2 ? 10 : 4;
+      return multiplier * rollTotal;
+    }
+    return 0;
+  };
+
+  const resolveLanding = (
+    draftPlayers: Player[],
+    propMap: Record<string, PropertyState>,
+    turnIdx: number,
+    pos: number,
+    steps: number,
+    allowCardDraw: boolean = true
+  ) => {
+    const player = draftPlayers[turnIdx];
+    const space = SPACES[pos];
+
+    if (space.type === "tax") {
+      player.money -= space.price || 0;
+      addLog(`${player.name} paid $${space.price} in taxes.`);
+    } else if (space.type === "gotojail") {
+      player.inJail = true;
+      player.position = 10;
+      player.jailTurns = 0;
+      addLog(`${player.name} was sent directly to Jail!`);
+    } else if (allowCardDraw && (space.type === "chance" || space.type === "chest")) {
+      const isChance = space.type === "chance";
+      const deck = isChance ? CHANCE_CARDS : COMMUNITY_CHEST_CARDS;
+      const card = pickRandomCard(deck);
+      setDrawnCard({ text: card.text, deck: isChance ? "Chance" : "Community Chest" });
+
+      if (card.type === "money") {
+        player.money += card.amount;
+        addLog(`${player.name} got card effect: ${card.amount > 0 ? "+" : ""}$${card.amount}`);
+      } else if (card.type === "move") {
+        const oldPos = player.position;
+        player.position = card.target;
+        addLog(`${player.name} was moved to ${SPACES[card.target].name} by card.`);
+        if (card.target < oldPos) {
+          player.money += 200;
+          addLog(`${player.name} passed GO and collected $200!`);
+        }
+        setPlayers(draftPlayers);
+        if (cardTimerRef.current) clearTimeout(cardTimerRef.current);
+        cardTimerRef.current = setTimeout(() => {
+          const nextDraft = clonePlayers(draftPlayers);
+          resolveLanding(nextDraft, propMap, turnIdx, card.target, steps, false);
+          setPlayers(nextDraft);
+          setPhase("action");
+        }, 1200);
+        return;
+      } else if (card.type === "jail") {
+        player.inJail = true;
+        player.position = 10;
+        player.jailTurns = 0;
+        addLog(`${player.name} was sent directly to Jail by card.`);
+      }
+    } else if (["property", "railroad", "utility"].includes(space.type)) {
+      const propState = propMap[pos.toString()];
+      if (propState?.owner && propState.owner !== player.color && !propState.mortgaged) {
+        const ownerPlayer = draftPlayers.find(p => p.color === propState.owner);
+        if (ownerPlayer && !ownerPlayer.bankrupt) {
+          const rent = calculateRentAmount(propMap, pos, steps);
+          player.money -= rent;
+          ownerPlayer.money += rent;
+          addLog(`${player.name} paid $${rent} rent to ${ownerPlayer.name}.`);
+        }
+      }
+    }
+
+    setPlayers(draftPlayers);
+    setPhase("action");
+  };
+
+  const moveDraftPlayer = (
+    draftPlayers: Player[],
+    propMap: Record<string, PropertyState>,
+    turnIdx: number,
+    steps: number
+  ) => {
+    const player = draftPlayers[turnIdx];
+    const oldPos = player.position;
+    const newPos = (oldPos + steps) % 40;
+    player.position = newPos;
+    addLog(`${player.name} moved to ${SPACES[newPos].name}.`);
+
+    if (newPos < oldPos) {
+      player.money += 200;
+      addLog(`${player.name} passed GO and collected $200!`);
+    }
+
+    resolveLanding(draftPlayers, propMap, turnIdx, newPos, steps);
+  };
+
   // Roll dice trigger
   const handleRollDice = () => {
     if (isRolling || phase !== "roll") return;
 
     setIsRolling(true);
     let rolls = 0;
-    const interval = setInterval(() => {
-      setDice1(Math.floor(Math.random() * 6) + 1);
-      setDice2(Math.floor(Math.random() * 6) + 1);
+    if (rollIntervalRef.current) clearInterval(rollIntervalRef.current);
+    rollIntervalRef.current = setInterval(() => {
+      setDice1(rollDieValue());
+      setDice2(rollDieValue());
       rolls++;
       if (rolls >= 10) {
-        clearInterval(interval);
+        if (rollIntervalRef.current) clearInterval(rollIntervalRef.current);
+        rollIntervalRef.current = null;
         finalizeRoll();
       }
     }, 80);
@@ -251,14 +391,15 @@ export default function MonopolyLocalPage() {
 
   const finalizeRoll = () => {
     setIsRolling(false);
-    const r1 = Math.floor(Math.random() * 6) + 1;
-    const r2 = Math.floor(Math.random() * 6) + 1;
+    const r1 = rollDieValue();
+    const r2 = rollDieValue();
     setDice1(r1);
     setDice2(r2);
 
     const rollTotal = r1 + r2;
     const double = r1 === r2;
-    const currentPlayer = players[currentTurn];
+    const draftPlayers = clonePlayers(players);
+    const currentPlayer = draftPlayers[currentTurn];
     addLog(`${currentPlayer.name} rolled: ${r1} + ${r2} = ${rollTotal}.`);
 
     if (currentPlayer.inJail) {
@@ -266,7 +407,7 @@ export default function MonopolyLocalPage() {
         currentPlayer.inJail = false;
         currentPlayer.jailTurns = 0;
         addLog(`${currentPlayer.name} rolled doubles and got out of Jail!`);
-        movePlayer(currentPlayer, rollTotal);
+        moveDraftPlayer(draftPlayers, properties, currentTurn, rollTotal);
       } else {
         currentPlayer.jailTurns++;
         if (currentPlayer.jailTurns >= 3) {
@@ -274,15 +415,13 @@ export default function MonopolyLocalPage() {
           currentPlayer.inJail = false;
           currentPlayer.jailTurns = 0;
           addLog(`${currentPlayer.name} was forced to pay $50 jail fine after 3 turns. Released!`);
-          movePlayer(currentPlayer, rollTotal);
+          moveDraftPlayer(draftPlayers, properties, currentTurn, rollTotal);
         } else {
           addLog(`${currentPlayer.name} remains in Jail (turn ${currentPlayer.jailTurns}/3).`);
-          setPhase("action"); // Forces end turn
+          setPlayers(draftPlayers);
+          setPhase("action");
         }
       }
-      const updatedPlayers = [...players];
-      updatedPlayers[currentTurn] = currentPlayer;
-      setPlayers(updatedPlayers);
       return;
     }
 
@@ -295,10 +434,8 @@ export default function MonopolyLocalPage() {
         currentPlayer.jailTurns = 0;
         addLog(`${currentPlayer.name} rolled doubles 3 times in a row! Sent directly to Jail.`);
         setDoubleRollCount(0);
-        setPhase("action"); // force end turn
-        const updatedPlayers = [...players];
-        updatedPlayers[currentTurn] = currentPlayer;
-        setPlayers(updatedPlayers);
+        setPlayers(draftPlayers);
+        setPhase("action");
         return;
       }
       addLog(`${currentPlayer.name} rolled doubles! Gets an extra roll after this turn.`);
@@ -306,163 +443,52 @@ export default function MonopolyLocalPage() {
       setDoubleRollCount(0);
     }
 
-    movePlayer(currentPlayer, rollTotal);
-  };
-
-  const movePlayer = (p: Player, steps: number) => {
-    const oldPos = p.position;
-    const newPos = (oldPos + steps) % 40;
-    p.position = newPos;
-    addLog(`${p.name} moved to ${SPACES[newPos].name}.`);
-
-    if (newPos < oldPos) {
-      p.money += 200;
-      addLog(`${p.name} passed GO and collected $200!`);
-    }
-
-    const updatedPlayers = [...players];
-    updatedPlayers[currentTurn] = p;
-    setPlayers(updatedPlayers);
-
-    landOnSpace(newPos, steps);
-  };
-
-  const landOnSpace = (pos: number, steps: number) => {
-    const player = players[currentTurn];
-    const space = SPACES[pos];
-
-    if (space.type === "tax") {
-      player.money -= space.price || 0;
-      addLog(`${player.name} paid $${space.price} in taxes.`);
-    } else if (space.type === "gotojail") {
-      player.inJail = true;
-      player.position = 10;
-      player.jailTurns = 0;
-      addLog(`${player.name} was sent directly to Jail!`);
-    } else if (space.type === "chance" || space.type === "chest") {
-      const isChance = space.type === "chance";
-      const deck = isChance ? CHANCE_CARDS : COMMUNITY_CHEST_CARDS;
-      const card = deck[Math.floor(Math.random() * deck.length)];
-      setDrawnCard({ text: card.text, deck: isChance ? "Chance" : "Community Chest" });
-      applyCard(card, steps);
-    } else if (["property", "railroad", "utility"].includes(space.type)) {
-      const propState = properties[pos.toString()];
-      if (propState.owner && propState.owner !== player.color && !propState.mortgaged) {
-        const ownerPlayer = players.find(p => p.color === propState.owner);
-        if (ownerPlayer && !ownerPlayer.bankrupt) {
-          const rent = calculateRentAmount(pos, steps);
-          player.money -= rent;
-          ownerPlayer.money += rent;
-          addLog(`${player.name} paid $${rent} rent to ${ownerPlayer.name}.`);
-        }
-      }
-    }
-
-    const updatedPlayers = [...players];
-    setPlayers(updatedPlayers);
-    setPhase("action");
-  };
-
-  const calculateRentAmount = (pos: number, rollTotal: number): number => {
-    const space = SPACES[pos];
-    const propState = properties[pos.toString()];
-    const owner = propState.owner;
-    if (!owner) return 0;
-
-    if (space.type === "property") {
-      const houses = propState.houses;
-      if (houses > 0) {
-        return space.rent ? space.rent[houses] : 0;
-      }
-      // Check monopoly double rent
-      const group = space.color || "";
-      const groupIndices = COLOR_GROUPS[group];
-      const hasMonopoly = groupIndices.every(idx => properties[idx.toString()].owner === owner);
-      const baseRent = space.rent ? space.rent[0] : 0;
-      return hasMonopoly ? baseRent * 2 : baseRent;
-    } else if (space.type === "railroad") {
-      const groupIndices = COLOR_GROUPS.railroad;
-      const count = groupIndices.filter(idx => properties[idx.toString()].owner === owner).length;
-      return 25 * Math.pow(2, count - 1);
-    } else if (space.type === "utility") {
-      const groupIndices = COLOR_GROUPS.utility;
-      const count = groupIndices.filter(idx => properties[idx.toString()].owner === owner).length;
-      const multiplier = count === 2 ? 10 : 4;
-      return multiplier * rollTotal;
-    }
-    return 0;
-  };
-
-  const applyCard = (card: any, rollTotal: number) => {
-    const player = players[currentTurn];
-    if (card.type === "money") {
-      player.money += card.amount;
-      addLog(`${player.name} got card effect: ${card.amount > 0 ? "+" : ""}$${card.amount}`);
-    } else if (card.type === "move") {
-      const oldPos = player.position;
-      player.position = card.target;
-      addLog(`${player.name} was moved to ${SPACES[card.target].name} by card.`);
-      if (card.target < oldPos) {
-        player.money += 200;
-        addLog(`${player.name} passed GO and collected $200!`);
-      }
-      setTimeout(() => landOnSpace(card.target, rollTotal), 1200);
-    } else if (card.type === "jail") {
-      player.inJail = true;
-      player.position = 10;
-      player.jailTurns = 0;
-      addLog(`${player.name} was sent directly to Jail by card.`);
-    }
+    moveDraftPlayer(draftPlayers, properties, currentTurn, rollTotal);
   };
 
   const handleBuyProperty = () => {
-    const player = players[currentTurn];
+    const draftPlayers = clonePlayers(players);
+    const draftProps = cloneProperties(properties);
+    const player = draftPlayers[currentTurn];
     const pos = player.position;
     const space = SPACES[pos];
-    const propState = properties[pos.toString()];
+    const propState = draftProps[pos.toString()];
 
     if (!propState || propState.owner || player.money < (space.price || 0)) return;
 
     player.money -= space.price || 0;
     propState.owner = player.color;
 
-    const updatedPlayers = [...players];
-    updatedPlayers[currentTurn] = player;
-    setPlayers(updatedPlayers);
-
-    const updatedProps = { ...properties };
-    updatedProps[pos.toString()] = propState;
-    setProperties(updatedProps);
-
+    setPlayers(draftPlayers);
+    setProperties(draftProps);
     addLog(`${player.name} bought ${space.name} for $${space.price}.`);
   };
 
-  const handleEndTurn = () => {
-    // If double was rolled and player is not jailed/bankrupt, let them roll again!
-    if (doubleRollCount > 0 && !players[currentTurn].inJail && !players[currentTurn].bankrupt) {
-      addLog(`${players[currentTurn].name} takes another roll from doubles!`);
+  const advanceTurn = (playerList: Player[]) => {
+    if (doubleRollCount > 0 && !playerList[currentTurn].inJail && !playerList[currentTurn].bankrupt) {
+      addLog(`${playerList[currentTurn].name} takes another roll from doubles!`);
       setPhase("roll");
       return;
     }
 
-    // Go to next turn
-    let nextTurn = (currentTurn + 1) % players.length;
-    let loops = 0;
-    while (players[nextTurn].bankrupt && loops < players.length) {
-      nextTurn = (nextTurn + 1) % players.length;
-      loops++;
-    }
-
-    if (loops >= players.length) {
+    const active = playerList.filter(p => !p.bankrupt);
+    if (active.length <= 1) {
       setPhase("finished");
+      if (active.length === 1) {
+        addLog(`Game over! ${active[0].name} has won the match!`);
+      }
       return;
     }
 
-    // Check winner
-    const active = players.filter(p => !p.bankrupt);
-    if (active.length === 1) {
+    let nextTurn = (currentTurn + 1) % playerList.length;
+    let loops = 0;
+    while (playerList[nextTurn].bankrupt && loops < playerList.length) {
+      nextTurn = (nextTurn + 1) % playerList.length;
+      loops++;
+    }
+
+    if (loops >= playerList.length) {
       setPhase("finished");
-      addLog(`Game over! ${active[0].name} has won the match!`);
       return;
     }
 
@@ -471,8 +497,13 @@ export default function MonopolyLocalPage() {
     setPhase("roll");
   };
 
+  const handleEndTurn = () => {
+    advanceTurn(players);
+  };
+
   const handlePayJailFine = () => {
-    const player = players[currentTurn];
+    const draftPlayers = clonePlayers(players);
+    const player = draftPlayers[currentTurn];
     if (!player.inJail || player.money < 50) return;
 
     player.money -= 50;
@@ -480,36 +511,33 @@ export default function MonopolyLocalPage() {
     player.jailTurns = 0;
     addLog(`${player.name} paid $50 fine to get out of Jail.`);
 
-    const updatedPlayers = [...players];
-    updatedPlayers[currentTurn] = player;
-    setPlayers(updatedPlayers);
-
+    setPlayers(draftPlayers);
     setPhase("roll");
   };
 
   // Build a house on selected property
   const handleBuildHouse = (idx: number) => {
-    const player = players[currentTurn];
+    const draftPlayers = clonePlayers(players);
+    const draftProps = cloneProperties(properties);
+    const player = draftPlayers[currentTurn];
     const space = SPACES[idx];
-    const propState = properties[idx.toString()];
+    const propState = draftProps[idx.toString()];
 
     if (!propState || propState.owner !== player.color || propState.mortgaged) return;
     if (space.type !== "property" || propState.houses >= 5 || player.money < (space.house_cost || 0)) return;
 
-    // Check Monopoly group
     const group = space.color || "";
-    const groupIndices = COLOR_GROUPS[group];
-    const ownsAll = groupIndices.every(i => properties[i.toString()].owner === player.color);
+    const groupIndices = COLOR_GROUPS[group] || [];
+    const ownsAll = groupIndices.every(i => draftProps[i.toString()]?.owner === player.color);
     if (!ownsAll) {
       alert("You must own all properties of this color group to build houses!");
       return;
     }
 
-    // Check even building
     const currHouses = propState.houses;
     const canBuild = groupIndices.every(i => {
       if (i === idx) return true;
-      return currHouses <= properties[i.toString()].houses;
+      return currHouses <= (draftProps[i.toString()]?.houses ?? 0);
     });
 
     if (!canBuild) {
@@ -520,31 +548,27 @@ export default function MonopolyLocalPage() {
     player.money -= space.house_cost || 0;
     propState.houses++;
 
-    const updatedPlayers = [...players];
-    setPlayers(updatedPlayers);
-
-    const updatedProps = { ...properties };
-    updatedProps[idx.toString()] = propState;
-    setProperties(updatedProps);
-
+    setPlayers(draftPlayers);
+    setProperties(draftProps);
     addLog(`${player.name} built house/hotel on ${space.name} (Houses: ${propState.houses}).`);
   };
 
   // Sell a house
   const handleSellHouse = (idx: number) => {
-    const player = players[currentTurn];
+    const draftPlayers = clonePlayers(players);
+    const draftProps = cloneProperties(properties);
+    const player = draftPlayers[currentTurn];
     const space = SPACES[idx];
-    const propState = properties[idx.toString()];
+    const propState = draftProps[idx.toString()];
 
     if (!propState || propState.owner !== player.color || propState.houses <= 0) return;
 
-    // Even selling check
     const group = space.color || "";
-    const groupIndices = COLOR_GROUPS[group];
+    const groupIndices = COLOR_GROUPS[group] || [];
     const currHouses = propState.houses;
     const canSell = groupIndices.every(i => {
       if (i === idx) return true;
-      return currHouses >= properties[i.toString()].houses;
+      return currHouses >= (draftProps[i.toString()]?.houses ?? 0);
     });
 
     if (!canSell) {
@@ -556,28 +580,24 @@ export default function MonopolyLocalPage() {
     player.money += refund;
     propState.houses--;
 
-    const updatedPlayers = [...players];
-    setPlayers(updatedPlayers);
-
-    const updatedProps = { ...properties };
-    updatedProps[idx.toString()] = propState;
-    setProperties(updatedProps);
-
+    setPlayers(draftPlayers);
+    setProperties(draftProps);
     addLog(`${player.name} sold a house on ${space.name} for $${refund}.`);
   };
 
   // Toggle mortgage
   const handleToggleMortgage = (idx: number) => {
-    const player = players[currentTurn];
+    const draftPlayers = clonePlayers(players);
+    const draftProps = cloneProperties(properties);
+    const player = draftPlayers[currentTurn];
     const space = SPACES[idx];
-    const propState = properties[idx.toString()];
+    const propState = draftProps[idx.toString()];
 
     if (!propState || propState.owner !== player.color || propState.houses > 0) return;
 
     const mortgageValue = (space.price || 0) / 2;
 
     if (propState.mortgaged) {
-      // Unmortgage costs mortgage + 10%
       const cost = Math.floor(mortgageValue * 1.1);
       if (player.money < cost) return;
       player.money -= cost;
@@ -589,44 +609,41 @@ export default function MonopolyLocalPage() {
       addLog(`${player.name} mortgaged ${space.name} and collected $${mortgageValue}.`);
     }
 
-    const updatedPlayers = [...players];
-    setPlayers(updatedPlayers);
-
-    const updatedProps = { ...properties };
-    updatedProps[idx.toString()] = propState;
-    setProperties(updatedProps);
+    setPlayers(draftPlayers);
+    setProperties(draftProps);
   };
 
   // Bankrupt player
   const handleDeclareBankruptcy = () => {
-    const player = players[currentTurn];
+    const draftPlayers = clonePlayers(players);
+    const draftProps = cloneProperties(properties);
+    const player = draftPlayers[currentTurn];
     player.bankrupt = true;
     addLog(`${player.name} declared bankruptcy! All properties returned to bank.`);
 
-    // Reset properties owned by this player
-    const updatedProps = { ...properties };
-    Object.keys(updatedProps).forEach(k => {
-      if (updatedProps[k].owner === player.color) {
-        updatedProps[k].owner = null;
-        updatedProps[k].houses = 0;
-        updatedProps[k].mortgaged = false;
+    Object.keys(draftProps).forEach(k => {
+      if (draftProps[k].owner === player.color) {
+        draftProps[k].owner = null;
+        draftProps[k].houses = 0;
+        draftProps[k].mortgaged = false;
       }
     });
-    setProperties(updatedProps);
 
-    const updatedPlayers = [...players];
-    setPlayers(updatedPlayers);
-
-    // End turn automatically
-    handleEndTurn();
+    setProperties(draftProps);
+    setPlayers(draftPlayers);
+    advanceTurn(draftPlayers);
   };
 
   const handleResetGame = () => {
+    if (rollIntervalRef.current) clearInterval(rollIntervalRef.current);
+    if (cardTimerRef.current) clearTimeout(cardTimerRef.current);
     setPhase("setup");
     setPlayers([]);
     setProperties({});
     setCurrentTurn(0);
     setLogs([]);
+    setDrawnCard(null);
+    setSelectedSpaceIdx(null);
   };
 
   const renderJailFineButton = () => {
@@ -635,7 +652,7 @@ export default function MonopolyLocalPage() {
       return (
         <button
           onClick={handlePayJailFine}
-          className="flex-1 py-3.5 bg-yellow-600 hover:bg-yellow-750 text-white font-bold rounded-2xl cursor-pointer active:scale-95 transition-all shadow-md"
+          className="flex-1 py-3.5 bg-yellow-600 hover:bg-yellow-700 text-white font-bold rounded-2xl cursor-pointer active:scale-95 transition-all shadow-md"
         >
           Pay $50 Fine
         </button>
@@ -645,7 +662,7 @@ export default function MonopolyLocalPage() {
   };
 
   return (
-    <main className="min-h-screen bg-background text-foreground flex flex-col items-center justify-start p-4 md:p-6 transition-colors duration-300 relative overflow-x-hidden">
+    <main className="flex-1 w-full bg-background text-foreground flex flex-col items-center justify-start p-4 md:p-6 transition-colors duration-300 relative overflow-x-hidden">
       {/* Background decoration */}
       <div className="absolute top-[-10%] left-[-10%] w-[50%] aspect-square rounded-full bg-amber-500/5 dark:bg-amber-500/10 blur-[100px] pointer-events-none" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[50%] aspect-square rounded-full bg-red-500/5 dark:bg-red-500/10 blur-[100px] pointer-events-none" />
@@ -653,17 +670,17 @@ export default function MonopolyLocalPage() {
       {/* Header bar */}
       <header className="w-full max-w-7xl z-10 flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-4 mb-6">
         <div className="flex items-center gap-3">
-          <Link href="/monopoly" className="p-2.5 bg-white dark:bg-zinc-900 border border-zinc-250 dark:border-zinc-850 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-2xl shadow-sm text-zinc-600 dark:text-zinc-350 cursor-pointer">
+          <Link href="/monopoly" className="p-2.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-2xl shadow-sm text-zinc-600 dark:text-zinc-300 cursor-pointer">
             <ArrowLeft className="w-5 h-5" />
           </Link>
-          <h1 className="text-xl md:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-amber-555 dark:from-amber-400 via-orange-500 to-red-550 bg-clip-text text-transparent">
+          <h1 className="text-xl md:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-amber-500 dark:from-amber-400 via-orange-500 to-red-500 bg-clip-text text-transparent">
             Monopoly Royale (Local)
           </h1>
         </div>
         {phase !== "setup" && (
           <button
             onClick={handleResetGame}
-            className="flex items-center gap-1.5 px-4 py-2 text-sm bg-red-500/10 hover:bg-red-500/20 text-red-650 dark:text-red-400 rounded-xl cursor-pointer border border-red-500/20"
+            className="flex items-center gap-1.5 px-4 py-2 text-sm bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 rounded-xl cursor-pointer border border-red-500/20"
           >
             <RotateCcw className="w-4 h-4" />
             <span>Reset</span>
@@ -673,7 +690,7 @@ export default function MonopolyLocalPage() {
 
       {phase === "setup" ? (
         // PLAYER SETUP SCREEN
-        <div className="w-full max-w-md bg-white dark:bg-zinc-900/60 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 z-10 shadow-xl space-y-8 mt-12 animate-fade-in">
+        <div className="w-full max-w-md bg-white dark:bg-zinc-900/60 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 z-10 shadow-xl space-y-8 mt-6 animate-fade-in">
           <div className="text-center space-y-2">
             <Users className="w-10 h-10 mx-auto text-amber-500 animate-pulse" />
             <h2 className="text-2xl font-extrabold">Pass & Play Setup</h2>
@@ -690,8 +707,8 @@ export default function MonopolyLocalPage() {
                   onClick={() => setPlayersCount(num)}
                   className={`py-3.5 rounded-2xl font-bold cursor-pointer transition-all border ${
                     playersCount === num 
-                      ? "bg-amber-500 border-amber-600 text-white shadow-md shadow-amber-500/20 scale-102"
-                      : "bg-white dark:bg-zinc-850 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-foreground border-zinc-200 dark:border-zinc-800"
+                      ? "bg-amber-500 border-amber-600 text-white shadow-md shadow-amber-500/20 scale-105"
+                      : "bg-white dark:bg-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-700 text-foreground border-zinc-200 dark:border-zinc-700"
                   }`}
                 >
                   {num} Players
@@ -718,7 +735,7 @@ export default function MonopolyLocalPage() {
                         temp[idx] = e.target.value;
                         setPlayerNames(temp);
                       }}
-                      className="flex-1 bg-zinc-50 dark:bg-zinc-850 border border-zinc-200 dark:border-zinc-850 hover:border-zinc-300 dark:hover:border-zinc-750 focus:border-amber-500 rounded-2xl px-4 py-3 text-sm focus:outline-none transition-colors"
+                      className="flex-1 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 focus:border-amber-500 rounded-2xl px-4 py-3 text-sm focus:outline-none transition-colors"
                       placeholder={`Player ${idx + 1}`}
                     />
                   </div>
@@ -729,7 +746,7 @@ export default function MonopolyLocalPage() {
 
           <button
             onClick={handleStartGame}
-            className="w-full bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 hover:opacity-95 text-white font-bold rounded-2xl py-4.5 cursor-pointer shadow-lg active:scale-98 transition-all flex items-center justify-center gap-2 group"
+            className="w-full bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 hover:opacity-95 text-white font-bold rounded-2xl py-4 cursor-pointer shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2 group"
           >
             <span>Start Game</span>
             <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
@@ -741,7 +758,7 @@ export default function MonopolyLocalPage() {
           
           {/* Left panel: Board (columns 1 to 7) */}
           <div className="lg:col-span-7 flex justify-center items-center">
-            <div className="w-full max-w-[650px] aspect-square bg-zinc-200 dark:bg-zinc-900 border-4 border-zinc-850 dark:border-zinc-800 rounded-3xl p-1 relative shadow-2xl overflow-hidden grid grid-cols-11 grid-rows-11 gap-[2px]">
+            <div className="w-full max-w-[650px] aspect-square bg-zinc-200 dark:bg-zinc-900 border-4 border-zinc-800 rounded-3xl p-1 relative shadow-2xl overflow-hidden grid grid-cols-11 grid-rows-11 gap-[2px]">
               
               {/* Center Overlay / Game Center Panel */}
               <div className="col-start-2 col-end-11 row-start-2 row-end-11 bg-white dark:bg-zinc-950 flex flex-col justify-between p-4 md:p-6 rounded-2xl m-0.5 relative border border-zinc-200 dark:border-zinc-800 shadow-inner overflow-hidden select-none">
@@ -749,7 +766,7 @@ export default function MonopolyLocalPage() {
                 {/* Center Header */}
                 <div className="text-center space-y-1">
                   <div className="text-xs uppercase tracking-widest text-zinc-400 font-extrabold">MONOPOLY</div>
-                  <div className="text-[10px] text-zinc-400 font-bold dark:text-zinc-650">PASS & PLAY MULTIPLAYER</div>
+                  <div className="text-[10px] text-zinc-400 font-bold dark:text-zinc-500">PASS & PLAY MULTIPLAYER</div>
                 </div>
 
                 {/* Main central display: Dice, card details, or phase results */}
@@ -785,7 +802,7 @@ export default function MonopolyLocalPage() {
                       <button
                         onClick={handleRollDice}
                         disabled={isRolling}
-                        className="flex-1 py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-extrabold rounded-2xl shadow-md cursor-pointer hover:opacity-95 active:scale-98 transition-all text-sm"
+                        className="flex-1 py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-extrabold rounded-2xl shadow-md cursor-pointer hover:opacity-95 active:scale-95 transition-all text-sm"
                       >
                         {isRolling ? "Rolling..." : "Roll Dice"}
                       </button>
@@ -818,7 +835,7 @@ export default function MonopolyLocalPage() {
                         <button
                           onClick={handleEndTurn}
                           disabled={players[currentTurn].money < 0}
-                          className="flex-1 py-3.5 bg-zinc-800 dark:bg-zinc-700 hover:bg-zinc-750 text-white font-extrabold rounded-2xl shadow-md cursor-pointer active:scale-95 transition-all text-sm disabled:opacity-50"
+                          className="flex-1 py-3.5 bg-zinc-800 dark:bg-zinc-700 hover:bg-zinc-600 text-white font-extrabold rounded-2xl shadow-md cursor-pointer active:scale-95 transition-all text-sm disabled:opacity-50"
                         >
                           End Turn
                         </button>
@@ -886,7 +903,7 @@ export default function MonopolyLocalPage() {
                     key={idx}
                     onClick={handleSpaceClick}
                     style={gridPos}
-                    className={`border border-zinc-300 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/90 flex flex-col justify-between items-center p-[2px] cursor-pointer hover:bg-zinc-150 dark:hover:bg-zinc-800 transition-colors relative overflow-hidden select-none ${
+                    className={`border border-zinc-300 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/90 flex flex-col justify-between items-center p-[2px] cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors relative overflow-hidden select-none ${
                       [0, 10, 20, 30].includes(idx) ? "font-bold" : ""
                     }`}
                   >
@@ -894,7 +911,7 @@ export default function MonopolyLocalPage() {
                     {colorBar}
 
                     {/* Space Name */}
-                    <div className={`text-[6px] md:text-[8px] leading-tight text-center font-bold break-words px-0.5 mt-1 text-zinc-700 dark:text-zinc-350 ${
+                    <div className={`text-[6px] md:text-[8px] leading-tight text-center font-bold break-words px-0.5 mt-1 text-zinc-700 dark:text-zinc-300 ${
                       [0, 10, 20, 30].includes(idx) ? "font-black" : ""
                     }`}>
                       {space.name}
@@ -931,7 +948,7 @@ export default function MonopolyLocalPage() {
                           <div 
                             key={i} 
                             className={`w-1.5 h-1.5 rounded-full ${
-                              propState.houses === 5 ? "bg-red-650" : "bg-green-600"
+                              propState.houses === 5 ? "bg-red-600" : "bg-green-600"
                             }`} 
                           />
                         ))}
@@ -940,7 +957,7 @@ export default function MonopolyLocalPage() {
 
                     {/* Mortgage badge */}
                     {propState && propState.mortgaged && (
-                      <div className="absolute top-0.5 left-0.5 px-0.5 bg-red-550 text-white text-[5px] font-black rounded pointer-events-none select-none">
+                      <div className="absolute top-0.5 left-0.5 px-0.5 bg-red-500 text-white text-[5px] font-black rounded pointer-events-none select-none">
                         M
                       </div>
                     )}
@@ -970,8 +987,8 @@ export default function MonopolyLocalPage() {
                     key={p.color}
                     className={`flex items-center justify-between p-3.5 rounded-2xl border ${
                       currentTurn === idx && phase !== "finished"
-                        ? `${PLAYER_COLORS_BORDER[p.color]} bg-zinc-50 dark:bg-zinc-850/50 shadow-sm border-2`
-                        : "border-zinc-150 dark:border-zinc-850 bg-white dark:bg-zinc-900/20"
+                        ? `${PLAYER_COLORS_BORDER[p.color]} bg-zinc-50 dark:bg-zinc-800/50 shadow-sm border-2`
+                        : "border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/20"
                     } ${p.bankrupt ? "opacity-45" : ""}`}
                   >
                     <div className="flex items-center gap-3">
@@ -981,9 +998,9 @@ export default function MonopolyLocalPage() {
                       <div>
                         <div className="text-sm font-bold flex items-center gap-1.5 text-zinc-900 dark:text-white">
                           <span>{p.name}</span>
-                          {p.bankrupt && <span className="text-[10px] text-red-550 font-black px-1.5 py-0.5 bg-red-500/10 rounded-full">Bankrupt</span>}
+                          {p.bankrupt && <span className="text-[10px] text-red-500 font-black px-1.5 py-0.5 bg-red-500/10 rounded-full">Bankrupt</span>}
                         </div>
-                        <div className="text-xs text-zinc-400 dark:text-zinc-550">
+                        <div className="text-xs text-zinc-400 dark:text-zinc-400">
                           Color: {p.color} • Pos: {p.position} ({SPACES[p.position].name})
                         </div>
                       </div>
@@ -1011,14 +1028,13 @@ export default function MonopolyLocalPage() {
                 <span>Match Log</span>
               </h2>
 
-              <div className="h-44 overflow-y-auto border border-zinc-150 dark:border-zinc-850/80 rounded-2xl p-4 bg-zinc-50 dark:bg-zinc-950 text-xs font-mono text-zinc-600 dark:text-zinc-350 space-y-2 select-text">
+              <div ref={logsContainerRef} className="h-44 overflow-y-auto border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 bg-zinc-50 dark:bg-zinc-950 text-xs font-mono text-zinc-600 dark:text-zinc-300 space-y-2 select-text">
                 {logs.map((log, i) => (
                   <div key={i} className="border-b border-zinc-100 dark:border-zinc-900 pb-1 last:border-b-0 leading-relaxed">
-                    <span className="text-amber-550 font-bold select-none mr-1.5">&gt;</span>
+                    <span className="text-amber-500 font-bold select-none mr-1.5">&gt;</span>
                     {log}
                   </div>
                 ))}
-                <div ref={logsEndRef} />
               </div>
             </div>
 
@@ -1043,7 +1059,7 @@ export default function MonopolyLocalPage() {
             </div>
 
             {/* Property Stats */}
-            <div className="text-sm space-y-2 text-zinc-600 dark:text-zinc-350">
+            <div className="text-sm space-y-2 text-zinc-600 dark:text-zinc-300">
               <div className="flex justify-between border-b border-zinc-100 dark:border-zinc-800 pb-1.5">
                 <span>Value:</span>
                 <span className="font-bold text-zinc-800 dark:text-white">${SPACES[selectedSpaceIdx].price}</span>
@@ -1060,7 +1076,7 @@ export default function MonopolyLocalPage() {
               )}
               {SPACES[selectedSpaceIdx].type === "property" && SPACES[selectedSpaceIdx].rent && (
                 <div className="space-y-1 text-xs pt-1.5">
-                  <div className="font-extrabold text-zinc-800 dark:text-zinc-250 mb-1">Rents list:</div>
+                  <div className="font-extrabold text-zinc-800 dark:text-zinc-200 mb-1">Rents list:</div>
                   <div className="flex justify-between"><span>Base:</span> <span>${SPACES[selectedSpaceIdx].rent?.[0]}</span></div>
                   <div className="flex justify-between"><span>1 House:</span> <span>${SPACES[selectedSpaceIdx].rent?.[1]}</span></div>
                   <div className="flex justify-between"><span>2 Houses:</span> <span>${SPACES[selectedSpaceIdx].rent?.[2]}</span></div>
@@ -1069,7 +1085,7 @@ export default function MonopolyLocalPage() {
                   <div className="flex justify-between text-amber-500 font-bold"><span>Hotel:</span> <span>${SPACES[selectedSpaceIdx].rent?.[5]}</span></div>
                 </div>
               )}
-              <div className="pt-2 text-xs border-t border-zinc-150 dark:border-zinc-800 mt-2 space-y-1">
+              <div className="pt-2 text-xs border-t border-zinc-200 dark:border-zinc-800 mt-2 space-y-1">
                 <div>Owner Color: <span className="font-bold text-zinc-900 dark:text-white">{properties[selectedSpaceIdx.toString()]?.owner || "Bank"}</span></div>
                 <div>Mortgaged: <span className="font-bold text-zinc-900 dark:text-white">{properties[selectedSpaceIdx.toString()]?.mortgaged ? "Yes" : "No"}</span></div>
                 <div>Houses/Hotels: <span className="font-bold text-zinc-900 dark:text-white">{properties[selectedSpaceIdx.toString()]?.houses || 0}</span></div>
@@ -1079,7 +1095,7 @@ export default function MonopolyLocalPage() {
             {/* Management Buttons for current turn owner */}
             {properties[selectedSpaceIdx.toString()]?.owner === players[currentTurn]?.color && !players[currentTurn]?.bankrupt && phase !== "finished" && (
               <div className="space-y-2">
-                <div className="text-xs font-bold text-zinc-400 dark:text-zinc-555">Asset Manager:</div>
+                <div className="text-xs font-bold text-zinc-400 dark:text-zinc-500">Asset Manager:</div>
                 <div className="grid grid-cols-2 gap-2">
                   {/* Buy houses */}
                   {SPACES[selectedSpaceIdx].type === "property" && (
@@ -1094,7 +1110,7 @@ export default function MonopolyLocalPage() {
                       <button
                         onClick={() => handleSellHouse(selectedSpaceIdx)}
                         disabled={properties[selectedSpaceIdx.toString()].houses <= 0}
-                        className="py-2.5 bg-orange-500 hover:bg-orange-655 text-white font-bold rounded-xl text-xs cursor-pointer active:scale-95 disabled:opacity-50"
+                        className="py-2.5 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl text-xs cursor-pointer active:scale-95 disabled:opacity-50"
                       >
                         Sell House
                       </button>
@@ -1105,7 +1121,7 @@ export default function MonopolyLocalPage() {
                   <button
                     onClick={() => handleToggleMortgage(selectedSpaceIdx)}
                     disabled={properties[selectedSpaceIdx.toString()].houses > 0}
-                    className="col-span-2 py-2.5 bg-zinc-800 dark:bg-zinc-700 hover:bg-zinc-750 text-white font-bold rounded-xl text-xs cursor-pointer active:scale-95 disabled:opacity-50"
+                    className="col-span-2 py-2.5 bg-zinc-800 dark:bg-zinc-700 hover:bg-zinc-600 text-white font-bold rounded-xl text-xs cursor-pointer active:scale-95 disabled:opacity-50"
                   >
                     {properties[selectedSpaceIdx.toString()].mortgaged ? "Unmortgage (Pay +10%)" : "Mortgage Property"}
                   </button>
@@ -1116,7 +1132,7 @@ export default function MonopolyLocalPage() {
             {/* Close Button */}
             <button
               onClick={() => setSelectedSpaceIdx(null)}
-              className="w-full py-3 bg-zinc-150 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-750 text-zinc-700 dark:text-zinc-200 font-bold rounded-2xl cursor-pointer text-xs transition-colors"
+              className="w-full py-3 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-bold rounded-2xl cursor-pointer text-xs transition-colors"
             >
               Close
             </button>
@@ -1129,11 +1145,11 @@ export default function MonopolyLocalPage() {
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 select-none">
           <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 max-w-sm w-full space-y-6 text-center shadow-2xl relative animate-scale-up">
             <div className={`text-xs uppercase font-extrabold tracking-widest ${
-              drawnCard.deck === "Chance" ? "text-orange-555" : "text-blue-550"
+              drawnCard.deck === "Chance" ? "text-orange-500" : "text-blue-500"
             }`}>
               {drawnCard.deck} Card Drawn!
             </div>
-            <div className="w-12 h-12 bg-zinc-100 dark:bg-zinc-800 rounded-full flex items-center justify-center mx-auto text-zinc-700 dark:text-zinc-250 font-bold">
+            <div className="w-12 h-12 bg-zinc-100 dark:bg-zinc-800 rounded-full flex items-center justify-center mx-auto text-zinc-700 dark:text-zinc-200 font-bold">
               ?
             </div>
             <p className="text-base font-extrabold text-zinc-800 dark:text-zinc-100 px-4 leading-relaxed">
@@ -1141,7 +1157,7 @@ export default function MonopolyLocalPage() {
             </p>
             <button
               onClick={() => setDrawnCard(null)}
-              className="w-full py-3 bg-zinc-800 dark:bg-zinc-750 hover:bg-zinc-700 text-white font-bold rounded-2xl cursor-pointer text-xs"
+              className="w-full py-3 bg-zinc-800 dark:bg-zinc-700 hover:bg-zinc-600 text-white font-bold rounded-2xl cursor-pointer text-xs"
             >
               Continue
             </button>

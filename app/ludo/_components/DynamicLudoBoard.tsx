@@ -15,6 +15,15 @@ interface DynamicLudoBoardProps {
   pawnTheme?: string;
 }
 
+interface TokenRenderData {
+  color: string;
+  tx: number;
+  ty: number;
+  idx: number;
+  isTurn: boolean;
+  tokenHex: number;
+}
+
 const HSLToHex = (h: number, s: number, l: number) => {
   l /= 100;
   const a = s * Math.min(l, 1 - l) / 100;
@@ -58,7 +67,7 @@ export function DynamicLudoBoard({
   const appRef = useRef<PIXI.Application | null>(null);
   const { theme } = useTheme();
   
-  const [tokensData, setTokensData] = useState<{color: string, tx: number, ty: number, idx: number, isTurn: boolean, tokenHex: number}[]>([]);
+  const [tokensData, setTokensData] = useState<TokenRenderData[]>([]);
 
   const CANVAS_SIZE = 800; 
   const isDark = theme === "dark";
@@ -199,7 +208,7 @@ export function DynamicLudoBoard({
 
       // Collect Tokens Data for React Overlay
       const trackSize = numPlayers * 13;
-      const tData: any[] = [];
+      const tData: TokenRenderData[] = [];
       
       const processToken = (color: string, tx: number, ty: number, tIdx: number) => {
           const isTurn = currentTurn === color;
@@ -292,7 +301,7 @@ export function DynamicLudoBoard({
          appRef.current = null;
       }
     };
-  }, [numPlayers, numPawns, activeColors, boardState, currentTurn, theme]);
+  }, [numPlayers, numPawns, activeColors, boardState, currentTurn, isDark]);
 
   return (
     <div className="w-full max-w-3xl aspect-square bg-white dark:bg-zinc-900 rounded-3xl shadow-2xl p-2 flex items-center justify-center relative overflow-hidden">

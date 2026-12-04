@@ -1,15 +1,13 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import axios from "axios";
 import api from "@/lib/axios";
-import Link from "next/link";
-import { Navbar } from "@/app/_components/navbar";
-import { useTheme } from "@/lib/use-theme";
 import { Dice } from "@/app/_components/dice";
 import PlayerToken from "@/app/_components/PlayerToken";
 import {
-  User, ArrowLeft, Play, Check, LogOut, Send,
-  MessageSquare, AlertCircle, Sparkles, Award, Globe, Copy, Users, Plus, Star, Settings
+  User, ArrowLeft, Check, LogOut, Send,
+  MessageSquare, AlertCircle, Sparkles, Globe, Copy, Users, Plus, Star
 } from "lucide-react";
 import { DynamicLudoBoard } from "../_components/DynamicLudoBoard";
 
@@ -135,13 +133,27 @@ const getCSSColor = (c: string) => {
     return c;
 };
 
+interface CreateRoomPayload {
+  username: string;
+  color: string;
+  game_type: string;
+  num_players?: number;
+  num_pawns?: number;
+}
+
+const getErrorMessage = (err: unknown, fallback: string): string => {
+  if (axios.isAxiosError<{ detail?: string }>(err)) {
+    return err.response?.data?.detail || fallback;
+  }
+  return fallback;
+};
+
 export default function LudoOnlinePage() {
-  const { theme } = useTheme();
   const [actionType, setActionType] = useState<"select" | "create" | "join">("select");
 
   // Form input states
   const [username, setUsername] = useState("");
-  const [color, setColor] = useState("RED");
+  const color = "RED";
   const [gameIdInput, setGameIdInput] = useState("");
   const [isCustomMode, setIsCustomMode] = useState(false);
   const [customPlayerCount, setCustomPlayerCount] = useState<number>(5);
@@ -281,15 +293,14 @@ export default function LudoOnlinePage() {
     const uName = username.trim() || "Player 1";
     
     try {
-      const payload: any = {
+      const payload: CreateRoomPayload = {
         username: uName,
         color,
-        game_type: "ludo"
+        game_type: "ludo",
+        ...(isCustomMode
+          ? { num_players: customPlayerCount, num_pawns: customPawnCount }
+          : {}),
       };
-      if (isCustomMode) {
-        payload.num_players = customPlayerCount;
-        payload.num_pawns = customPawnCount;
-      }
       const createRes = await api.post(`games/create`, payload);
       const lobby = createRes.data;
       const gId = lobby.id;
@@ -298,8 +309,8 @@ export default function LudoOnlinePage() {
       setGameId(gId);
       setIsJoined(true);
       connectWebSocket(gId, uName);
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.detail || "Failed to create room");
+    } catch (err) {
+      setErrorMsg(getErrorMessage(err, "Failed to create room"));
       setTimeout(() => setErrorMsg(""), 4000);
     }
   };
@@ -323,8 +334,8 @@ export default function LudoOnlinePage() {
       setGameId(gId);
       setIsJoined(true);
       connectWebSocket(gId, uName);
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.detail || "Failed to join room");
+    } catch (err) {
+      setErrorMsg(getErrorMessage(err, "Failed to join room"));
       setTimeout(() => setErrorMsg(""), 4000);
     }
   };
@@ -334,8 +345,8 @@ export default function LudoOnlinePage() {
     try {
       const startRes = await api.post(`games/${gameId}/start`);
       setOnlineGame(startRes.data);
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.detail || "Failed to start match");
+    } catch (err) {
+      setErrorMsg(getErrorMessage(err, "Failed to start match"));
       setTimeout(() => setErrorMsg(""), 4000);
     }
   };
@@ -353,8 +364,8 @@ export default function LudoOnlinePage() {
         color: botCol
       });
       setOnlineGame(res.data);
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.detail || "Failed to add bot");
+    } catch (err) {
+      setErrorMsg(getErrorMessage(err, "Failed to add bot"));
       setTimeout(() => setErrorMsg(""), 4000);
     }
   };
@@ -504,7 +515,7 @@ export default function LudoOnlinePage() {
           ${isInteractive ? "scale-110 cursor-pointer animate-pulse z-10 drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]" : "cursor-default drop-shadow-md z-0"}
         `}
       >
-        <PlayerToken theme={pawnTheme as any} color={getCSSColor(tokenColor)} size="100%" />
+        <PlayerToken theme={pawnTheme} color={getCSSColor(tokenColor)} size="100%" />
       </button>
     );
   };
@@ -910,7 +921,7 @@ export default function LudoOnlinePage() {
                     boardState={game?.board_state || {}}
                     onTokenClick={(color, idx) => handleMoveToken(idx)}
                     currentTurn={game?.current_turn || null}
-                    pawnTheme={pawnTheme as any}
+                    pawnTheme={pawnTheme}
                   />
                 ) : (
                   <div className="w-full max-w-[min(610px,calc(100vh-152px))] aspect-square bg-white/95 dark:bg-[#081122]/95 border border-slate-300 dark:border-cyan-500/35 rounded-[6px] p-3 md:p-4 surface-3d relative transition-all">
