@@ -2,10 +2,10 @@
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
-import { useTheme } from "@/lib/use-theme";
 import { 
   User, ArrowLeft, Play, LogOut, Sparkles, Award, Users, Monitor
 } from "lucide-react";
+import { BackgroundBlur } from "@/app/_components/utils";
 
 interface GamePlayer {
   username: string;
@@ -22,7 +22,7 @@ interface GameState {
     stones: Record<string, string>; // "r_c" -> "BLACK" or "WHITE"
     captured: Record<string, number>;
     consecutive_passes: number;
-    previous_stones: any;
+    previous_stones: Record<string, string> | null;
   };
   players: GamePlayer[];
 }
@@ -99,12 +99,25 @@ const getLibertiesCount = (
   return Object.keys(liberties).length;
 };
 
+type LocalBoardState = GameState["board_state"];
+
+interface AreaScoreResult {
+  BLACK: number;
+  WHITE: number;
+  black_stones: number;
+  white_stones: number;
+  black_territory: number;
+  white_territory: number;
+  komi: number;
+  winner: string;
+}
+
 const executeLocalMove = (
-  boardState: any,
+  boardState: LocalBoardState,
   color: string,
   row: number,
   col: number
-): { boardState: any; success: boolean; message: string } => {
+): { boardState: LocalBoardState; success: boolean; message: string } => {
   const size = boardState.size;
   const stones = { ...boardState.stones };
   const key = `${row}_${col}`;
@@ -175,7 +188,7 @@ const executeLocalMove = (
 };
 
 // Calculate area score locally
-const calculateAreaScore = (boardState: any): any => {
+const calculateAreaScore = (boardState: LocalBoardState): AreaScoreResult => {
   const size = boardState.size;
   const stones = boardState.stones;
 
@@ -245,7 +258,6 @@ const calculateAreaScore = (boardState: any): any => {
 };
 
 export default function GoLocalPage() {
-  const { theme } = useTheme();
   const [boardSize, setBoardSize] = useState<9 | 13 | 19>(9);
   
   // Game Setup
@@ -258,11 +270,13 @@ export default function GoLocalPage() {
   const [localLogs, setLocalLogs] = useState<ChatMessage[]>([]);
   const [errorMsg, setErrorMsg] = useState("");
 
-  const chatBottomRef = useRef<HTMLDivElement | null>(null);
+  const logContainerRef = useRef<HTMLDivElement | null>(null);
 
-  // Autoscroll logs
+  // Autoscroll logs inside panel
   useEffect(() => {
-    chatBottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (logContainerRef.current) {
+      logContainerRef.current.scrollTop = logContainerRef.current.scrollHeight;
+    }
   }, [localLogs]);
 
 
@@ -407,21 +421,21 @@ export default function GoLocalPage() {
   }, [activeBoardSize]);
 
   return (
-    <main className="min-h-screen bg-background text-foreground flex items-center justify-center p-4 md:p-8 transition-colors duration-300 relative overflow-x-hidden">
-      {/* Glow Orbs */}
-      <div className="absolute top-[-20%] left-[-10%] w-[60%] aspect-square rounded-full bg-slate-900/10 dark:bg-slate-900/20 blur-[120px] pointer-events-none z-0" />
-      <div className="absolute bottom-[-20%] right-[-10%] w-[60%] aspect-square rounded-full bg-amber-900/10 dark:bg-amber-900/20 blur-[120px] pointer-events-none z-0" />
+    <main className="min-h-screen lg:h-screen lg:overflow-hidden bg-background text-foreground flex items-center justify-center px-4 pt-20 pb-4 md:px-6 lg:pt-[76px] lg:pb-4 transition-colors duration-300 relative overflow-x-hidden">
+      <div className="absolute inset-0 hud-grid opacity-30 pointer-events-none" />
+      <div className="absolute inset-0 hud-scanlines pointer-events-none opacity-45" />
+      <BackgroundBlur />
 
       {!isStarted ? (
-        <div className="w-full max-w-md bg-white dark:bg-zinc-900/80 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 shadow-xl dark:shadow-2xl relative z-10 transition-colors duration-300">
+        <div className="w-full max-w-md bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-8 surface-3d relative z-10 transition-colors duration-300">
           <div className="text-center mb-6">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#c99553] text-white shadow-xl shadow-amber-600/35 mb-4">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-[5px] bg-[#c99553] text-white shadow-xl shadow-amber-600/35 mb-4">
               <Users className="w-8 h-8" />
             </div>
-            <h1 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-slate-850 dark:from-slate-350 via-amber-650 dark:via-amber-500 to-slate-850 dark:to-slate-350 bg-clip-text text-transparent">
+            <h1 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-slate-800 dark:from-slate-200 via-amber-600 dark:via-amber-400 to-slate-800 dark:to-slate-200 bg-clip-text text-transparent">
               Pass & Play
             </h1>
-            <p className="text-zinc-500 dark:text-zinc-400 text-sm mt-1">Local Offline Go Game</p>
+            <p className="text-zinc-500 dark:text-zinc-400 font-mono text-[11px] uppercase tracking-wider mt-1">Local Offline // Go Arena</p>
           </div>
 
           <form onSubmit={handleStartLocalGame} className="space-y-6">
@@ -434,7 +448,7 @@ export default function GoLocalPage() {
                   placeholder="Black Player"
                   value={playerBlack}
                   onChange={(e) => setPlayerBlack(e.target.value)}
-                  className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-250 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-slate-800/50 pl-10 text-zinc-900 dark:text-zinc-100 transition-colors duration-300"
+                  className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-[4px] px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-slate-500/50 pl-10 text-zinc-900 dark:text-zinc-100 transition-colors duration-300"
                 />
                 <User className="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-3.5 top-3.5" />
               </div>
@@ -449,7 +463,7 @@ export default function GoLocalPage() {
                   placeholder="White Player"
                   value={playerWhite}
                   onChange={(e) => setPlayerWhite(e.target.value)}
-                  className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-250 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-slate-800/50 pl-10 text-zinc-900 dark:text-zinc-100 transition-colors duration-300"
+                  className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-[4px] px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-slate-500/50 pl-10 text-zinc-900 dark:text-zinc-100 transition-colors duration-300"
                 />
                 <User className="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-3.5 top-3.5" />
               </div>
@@ -458,15 +472,15 @@ export default function GoLocalPage() {
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">Board Size</label>
               <div className="grid grid-cols-3 gap-2">
-                {[9, 13, 19].map((s) => (
+                {([9, 13, 19] as const).map((s) => (
                   <button
                     key={s}
                     type="button"
-                    onClick={() => setBoardSize(s as any)}
-                    className={`py-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer
+                    onClick={() => setBoardSize(s)}
+                    className={`py-2.5 rounded-[4px] border text-xs font-bold transition-all cursor-pointer
                       ${boardSize === s 
                         ? "bg-[#c99553] text-white border-transparent shadow-md" 
-                        : "bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 text-zinc-550 dark:text-zinc-400 hover:border-zinc-300"
+                        : "bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-zinc-300"
                       }
                     `}
                   >
@@ -480,14 +494,14 @@ export default function GoLocalPage() {
               <Link href="/go" className="flex-1">
                 <button
                   type="button"
-                  className="w-full bg-zinc-850 hover:bg-zinc-750 text-white font-bold rounded-xl py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-zinc-700"
+                  className="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-zinc-700"
                 >
                   <ArrowLeft className="w-4 h-4" /> Back
                 </button>
               </Link>
               <button
                 type="submit"
-                className="flex-[2] bg-gradient-to-r from-[#dfaf70] to-[#c99553] hover:opacity-95 text-white font-bold rounded-xl py-3.5 flex items-center justify-center gap-2 cursor-pointer shadow-lg active:scale-98 transition-all"
+                className="flex-[2] bg-gradient-to-r from-[#dfaf70] to-[#c99553] hover:opacity-95 text-white font-bold rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer shadow-lg active:scale-95 transition-all"
               >
                 <Play className="w-4 h-4 fill-current" /> Start Game
               </button>
@@ -495,12 +509,33 @@ export default function GoLocalPage() {
           </form>
         </div>
       ) : (
-        <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 relative z-10">
+        <div className="w-full max-w-[1100px] mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_390px] xl:grid-cols-[minmax(0,1fr)_420px] gap-5 items-stretch relative z-10">
           {/* Main Board Area */}
-          <div className="lg:col-span-8 flex flex-col items-center justify-center space-y-4">
-            
+          <div className="flex flex-col items-center justify-center gap-2.5">
+            {/* Compact Top HUD Strip */}
+            <div className="w-full max-w-[min(560px,calc(100vh-156px))] bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[5px] px-4 py-2.5 flex items-center justify-between gap-3 surface-3d backdrop-blur-xl">
+              <div className="flex items-center gap-2.5">
+                <span className="px-2 py-0.5 rounded-[3px] bg-amber-500/15 border border-amber-500/30 font-mono text-[10px] font-bold uppercase tracking-widest text-amber-700 dark:text-amber-300">
+                  GO // LOCAL ({activeBoardSize}x{activeBoardSize})
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2 font-mono text-xs font-bold">
+                {game?.status === "finished" ? (
+                  <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
+                    <Sparkles className="w-3.5 h-3.5" /> WINNER: {game.winner === "BLACK" ? playerBlack : playerWhite}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
+                    <span className={`w-2 h-2 rounded-full border border-slate-400 ${game?.current_turn === "BLACK" ? "bg-black" : "bg-white"}`} />
+                    {game?.current_turn === "BLACK" ? playerBlack : playerWhite} ({game?.current_turn})
+                  </span>
+                )}
+              </div>
+            </div>
+
             {/* Board */}
-            <div className="w-full max-w-[560px] aspect-square bg-[#dfaf70] dark:bg-[#c99553] border-8 border-amber-950/60 rounded-3xl p-4 md:p-6 shadow-2xl relative">
+            <div className="w-full max-w-[min(560px,calc(100vh-156px))] aspect-square bg-[#dfaf70] dark:bg-[#c99553] border-8 border-amber-950/60 rounded-[6px] p-4 md:p-5 surface-3d relative">
               <svg viewBox="0 0 100 100" className="w-full h-full select-none">
                 {/* Grid Lines */}
                 {Array.from({ length: activeBoardSize }).map((_, i) => {
@@ -575,85 +610,115 @@ export default function GoLocalPage() {
               </svg>
             </div>
             
-            <div className="w-full max-w-[560px] flex items-center justify-between px-2 text-xs text-zinc-500">
-              <span>Pass the device back and forth to take turns.</span>
-              {errorMsg && <span className="text-red-500 font-bold">{errorMsg}</span>}
-            </div>
+            {errorMsg && (
+              <div className="w-full max-w-[min(560px,calc(100vh-156px))] text-xs font-semibold text-red-500 px-1 text-center">
+                {errorMsg}
+              </div>
+            )}
           </div>
 
-          {/* Right Panel */}
-          <div className="lg:col-span-4 flex flex-col space-y-6">
-            <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-lg backdrop-blur-md">
-              <div className="flex justify-between items-center mb-4">
-                <h2 className="text-lg font-extrabold text-zinc-900 dark:text-white flex items-center gap-2">
-                  <Monitor className="w-5 h-5 text-amber-500" /> Pass & Play
+          {/* Right Desktop Command Deck */}
+          <div className="flex flex-col gap-4 lg:h-[min(608px,calc(100vh-110px))]">
+            <div className="bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d backdrop-blur-xl shrink-0">
+              <div className="flex justify-between items-center pb-3 mb-4 border-b border-slate-200 dark:border-cyan-500/20">
+                <h2 className="text-base font-black tracking-tight text-slate-900 dark:text-cyan-50 flex items-center gap-2">
+                  <Monitor className="w-4 h-4 text-amber-500" /> Pass & Play
                 </h2>
                 <button
                   onClick={handleLeaveGame}
-                  className="p-2 hover:bg-red-500/10 text-zinc-400 hover:text-red-500 rounded-xl cursor-pointer transition-colors active:scale-95 flex items-center gap-1 text-xs font-bold"
+                  className="px-2.5 py-1.5 bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-600 dark:text-red-400 rounded-[4px] cursor-pointer transition-colors flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-wider"
                 >
-                  <LogOut className="w-4 h-4" /> Exit
+                  <LogOut className="w-3.5 h-3.5" /> Exit
                 </button>
               </div>
 
-              <div className="space-y-3 text-sm">
-                <div className="flex justify-between border-b border-zinc-150 dark:border-zinc-850 pb-2">
-                  <span className="text-zinc-400">Current Turn:</span>
-                  <span className="capitalize font-bold text-amber-500">
-                    {game?.current_turn === "BLACK" ? playerBlack : playerWhite} ({game?.current_turn})
-                  </span>
-                </div>
-                
-                {/* Captured counts */}
-                <div className="flex justify-between border-b border-zinc-150 dark:border-zinc-850 pb-2">
-                  <span className="text-zinc-400 flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-black border border-zinc-400" />
-                    {playerBlack} (Black):
-                  </span>
-                  <span className="font-bold">{game?.board_state.captured?.BLACK || 0} Captures</span>
-                </div>
-                <div className="flex justify-between border-b border-zinc-150 dark:border-zinc-850 pb-2">
-                  <span className="text-zinc-400 flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-white border border-zinc-800" />
-                    {playerWhite} (White):
-                  </span>
-                  <span className="font-bold">{game?.board_state.captured?.WHITE || 0} Captures</span>
+              <div className="space-y-3.5 text-sm">
+                {/* 2-Column Player Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {[
+                    { name: playerBlack, color: "BLACK" as const },
+                    { name: playerWhite, color: "WHITE" as const },
+                  ].map((p) => {
+                    const isTurn = game?.status === "playing" && game?.current_turn === p.color;
+                    const captures = game?.board_state.captured?.[p.color] || 0;
+                    return (
+                      <div
+                        key={p.color}
+                        className={`flex items-center justify-between px-3 py-2.5 rounded-[4px] border transition-all
+                          ${isTurn
+                            ? "border-amber-500/70 bg-amber-500/10 ring-1 ring-amber-500/40"
+                            : "bg-slate-50 dark:bg-[#040914] border-slate-200 dark:border-slate-800"
+                          }
+                        `}
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className={`w-3 h-3 rounded-full shrink-0 border border-slate-400 dark:border-slate-600 ${p.color === "BLACK" ? "bg-black" : "bg-white"}`} />
+                          <div className="min-w-0">
+                            <p className="text-xs truncate text-slate-900 dark:text-cyan-50 font-bold">
+                              {p.name}
+                            </p>
+                            <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
+                              Captures: {captures}
+                            </p>
+                          </div>
+                        </div>
+                        {isTurn && (
+                          <span className="font-mono text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-[3px] bg-amber-500 text-slate-950 animate-pulse shrink-0">
+                            Turn
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
 
-                {game?.status === "playing" && (
-                  <button
-                    onClick={handlePass}
-                    className="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-xl shadow active:scale-95 transition-all cursor-pointer mt-2"
-                  >
-                    Pass Turn
-                  </button>
-                )}
+                {/* Match Metadata & Pass Control */}
+                <div className="flex items-center justify-between bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/20 px-3.5 py-2.5 rounded-[4px] surface-3d-inset gap-3">
+                  <div className="font-mono text-[11px] text-slate-600 dark:text-slate-300 space-y-0.5">
+                    <div>
+                      Passes: <span className="font-bold text-amber-600 dark:text-amber-400">{game?.board_state?.consecutive_passes || 0}/2</span>
+                    </div>
+                    <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                      Pass device back and forth
+                    </div>
+                  </div>
+                  {game?.status === "playing" && (
+                    <button
+                      onClick={handlePass}
+                      className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white font-bold font-mono text-xs uppercase tracking-wider rounded-[4px] shadow active:scale-95 transition-all cursor-pointer shrink-0"
+                    >
+                      Pass Turn
+                    </button>
+                  )}
+                </div>
 
                 {game?.winner && (
-                  <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-2xl flex items-center gap-2 font-bold text-center justify-center animate-bounce">
-                    <Award className="w-5 h-5" />
+                  <div className="p-3 bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 rounded-[4px] flex items-center gap-2 font-bold text-center justify-center">
+                    <Award className="w-5 h-5 shrink-0" />
                     <span>Winner: {game.winner === "BLACK" ? playerBlack : playerWhite}</span>
                   </div>
                 )}
               </div>
             </div>
 
-            {/* Move Log */}
-            <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-lg backdrop-blur-md flex-1 flex flex-col min-h-[250px] max-h-[350px]">
-              <h2 className="text-sm font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3 flex items-center gap-2">
+            {/* Activity Log */}
+            <div className="bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d backdrop-blur-xl flex-1 flex flex-col min-h-[240px] lg:min-h-0 overflow-hidden">
+              <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-slate-600 dark:text-cyan-300 mb-3 flex items-center gap-2 shrink-0">
                 <Sparkles className="w-4 h-4 text-amber-500" /> Activity Log
               </h2>
-              <div className="flex-1 overflow-y-auto space-y-2 pr-1 border border-zinc-150 dark:border-zinc-850/80 rounded-2xl p-3 bg-zinc-50/50 dark:bg-zinc-950/40 text-xs font-mono text-zinc-550 dark:text-zinc-350">
+              <div
+                ref={logContainerRef}
+                className="flex-1 overflow-y-auto space-y-2 pr-1.5 border border-slate-300 dark:border-cyan-500/20 rounded-[4px] p-3 bg-slate-100 dark:bg-[#040914] surface-3d-inset text-xs font-mono text-slate-600 dark:text-slate-300"
+              >
                 {localLogs.length === 0 ? (
-                  <div className="text-zinc-500 text-center py-8">Game started. Black plays first.</div>
+                  <div className="text-slate-500 text-center py-8">Game started. Black plays first.</div>
                 ) : (
                   localLogs.map((log, idx) => (
-                    <div key={idx} className={`pb-1 border-b border-zinc-100 dark:border-zinc-900/50 last:border-0 ${log.type === "system" ? "text-amber-500 dark:text-amber-400 font-sans" : ""}`}>
+                    <div key={idx} className={`pb-1.5 border-b border-slate-200 dark:border-slate-800/70 last:border-0 ${log.type === "system" ? "text-amber-600 dark:text-amber-400 font-sans" : ""}`}>
                       {log.message}
                     </div>
                   ))
                 )}
-                <div ref={chatBottomRef} />
               </div>
             </div>
           </div>
