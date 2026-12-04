@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { useTheme } from "@/lib/use-theme";
-import { ArrowLeft, User, RotateCcw, Award, Sparkles, Play } from "lucide-react";
+import React, { useState } from "react";
+// import { useTheme } from "@/lib/use-theme";
+import { User, RotateCcw, Award, Sparkles, Play } from "lucide-react";
 
 export default function TicTacToeLocal() {
-  const { theme } = useTheme();
+  // const { theme } = useTheme();
   const [p1Name, setP1Name] = useState("Player 1");
   const [p2Name, setP2Name] = useState("Player 2");
   const [isSetup, setIsSetup] = useState(true);

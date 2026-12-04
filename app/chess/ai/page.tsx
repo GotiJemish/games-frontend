@@ -10,6 +10,7 @@ import {
   User, ArrowLeft, Play, LogOut, Send,
   MessageSquare, AlertCircle, Sparkles, Award, Shield
 } from "lucide-react";
+import { BackgroundBlur } from "@/app/_components/utils";
 
 interface GamePlayer {
   username: string;
@@ -66,6 +67,7 @@ export default function ChessAIPage() {
   const [onlineGame, setOnlineGame] = useState<GameState | null>(null);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [chatInput, setChatInput] = useState("");
+  const [activeTab, setActiveTab] = useState<"log" | "chat">("log");
   const [errorMsg, setErrorMsg] = useState("");
 
   // Selection states for Chess board
@@ -75,20 +77,48 @@ export default function ChessAIPage() {
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
 
   const wsRef = useRef<WebSocket | null>(null);
-  const chatBottomRef = useRef<HTMLDivElement | null>(null);
+  const pendingWsMessagesRef = useRef<string[]>([]);
+  const intentionalLeaveRef = useRef(false);
+  const logContainerRef = useRef<HTMLDivElement | null>(null);
+  const chatContainerRef = useRef<HTMLDivElement | null>(null);
 
   // Resolve API URLs
   const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/";
   const httpUrl = apiBaseUrl.endsWith("/") ? apiBaseUrl : `${apiBaseUrl}/`;
 
-  // Autoscroll chats
+  // Autoscroll internal log/chat container without scrolling page
   useEffect(() => {
-    chatBottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [chatMessages]);
+    if (logContainerRef.current) {
+      logContainerRef.current.scrollTop = logContainerRef.current.scrollHeight;
+    }
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+    }
+  }, [chatMessages, activeTab]);
+
+  useEffect(() => {
+    return () => {
+      intentionalLeaveRef.current = true;
+      wsRef.current?.close();
+    };
+  }, []);
+
+  const sendWsPayload = (payload: Record<string, unknown>) => {
+    const serialized = JSON.stringify(payload);
+    const ws = wsRef.current;
+    if (!ws) return;
+    if (ws.readyState === WebSocket.OPEN) {
+      ws.send(serialized);
+    } else if (ws.readyState === WebSocket.CONNECTING) {
+      pendingWsMessagesRef.current.push(serialized);
+    }
+  };
 
   // WS Connect
   const connectWebSocket = (gId: string, uName: string) => {
-    if (wsRef.current) wsRef.current.close();
+    const prevWs = wsRef.current;
+    intentionalLeaveRef.current = false;
+    pendingWsMessagesRef.current = [];
 
     const wsProto = httpUrl.startsWith("https") ? "wss:" : "ws:";
     const cleanHost = httpUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -97,11 +127,21 @@ export default function ChessAIPage() {
     const ws = new WebSocket(wsUrl);
     wsRef.current = ws;
 
+    if (prevWs && prevWs.readyState !== WebSocket.CLOSED) {
+      prevWs.close();
+    }
+
     ws.onopen = () => {
+      if (wsRef.current !== ws) return;
       setErrorMsg("");
+      while (pendingWsMessagesRef.current.length > 0 && ws.readyState === WebSocket.OPEN) {
+        const queued = pendingWsMessagesRef.current.shift();
+        if (queued) ws.send(queued);
+      }
     };
 
     ws.onmessage = (event) => {
+      if (wsRef.current !== ws) return;
       const data = JSON.parse(event.data);
       if (data.type === "state") {
         setOnlineGame(data.game);
@@ -132,6 +172,12 @@ export default function ChessAIPage() {
     };
 
     ws.onclose = () => {
+      if (wsRef.current !== ws) return;
+      wsRef.current = null;
+      if (!intentionalLeaveRef.current) {
+        setErrorMsg("Connection to game server closed.");
+        setTimeout(() => setErrorMsg(""), 4000);
+      }
       setIsJoined(false);
       setOnlineGame(null);
     };
@@ -301,12 +347,12 @@ export default function ChessAIPage() {
 
   const executeMove = (from: string, to: string, promotionPiece?: string) => {
     if (!wsRef.current || !onlineGame) return;
-    wsRef.current.send(JSON.stringify({
+    sendWsPayload({
       action: "move_piece",
       from_square: from,
       to_square: to,
       promotion: promotionPiece || null
-    }));
+    });
 
     setSelectedSquare(null);
     setPossibleMoves([]);
@@ -317,14 +363,16 @@ export default function ChessAIPage() {
     e.preventDefault();
     if (!wsRef.current || !chatInput.trim()) return;
 
-    wsRef.current.send(JSON.stringify({
+    sendWsPayload({
       action: "chat",
       message: chatInput.trim()
-    }));
+    });
     setChatInput("");
   };
 
   const handleLeaveGame = () => {
+    intentionalLeaveRef.current = true;
+    pendingWsMessagesRef.current = [];
     if (wsRef.current) wsRef.current.close();
     setIsJoined(false);
     setOnlineGame(null);
@@ -334,22 +382,25 @@ export default function ChessAIPage() {
     setPromotionTarget(null);
   };
 
+  const moveLogs = chatMessages.filter(m => m.type === "move" || m.type === "system");
+  const chatOnlyMessages = chatMessages.filter(m => m.type === "chat");
+
   return (
-    <main className="min-h-screen bg-background text-foreground flex items-center justify-center p-4 md:p-8 transition-colors duration-300 relative overflow-x-hidden">
-      {/* Glow Orbs */}
-      <div className="absolute top-[-20%] left-[-10%] w-[60%] aspect-square rounded-full bg-indigo-900/10 dark:bg-indigo-900/20 blur-[120px] pointer-events-none z-0" />
-      <div className="absolute bottom-[-20%] right-[-10%] w-[60%] aspect-square rounded-full bg-purple-900/10 dark:bg-purple-900/20 blur-[120px] pointer-events-none z-0" />
+    <main className="flex-1 w-full bg-background text-foreground flex items-center justify-center px-4 py-4 md:px-6 transition-colors duration-300 relative overflow-x-hidden">
+      <div className="absolute inset-0 hud-grid opacity-30 pointer-events-none" />
+      <div className="absolute inset-0 hud-scanlines pointer-events-none opacity-45" />
+      <BackgroundBlur />
 
       {!isJoined ? (
-        <div className="w-full max-w-md bg-white dark:bg-zinc-900/80 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 shadow-xl dark:shadow-2xl relative z-10 transition-colors duration-300">
-          <div className="text-center mb-6">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-600 text-white shadow-xl shadow-indigo-600/35 mb-4">
-              <Shield className="w-8 h-8" />
+        <div className="w-full max-w-md bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-6 sm:p-7 surface-3d relative z-10 transition-colors duration-300">
+          <div className="text-center mb-5">
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-[5px] bg-indigo-600 text-white shadow-xl shadow-indigo-600/35 mb-3">
+              <Shield className="w-7 h-7" />
             </div>
-            <h1 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 dark:from-indigo-300 via-purple-650 dark:via-zinc-400 to-indigo-600 dark:to-indigo-300 bg-clip-text text-transparent">
+            <h1 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 dark:from-indigo-300 via-purple-600 dark:via-zinc-300 to-indigo-600 dark:to-indigo-300 bg-clip-text text-transparent">
               Play vs. Computer
             </h1>
-            <p className="text-zinc-500 dark:text-zinc-400 text-sm mt-1">Single Player Chess Bot Match</p>
+            <p className="text-zinc-500 dark:text-zinc-400 font-mono text-[11px] uppercase tracking-wider mt-1">Single Player // Chess Bot Arena</p>
           </div>
 
           {errorMsg && (
@@ -436,25 +487,25 @@ export default function ChessAIPage() {
           </form>
         </div>
       ) : (
-        <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 relative z-10">
+        <div className="w-full max-w-[1100px] mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_390px] xl:grid-cols-[minmax(0,1fr)_420px] gap-5 items-stretch relative z-10">
           {/* Main Board Area */}
-          <div className="lg:col-span-8 flex flex-col items-center justify-center space-y-4">
+          <div className="flex flex-col items-center justify-center gap-2.5">
             
             {/* Top Player Details / Captured Pieces */}
-            <div className="w-full max-w-[560px] flex items-center justify-between px-2 text-sm text-zinc-500 dark:text-zinc-400">
+            <div className="w-full max-w-[min(516px,calc(100vh-204px))] bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[5px] px-3.5 py-2 flex items-center justify-between text-sm text-zinc-500 dark:text-zinc-400 surface-3d">
               <div className="flex items-center gap-2">
-                <span className={`w-3.5 h-3.5 rounded-full ${perspective === "WHITE" ? "bg-zinc-850 dark:bg-zinc-900 border border-zinc-700" : "bg-zinc-100"}`} />
-                <span className="font-semibold text-zinc-850 dark:text-zinc-200">
+                <span className={`w-3.5 h-3.5 rounded-full ${perspective === "WHITE" ? "bg-zinc-800 dark:bg-zinc-900 border border-zinc-600" : "bg-zinc-100 border border-zinc-400"}`} />
+                <span className="font-semibold text-zinc-800 dark:text-zinc-200 truncate">
                   {game?.players.find(p => p.color === (perspective === "WHITE" ? "BLACK" : "WHITE"))?.username || "Computer (Bot)"}
                 </span>
                 {game?.status === "playing" && game.current_turn !== perspective && (
-                  <span className="text-xs bg-indigo-500/10 text-indigo-400 px-2 py-0.5 rounded-full animate-pulse border border-indigo-500/20">Thinking...</span>
+                  <span className="text-[11px] bg-indigo-500/10 text-indigo-400 px-2 py-0.5 rounded-[3px] animate-pulse border border-indigo-500/20 font-mono">Thinking...</span>
                 )}
               </div>
               
               <div className="flex items-center gap-1.5 h-6">
                 {(perspective === "WHITE" ? capturedPieces.WHITE : capturedPieces.BLACK).map((type, idx) => (
-                  <span key={idx} className="text-lg text-zinc-400 dark:text-zinc-650 filter drop-shadow select-none">
+                  <span key={idx} className="text-lg text-zinc-400 dark:text-zinc-500 filter drop-shadow select-none">
                     {PIECE_SYMBOLS[type]}
                   </span>
                 ))}
@@ -462,7 +513,7 @@ export default function ChessAIPage() {
             </div>
 
             {/* Chessboard Grid */}
-            <div className="relative w-full max-w-[560px] aspect-square bg-zinc-900/10 dark:bg-zinc-900/30 backdrop-blur-md rounded-2xl p-3 border border-zinc-200 dark:border-zinc-800 shadow-2xl overflow-hidden">
+            <div className="relative w-full max-w-[min(516px,calc(100vh-204px))] aspect-square bg-white/95 dark:bg-[#081122]/95 backdrop-blur-md rounded-[6px] p-2.5 border border-slate-300 dark:border-cyan-500/30 surface-3d overflow-hidden">
               {promotionTarget && (
                 <div className="absolute inset-0 bg-zinc-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-6 rounded-2xl">
                   <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl shadow-xl max-w-xs text-center space-y-4">
@@ -560,20 +611,20 @@ export default function ChessAIPage() {
             </div>
 
             {/* Bottom Player Details / Captured Pieces */}
-            <div className="w-full max-w-[560px] flex items-center justify-between px-2 text-sm text-zinc-500 dark:text-zinc-400">
+            <div className="w-full max-w-[min(516px,calc(100vh-204px))] bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[5px] px-3.5 py-2 flex items-center justify-between text-sm text-zinc-500 dark:text-zinc-400 surface-3d">
               <div className="flex items-center gap-2">
-                <span className={`w-3.5 h-3.5 rounded-full ${perspective === "WHITE" ? "bg-zinc-100" : "bg-zinc-850 dark:bg-zinc-900 border border-zinc-700"}`} />
-                <span className="font-semibold text-zinc-850 dark:text-zinc-200">
+                <span className={`w-3.5 h-3.5 rounded-full ${perspective === "WHITE" ? "bg-zinc-100 border border-zinc-400" : "bg-zinc-800 dark:bg-zinc-900 border border-zinc-600"}`} />
+                <span className="font-semibold text-zinc-800 dark:text-zinc-200 truncate">
                   {game?.players.find(p => p.color === perspective)?.username || username}
                 </span>
                 {game?.status === "playing" && game.current_turn === perspective && (
-                  <span className="text-xs bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded-full animate-pulse border border-emerald-500/20 font-bold">Your Turn</span>
+                  <span className="text-[11px] bg-emerald-500/10 text-emerald-500 px-2 py-0.5 rounded-[3px] animate-pulse border border-emerald-500/20 font-mono font-bold">Your Turn</span>
                 )}
               </div>
               
               <div className="flex items-center gap-1.5 h-6">
                 {(perspective === "WHITE" ? capturedPieces.BLACK : capturedPieces.WHITE).map((type, idx) => (
-                  <span key={idx} className="text-lg text-zinc-400 dark:text-zinc-650 filter drop-shadow select-none">
+                  <span key={idx} className="text-lg text-zinc-400 dark:text-zinc-500 filter drop-shadow select-none">
                     {PIECE_SYMBOLS[type]}
                   </span>
                 ))}
@@ -581,97 +632,160 @@ export default function ChessAIPage() {
             </div>
           </div>
 
-          {/* Right Panel */}
-          <div className="lg:col-span-4 flex flex-col space-y-6">
-            <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-lg backdrop-blur-md">
-              <div className="flex justify-between items-center mb-4">
-                <h2 className="text-lg font-extrabold text-zinc-900 dark:text-white flex items-center gap-2">
-                  <Award className="w-5 h-5 text-indigo-500" /> AI Bot Match
+          {/* Right Desktop Command Deck */}
+          <div className="flex flex-col gap-4 lg:h-[min(608px,calc(100vh-100px))]">
+            <div className="bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d backdrop-blur-xl shrink-0">
+              <div className="flex justify-between items-center pb-3 mb-4 border-b border-slate-200 dark:border-cyan-500/20">
+                <h2 className="text-base font-black tracking-tight text-slate-900 dark:text-cyan-50 flex items-center gap-2">
+                  <Award className="w-4 h-4 text-indigo-500" /> Chess Bot Match
                 </h2>
                 <button
                   onClick={handleLeaveGame}
-                  className="p-2 hover:bg-red-500/10 text-zinc-400 hover:text-red-500 rounded-xl cursor-pointer transition-colors active:scale-95 flex items-center gap-1 text-xs font-bold"
+                  className="px-2.5 py-1.5 bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-600 dark:text-red-400 rounded-[4px] cursor-pointer transition-colors flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-wider"
                 >
-                  <LogOut className="w-4 h-4" /> Exit
+                  <LogOut className="w-3.5 h-3.5" /> Exit
                 </button>
               </div>
 
               <div className="space-y-3.5 text-sm">
-                <div className="flex justify-between border-b border-zinc-150 dark:border-zinc-850 pb-2">
-                  <span className="text-zinc-400">Match ID:</span>
-                  <span className="font-mono font-bold text-zinc-850 dark:text-zinc-200 select-all tracking-wider">{game?.id}</span>
+                {/* 2-Column Player Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {game?.players.map((p) => {
+                    const isTurn = game?.status === "playing" && game?.current_turn === p.color;
+                    const isMe = p.color === perspective;
+                    return (
+                      <div
+                        key={p.color}
+                        className={`flex items-center justify-between px-3 py-2.5 rounded-[4px] border transition-all
+                          ${isTurn
+                            ? "border-indigo-500/70 bg-indigo-500/10 ring-1 ring-indigo-500/40"
+                            : "bg-slate-50 dark:bg-[#040914] border-slate-200 dark:border-slate-800"
+                          }
+                        `}
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className={`w-3 h-3 rounded-full shrink-0 border border-slate-400 dark:border-slate-600 ${p.color === "WHITE" ? "bg-white" : "bg-zinc-900"}`} />
+                          <div className="min-w-0">
+                            <p className={`text-xs truncate ${isMe ? "text-slate-900 dark:text-cyan-50 font-bold" : "text-slate-700 dark:text-slate-300 font-medium"}`}>
+                              {p.username} {isMe && "(You)"}
+                            </p>
+                            <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400 uppercase">
+                              {p.color}
+                            </p>
+                          </div>
+                        </div>
+                        {isTurn && (
+                          <span className="font-mono text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-[3px] bg-indigo-600 text-white animate-pulse shrink-0">
+                            Turn
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
-                <div className="flex justify-between border-b border-zinc-150 dark:border-zinc-850 pb-2">
-                  <span className="text-zinc-400">Status:</span>
-                  <span className="capitalize font-bold text-indigo-500">{game?.status}</span>
+
+                {/* Match Metadata Strip */}
+                <div className="flex items-center justify-between bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/20 px-3.5 py-2.5 rounded-[4px] surface-3d-inset font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                  <span>
+                    ID: <strong className="text-slate-900 dark:text-cyan-200 select-all">{game?.id}</strong>
+                  </span>
+                  <span className="uppercase">
+                    Diff: <strong className="text-violet-600 dark:text-violet-400">{game?.board_state?.difficulty}</strong>
+                  </span>
+                  <span className="uppercase">
+                    <strong className="text-indigo-600 dark:text-indigo-400">{game?.status}</strong>
+                  </span>
                 </div>
-                <div className="flex justify-between border-b border-zinc-150 dark:border-zinc-850 pb-2">
-                  <span className="text-zinc-400">Difficulty:</span>
-                  <span className="capitalize font-bold text-violet-400">{game?.board_state?.difficulty}</span>
-                </div>
+
                 {game?.winner && (
-                  <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-2xl flex items-center gap-2 font-bold text-center justify-center animate-bounce">
-                    <Award className="w-5 h-5" />
+                  <div className="p-3 bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 rounded-[4px] flex items-center gap-2 font-bold text-center justify-center">
+                    <Award className="w-5 h-5 shrink-0" />
                     <span>Winner: {game.winner}</span>
                   </div>
                 )}
               </div>
             </div>
 
-            {/* Move Log */}
-            <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-lg backdrop-blur-md flex-1 flex flex-col min-h-[250px] max-h-[350px]">
-              <h2 className="text-sm font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3 flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-indigo-500" /> Move Log
-              </h2>
-              <div className="flex-1 overflow-y-auto space-y-2 pr-1 border border-zinc-150 dark:border-zinc-850/80 rounded-2xl p-3 bg-zinc-50/50 dark:bg-zinc-950/40 text-xs font-mono text-zinc-550 dark:text-zinc-350">
-                {chatMessages.filter(m => m.type === "move" || m.type === "system").length === 0 ? (
-                  <div className="text-zinc-500 text-center py-8">Game started. Good luck!</div>
-                ) : (
-                  chatMessages.filter(m => m.type === "move" || m.type === "system").map((log, idx) => (
-                    <div key={idx} className={`pb-1 border-b border-zinc-100 dark:border-zinc-900/50 last:border-0 ${log.type === "system" ? "text-amber-500 dark:text-amber-400 font-sans" : ""}`}>
-                      {log.type === "system" ? log.message : `${log.color === "WHITE" ? "White" : "Black"}: ${log.message}`}
-                    </div>
-                  ))
-                )}
-                <div ref={chatBottomRef} />
+            {/* Tabbed Move Log & Chat Panel */}
+            <div className="bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d backdrop-blur-xl flex-1 flex flex-col min-h-[260px] lg:min-h-0 overflow-hidden">
+              <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-200 dark:border-cyan-500/20 shrink-0">
+                <div className="grid grid-cols-2 gap-1.5 w-full bg-slate-100 dark:bg-[#040914] p-1 rounded-[4px] border border-slate-200 dark:border-slate-800">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("log")}
+                    className={`py-1.5 px-2.5 rounded-[3px] font-mono text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                      activeTab === "log"
+                        ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-cyan-300 shadow-sm"
+                        : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                    }`}
+                  >
+                    <Sparkles className="w-3.5 h-3.5" /> Move Log ({moveLogs.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("chat")}
+                    className={`py-1.5 px-2.5 rounded-[3px] font-mono text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                      activeTab === "chat"
+                        ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-cyan-300 shadow-sm"
+                        : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                    }`}
+                  >
+                    <MessageSquare className="w-3.5 h-3.5" /> Chat ({chatOnlyMessages.length})
+                  </button>
+                </div>
               </div>
-            </div>
 
-            {/* Chat Room */}
-            <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-lg backdrop-blur-md flex flex-col h-[280px]">
-              <h2 className="text-sm font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3 flex items-center gap-2">
-                <MessageSquare className="w-4 h-4 text-indigo-500" /> Chat with Bot
-              </h2>
-              <div className="flex-1 overflow-y-auto space-y-2.5 mb-3 pr-1 text-xs">
-                {chatMessages.filter(m => m.type === "chat").length === 0 ? (
-                  <div className="text-zinc-500 text-center py-8">No messages yet. Send a note!</div>
-                ) : (
-                  chatMessages.filter(m => m.type === "chat").map((chat, idx) => (
-                    <div key={idx} className="space-y-0.5">
-                      <div className="flex items-center gap-1.5">
-                        <span className={`w-2 h-2 rounded-full ${chat.color === "WHITE" ? "bg-zinc-200" : "bg-violet-500"}`} />
-                        <span className="font-bold text-zinc-700 dark:text-zinc-350">{chat.username}</span>
+              {activeTab === "log" ? (
+                <div
+                  ref={logContainerRef}
+                  className="flex-1 overflow-y-auto space-y-2 pr-1.5 border border-slate-300 dark:border-cyan-500/20 rounded-[4px] p-3 bg-slate-100 dark:bg-[#040914] surface-3d-inset text-xs font-mono text-slate-600 dark:text-slate-300"
+                >
+                  {moveLogs.length === 0 ? (
+                    <div className="text-slate-500 text-center py-8">Game started. Good luck!</div>
+                  ) : (
+                    moveLogs.map((log, idx) => (
+                      <div key={idx} className={`pb-1.5 border-b border-slate-200 dark:border-slate-800/70 last:border-0 ${log.type === "system" ? "text-amber-600 dark:text-amber-400 font-sans" : ""}`}>
+                        {log.type === "system" ? log.message : `${log.color === "WHITE" ? "White" : "Black"}: ${log.message}`}
                       </div>
-                      <p className="bg-zinc-50 dark:bg-zinc-950 p-2.5 rounded-2xl rounded-tl-none border border-zinc-150 dark:border-zinc-850/50 text-zinc-800 dark:text-zinc-200">
-                        {chat.message}
-                      </p>
-                    </div>
-                  ))
-                )}
-                <div ref={chatBottomRef} />
-              </div>
-              <form onSubmit={handleSendChat} className="flex gap-2">
-                <input
-                  type="text"
-                  placeholder="Type message..."
-                  value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
-                  className="flex-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-250 dark:border-zinc-805 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                />
-                <button type="submit" className="p-2.5 bg-indigo-650 hover:bg-indigo-755 text-white rounded-xl cursor-pointer active:scale-95">
-                  <Send className="w-3.5 h-3.5" />
-                </button>
-              </form>
+                    ))
+                  )}
+                </div>
+              ) : (
+                <div className="flex-1 flex flex-col min-h-0">
+                  <div
+                    ref={chatContainerRef}
+                    className="flex-1 overflow-y-auto space-y-2.5 mb-3 pr-1.5 border border-slate-300 dark:border-cyan-500/20 rounded-[4px] p-3 bg-slate-100 dark:bg-[#040914] surface-3d-inset text-xs"
+                  >
+                    {chatOnlyMessages.length === 0 ? (
+                      <div className="text-slate-500 text-center py-8">No messages yet. Send a note!</div>
+                    ) : (
+                      chatOnlyMessages.map((chat, idx) => (
+                        <div key={idx} className="space-y-0.5">
+                          <div className="flex items-center gap-1.5">
+                            <span className={`w-2 h-2 rounded-full border border-slate-400 ${chat.color === "WHITE" ? "bg-zinc-200" : "bg-violet-500"}`} />
+                            <span className="font-bold text-slate-700 dark:text-slate-300">{chat.username}</span>
+                          </div>
+                          <p className="bg-white dark:bg-slate-900/90 p-2 rounded-[4px] border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 font-sans">
+                            {chat.message}
+                          </p>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                  <form onSubmit={handleSendChat} className="flex gap-2 shrink-0">
+                    <input
+                      type="text"
+                      placeholder="Type message..."
+                      value={chatInput}
+                      onChange={(e) => setChatInput(e.target.value)}
+                      className="flex-1 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500/50"
+                    />
+                    <button type="submit" className="p-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-[4px] cursor-pointer active:scale-95">
+                      <Send className="w-3.5 h-3.5" />
+                    </button>
+                  </form>
+                </div>
+              )}
             </div>
           </div>
         </div>

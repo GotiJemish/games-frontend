@@ -2,11 +2,13 @@
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
+import axios from "axios";
 import api from "@/lib/axios";
 import { Dice } from "@/app/_components/dice";
 import { 
-  User, ArrowLeft, Play, LogOut, Sparkles, Award, Shield
+  User, ArrowLeft, Play, LogOut, Sparkles, Award, Shield, AlertCircle
 } from "lucide-react";
+import { BackgroundBlur } from "@/app/_components/utils";
 
 // Board size definitions
 const BOARD_ROWS = 10;
@@ -37,34 +39,42 @@ const LADDERS: Record<number, number> = {
   80: 100
 };
 
-const COLOR_THEMES: Record<string, { bg: string; text: string; border: string; token: string; hover: string }> = {
+const COLOR_THEMES: Record<string, { bg: string; text: string; border: string; token: string; hover: string; tint: string; ring: string }> = {
   RED: { 
     bg: "bg-red-600", 
-    text: "text-red-655 dark:text-red-500", 
+    text: "text-red-600 dark:text-red-400", 
     border: "border-red-500",
     token: "bg-red-500 shadow-red-500/50 hover:shadow-red-500/80", 
-    hover: "hover:bg-red-600" 
+    hover: "hover:bg-red-600",
+    tint: "bg-red-500/10",
+    ring: "ring-red-500/40"
   },
   GREEN: { 
     bg: "bg-emerald-600", 
-    text: "text-emerald-650 dark:text-emerald-500", 
+    text: "text-emerald-600 dark:text-emerald-400", 
     border: "border-emerald-500",
     token: "bg-emerald-500 shadow-emerald-500/50 hover:shadow-emerald-500/80", 
-    hover: "hover:bg-emerald-600" 
+    hover: "hover:bg-emerald-600",
+    tint: "bg-emerald-500/10",
+    ring: "ring-emerald-500/40"
   },
   YELLOW: { 
     bg: "bg-amber-500", 
-    text: "text-amber-600 dark:text-amber-550", 
+    text: "text-amber-600 dark:text-amber-400", 
     border: "border-amber-500",
     token: "bg-amber-400 text-zinc-950 shadow-amber-400/50 hover:shadow-amber-400/80", 
-    hover: "hover:bg-amber-500" 
+    hover: "hover:bg-amber-500",
+    tint: "bg-amber-500/10",
+    ring: "ring-amber-500/40"
   },
   BLUE: { 
     bg: "bg-blue-600", 
-    text: "text-blue-600 dark:text-blue-500", 
+    text: "text-blue-600 dark:text-blue-400", 
     border: "border-blue-500",
     token: "bg-blue-500 shadow-blue-500/50 hover:shadow-blue-500/80", 
-    hover: "hover:bg-blue-600" 
+    hover: "hover:bg-blue-600",
+    tint: "bg-blue-500/10",
+    ring: "ring-blue-500/40"
   }
 };
 
@@ -102,38 +112,57 @@ const getCellCoords = (cellNum: number): { col: number; row: number } => {
 };
 
 export default function SnakeLadderAIPage() {
-  // const { theme } = useTheme();
-
   // Setup state
   const [username, setUsername] = useState("");
   const [color, setColor] = useState("RED");
-  // const [gameId, setGameId] = useState("");
   const [isJoined, setIsJoined] = useState(false);
+  const [isStartingMatch, setIsStartingMatch] = useState(false);
 
   // Gameplay state
   const [onlineGame, setOnlineGame] = useState<GameState | null>(null);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
-  // const [chatInput, setChatInput] = useState("");
-  // const [errorMsg, setErrorMsg] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
   const [isRolling, setIsRolling] = useState(false);
 
   const wsRef = useRef<WebSocket | null>(null);
-  const chatBottomRef = useRef<HTMLDivElement | null>(null);
+  const pendingWsMessagesRef = useRef<string[]>([]);
+  const intentionalLeaveRef = useRef(false);
+  const logContainerRef = useRef<HTMLDivElement | null>(null);
 
   // Resolve API Base URL
   const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/";
   const httpUrl = apiBaseUrl.endsWith("/") ? apiBaseUrl : `${apiBaseUrl}/`;
 
-  // Autoscroll chats
+  // Autoscroll log container internally
   useEffect(() => {
-    chatBottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (logContainerRef.current) {
+      logContainerRef.current.scrollTop = logContainerRef.current.scrollHeight;
+    }
   }, [chatMessages]);
 
+  useEffect(() => {
+    return () => {
+      intentionalLeaveRef.current = true;
+      wsRef.current?.close();
+    };
+  }, []);
 
+  const sendWsPayload = (payload: Record<string, unknown>) => {
+    const serialized = JSON.stringify(payload);
+    const ws = wsRef.current;
+    if (!ws) return;
+    if (ws.readyState === WebSocket.OPEN) {
+      ws.send(serialized);
+    } else if (ws.readyState === WebSocket.CONNECTING) {
+      pendingWsMessagesRef.current.push(serialized);
+    }
+  };
 
   // WS Connect
   const connectWebSocket = (gId: string, uName: string) => {
-    if (wsRef.current) wsRef.current.close();
+    const prevWs = wsRef.current;
+    intentionalLeaveRef.current = false;
+    pendingWsMessagesRef.current = [];
 
     const wsProto = httpUrl.startsWith("https") ? "wss:" : "ws:";
     const cleanHost = httpUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -142,11 +171,21 @@ export default function SnakeLadderAIPage() {
     const ws = new WebSocket(wsUrl);
     wsRef.current = ws;
 
-    // ws.onopen = () => {
-    //   setErrorMsg("");
-    // };
+    if (prevWs && prevWs.readyState !== WebSocket.CLOSED) {
+      prevWs.close();
+    }
+
+    ws.onopen = () => {
+      if (wsRef.current !== ws) return;
+      setErrorMsg("");
+      while (pendingWsMessagesRef.current.length > 0 && ws.readyState === WebSocket.OPEN) {
+        const queued = pendingWsMessagesRef.current.shift();
+        if (queued) ws.send(queued);
+      }
+    };
 
     ws.onmessage = (event) => {
+      if (wsRef.current !== ws) return;
       const data = JSON.parse(event.data);
       if (data.type === "state") {
         setOnlineGame(data.game);
@@ -171,12 +210,18 @@ export default function SnakeLadderAIPage() {
           message: data.message
         }]);
       } else if (data.type === "error") {
-        // setErrorMsg(data.message);
-        // setTimeout(() => setErrorMsg(""), 4000);
+        setErrorMsg(data.message);
+        setTimeout(() => setErrorMsg(""), 4000);
       }
     };
 
     ws.onclose = () => {
+      if (wsRef.current !== ws) return;
+      wsRef.current = null;
+      if (!intentionalLeaveRef.current) {
+        setErrorMsg("Connection to game server closed.");
+        setTimeout(() => setErrorMsg(""), 4000);
+      }
       setIsJoined(false);
       setOnlineGame(null);
     };
@@ -184,6 +229,8 @@ export default function SnakeLadderAIPage() {
 
   const handlePlayVsComputer = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isStartingMatch) return;
+    setIsStartingMatch(true);
     const uName = username.trim() || "Player";
     const myCol = color || "RED";
     
@@ -209,37 +256,30 @@ export default function SnakeLadderAIPage() {
       const startRes = await api.post(`games/${gId}/start`);
       
       setOnlineGame(startRes.data);
-      // setGameId(gId);
       setIsJoined(true);
+      setChatMessages([]);
       connectWebSocket(gId, uName);
     } catch (err: unknown) {
-      console.error(err)
-      // setErrorMsg(err.response?.data?.detail || "Failed to start bot match");
-      // setTimeout(() => setErrorMsg(""), 4000);
+      const detail = axios.isAxiosError(err) ? err.response?.data?.detail : undefined;
+      setErrorMsg(detail || "Failed to start bot match");
+      setTimeout(() => setErrorMsg(""), 4000);
+    } finally {
+      setIsStartingMatch(false);
     }
   };
 
   const handleRollDice = () => {
-    if (!wsRef.current || !onlineGame) return;
+    if (!wsRef.current || !onlineGame || isRolling) return;
     setIsRolling(true);
     setTimeout(() => {
-      wsRef.current?.send(JSON.stringify({ action: "roll_dice" }));
+      sendWsPayload({ action: "roll_dice" });
       setIsRolling(false);
-    }, 800);
+    }, 650);
   };
 
-  // const handleSendChat = (e: React.FormEvent) => {
-  //   e.preventDefault();
-  //   if (!wsRef.current || !chatInput.trim()) return;
-
-  //   wsRef.current.send(JSON.stringify({
-  //     action: "chat",
-  //     message: chatInput.trim()
-  //   }));
-  //   setChatInput("");
-  // };
-
   const handleLeaveGame = () => {
+    intentionalLeaveRef.current = true;
+    pendingWsMessagesRef.current = [];
     if (wsRef.current) wsRef.current.close();
     setIsJoined(false);
     setOnlineGame(null);
@@ -300,7 +340,7 @@ export default function SnakeLadderAIPage() {
         if (cellNum === 100) {
           cellBg = "bg-amber-500/20 dark:bg-amber-400/25 border-2 border-amber-500/50";
         } else if (cellNum === 1) {
-          cellBg = "bg-indigo-650/15 dark:bg-indigo-500/20 border-2 border-indigo-500/50";
+          cellBg = "bg-indigo-600/15 dark:bg-indigo-500/20 border-2 border-indigo-500/50";
         }
 
         cells.push(
@@ -308,7 +348,7 @@ export default function SnakeLadderAIPage() {
             <span className={`text-[9px] md:text-xs font-bold leading-none ${
               cellNum === 100 ? "text-amber-600 dark:text-amber-400" :
               cellNum === 1 ? "text-indigo-600 dark:text-indigo-400" :
-              "text-zinc-400 dark:text-zinc-650"
+              "text-zinc-400 dark:text-zinc-500"
             }`}>
               {cellNum}
             </span>
@@ -415,25 +455,33 @@ export default function SnakeLadderAIPage() {
   };
 
   return (
-    <main className="min-h-screen bg-background text-foreground flex items-center justify-center p-4 md:p-8 transition-colors duration-300 relative overflow-x-hidden">
-      <div className="absolute top-[-20%] left-[-10%] w-[60%] aspect-square rounded-full bg-indigo-900/10 dark:bg-indigo-900/20 blur-[120px] pointer-events-none z-0" />
-      <div className="absolute bottom-[-20%] right-[-10%] w-[60%] aspect-square rounded-full bg-purple-900/10 dark:bg-purple-900/20 blur-[120px] pointer-events-none z-0" />
+    <main className="flex-1 w-full bg-background text-foreground flex items-center justify-center px-4 py-4 md:px-6 transition-colors duration-300 relative overflow-x-hidden">
+      <div className="absolute inset-0 hud-grid opacity-30 pointer-events-none" />
+      <div className="absolute inset-0 hud-scanlines pointer-events-none opacity-45" />
+      <BackgroundBlur />
 
       {!isJoined ? (
-        <div className="w-full max-w-md bg-white dark:bg-zinc-900/80 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 shadow-xl dark:shadow-2xl relative z-10 transition-colors duration-300">
-          <div className="text-center mb-6">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-655 text-white shadow-xl shadow-indigo-600/35 mb-4">
-              <Shield className="w-8 h-8" />
+        <div className="w-full max-w-md bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-6 sm:p-7 surface-3d relative z-10 transition-colors duration-300">
+          <div className="text-center mb-5">
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-[5px] bg-gradient-to-b from-indigo-500 to-indigo-700 text-white border border-indigo-300/40 shadow-[0_4px_0_#312e81,0_12px_24px_-4px_rgba(79,70,229,0.4)] mb-3">
+              <Shield className="w-7 h-7" />
             </div>
-            <h1 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 dark:from-indigo-300 via-purple-500 dark:via-zinc-400 to-indigo-600 dark:to-indigo-300 bg-clip-text text-transparent">
+            <h1 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 dark:from-indigo-300 via-purple-500 dark:via-zinc-300 to-indigo-600 dark:to-indigo-300 bg-clip-text text-transparent">
               Play vs. Computer
             </h1>
-            <p className="text-zinc-500 dark:text-zinc-455 text-sm mt-1">Single Player Bot Match</p>
+            <p className="text-zinc-500 dark:text-zinc-400 font-mono text-[11px] uppercase tracking-wider mt-1">Single Player // Snakes &amp; Ladders Bot</p>
           </div>
 
-          <form onSubmit={handlePlayVsComputer} className="space-y-6">
+          {errorMsg && (
+            <div className="bg-red-500/15 dark:bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 p-3.5 rounded-[4px] flex items-start gap-2.5 mb-5 text-sm">
+              <AlertCircle className="w-5 h-5 shrink-0 text-red-600 dark:text-red-500" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
+
+          <form onSubmit={handlePlayVsComputer} className="space-y-5">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">Username</label>
+              <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-cyan-400/80 mb-2">Username</label>
               <div className="relative">
                 <input
                   type="text"
@@ -441,24 +489,24 @@ export default function SnakeLadderAIPage() {
                   placeholder="Enter your name"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-250 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 pl-10 text-zinc-900 dark:text-zinc-100 transition-colors duration-300"
+                  className="w-full bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500/40 pl-10 text-slate-900 dark:text-cyan-50 surface-3d-inset transition-colors duration-300"
                 />
-                <User className="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-3.5 top-3.5" />
+                <User className="w-4 h-4 text-slate-400 dark:text-cyan-400/70 absolute left-3.5 top-3.5" />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">Your Color</label>
+              <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-cyan-400/80 mb-2">Your Color</label>
               <div className="grid grid-cols-4 gap-2">
                 {Object.keys(COLOR_THEMES).map((c) => (
                   <button
                     key={c}
                     type="button"
                     onClick={() => setColor(c)}
-                    className={`py-3 rounded-xl border text-xs font-bold tracking-wider transition-all cursor-pointer
+                    className={`py-3 rounded-[4px] border font-mono text-xs font-bold tracking-wider transition-all cursor-pointer
                       ${color === c 
-                        ? `${COLOR_THEMES[c].bg} text-white border-transparent scale-105 shadow-lg` 
-                        : "bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 hover:border-zinc-350"
+                        ? `${COLOR_THEMES[c].bg} text-white border-white/40 btn-3d` 
+                        : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-slate-600 dark:text-slate-400 hover:border-indigo-500/50"
                       }
                     `}
                   >
@@ -472,27 +520,46 @@ export default function SnakeLadderAIPage() {
               <Link href="/snake-ladder" className="flex-1">
                 <button
                   type="button"
-                  className="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-xl py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-zinc-700"
+                  className="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-zinc-700"
                 >
                   <ArrowLeft className="w-4 h-4" /> Back
                 </button>
               </Link>
               <button
                 type="submit"
-                className="flex-[2] bg-gradient-to-r from-indigo-650 to-purple-600 hover:opacity-95 text-white font-bold rounded-xl py-3.5 flex items-center justify-center gap-2 cursor-pointer shadow-lg active:scale-98 transition-all"
+                disabled={isStartingMatch}
+                className="flex-[2] bg-gradient-to-r from-indigo-600 to-purple-600 hover:opacity-95 disabled:opacity-60 text-white font-bold rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer shadow-lg active:scale-95 transition-all"
               >
-                <Play className="w-4 h-4 fill-current" /> Play VS Bot
+                <Play className="w-4 h-4 fill-current" /> {isStartingMatch ? "Starting..." : "Play VS Bot"}
               </button>
             </div>
           </form>
         </div>
       ) : (
-        <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 relative z-10">
+        <div className="w-full max-w-[1100px] mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_390px] xl:grid-cols-[minmax(0,1fr)_420px] gap-5 items-stretch relative z-10">
           {/* Main Board Area */}
-          <div className="lg:col-span-8 flex flex-col items-center justify-center space-y-4">
-            
+          <div className="flex flex-col items-center justify-center gap-2.5">
+            {/* Compact Top HUD Bar */}
+            <div className="w-full max-w-[min(540px,calc(100vh-170px))] bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[5px] px-4 py-2 flex items-center justify-between gap-3 surface-3d backdrop-blur-xl">
+              <div className="flex items-center gap-2.5">
+                <span className="px-2 py-0.5 rounded-[3px] bg-indigo-500/15 border border-indigo-500/30 font-mono text-[10px] font-bold uppercase tracking-widest text-indigo-700 dark:text-indigo-300">
+                  S&amp;L // AI
+                </span>
+                <span className="font-mono text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">
+                  ID: <strong className="text-slate-800 dark:text-cyan-100 select-all">{game?.id}</strong>
+                </span>
+              </div>
+              <div className="font-mono text-xs font-bold">
+                {game?.status === "finished" ? (
+                  <span className="text-amber-600 dark:text-amber-400">WINNER: {game.winner}</span>
+                ) : (
+                  <span className={COLOR_THEMES[game?.current_turn || "RED"]?.text}>TURN: {game?.current_turn}</span>
+                )}
+              </div>
+            </div>
+
             {/* The Board */}
-            <div className="w-full max-w-[560px] aspect-square bg-zinc-100 dark:bg-zinc-900 rounded-3xl p-3 border border-zinc-200 dark:border-zinc-800 shadow-2xl relative">
+            <div className="w-full max-w-[min(540px,calc(100vh-170px))] aspect-square bg-zinc-100 dark:bg-zinc-900 rounded-[6px] p-2.5 border border-slate-300 dark:border-cyan-500/30 surface-3d relative">
               <div 
                 className="grid w-full h-full gap-0.5"
                 style={{ 
@@ -507,10 +574,10 @@ export default function SnakeLadderAIPage() {
 
             {/* Offboard List */}
             {offBoardPlayers.length > 0 && (
-              <div className="w-full max-w-[560px] bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 p-4 rounded-2xl flex flex-wrap gap-2 items-center">
-                <span className="text-xs font-bold text-zinc-400 uppercase tracking-wide">Lobby (At Start):</span>
+              <div className="w-full max-w-[min(540px,calc(100vh-170px))] bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 px-3.5 py-2 rounded-[5px] flex flex-wrap gap-2 items-center surface-3d">
+                <span className="font-mono text-[10px] font-bold text-slate-500 uppercase tracking-wider">At Start (0):</span>
                 {offBoardPlayers.map((p, idx) => (
-                  <span key={idx} className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border ${COLOR_THEMES[p.color].border} bg-${p.color.toLowerCase()}-500/10 ${COLOR_THEMES[p.color].text}`}>
+                  <span key={idx} className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] text-xs font-bold border ${COLOR_THEMES[p.color].border} ${COLOR_THEMES[p.color].tint} ${COLOR_THEMES[p.color].text}`}>
                     <span className={`w-2 h-2 rounded-full ${COLOR_THEMES[p.color].bg}`} />
                     {p.username}
                   </span>
@@ -519,75 +586,71 @@ export default function SnakeLadderAIPage() {
             )}
           </div>
 
-          {/* Right Panel */}
-          <div className="lg:col-span-4 flex flex-col space-y-6">
-            <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-lg backdrop-blur-md">
-              <div className="flex justify-between items-center mb-4">
-                <h2 className="text-lg font-extrabold text-zinc-900 dark:text-white flex items-center gap-2">
-                  <Award className="w-5 h-5 text-indigo-500" /> Snakes & Ladders Bot Match
+          {/* Right Desktop Command Deck */}
+          <div className="flex flex-col gap-4 lg:h-[min(604px,calc(100vh-100px))]">
+            <div className="bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d backdrop-blur-xl shrink-0">
+              <div className="flex justify-between items-center pb-3 mb-4 border-b border-slate-200 dark:border-cyan-500/20">
+                <h2 className="text-base font-black tracking-tight text-slate-900 dark:text-cyan-50 flex items-center gap-2">
+                  <Award className="w-4 h-4 text-indigo-500" /> Command Deck
                 </h2>
                 <button
                   onClick={handleLeaveGame}
-                  className="p-2 hover:bg-red-500/10 text-zinc-400 hover:text-red-500 rounded-xl cursor-pointer transition-colors active:scale-95 flex items-center gap-1 text-xs font-bold"
+                  className="px-2.5 py-1.5 bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-600 dark:text-red-400 rounded-[4px] cursor-pointer transition-colors flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-wider"
                 >
-                  <LogOut className="w-4 h-4" /> Exit
+                  <LogOut className="w-3.5 h-3.5" /> Exit
                 </button>
               </div>
 
               <div className="space-y-3.5 text-sm">
-                <div className="flex justify-between border-b border-zinc-150 dark:border-zinc-850 pb-2">
-                  <span className="text-zinc-400">Match ID:</span>
-                  <span className="font-mono font-bold text-zinc-855 dark:text-zinc-250 select-all">{game?.id}</span>
-                </div>
-                
-                {/* Turn Info */}
-                <div className="space-y-1.5">
+                {/* 2x2 Player Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {game?.players.map((p) => {
                     const isTurn = game?.status === "playing" && game?.current_turn === p.color;
                     const isMe = p.username === username;
+                    const theme = COLOR_THEMES[p.color] || COLOR_THEMES.RED;
                     const pos = game.board_state[p.color]?.[0] || 0;
                     return (
                       <div 
                         key={p.username} 
-                        className={`flex items-center justify-between px-3 py-2 rounded-xl border transition-all duration-200
+                        className={`flex items-center justify-between px-3 py-2 rounded-[4px] border transition-all duration-200
                           ${isTurn 
-                            ? `${COLOR_THEMES[p.color].border} bg-${p.color.toLowerCase()}-500/5 ring-1 ring-${p.color.toLowerCase()}-500/10` 
-                            : "bg-zinc-50/60 dark:bg-zinc-950/60 border-zinc-200 dark:border-zinc-850"
+                            ? `${theme.border} ${theme.tint} ring-1 ${theme.ring}` 
+                            : "bg-slate-50 dark:bg-[#040914] border-slate-200 dark:border-slate-800"
                           }
                         `}
                       >
-                        <div className="flex items-center gap-2">
-                          <span className={`w-3 h-3 rounded-full ${COLOR_THEMES[p.color].bg} shadow-sm`} />
-                          <span className={`text-xs font-medium ${isMe ? "text-zinc-900 dark:text-zinc-100 font-semibold" : "text-zinc-650 dark:text-zinc-300"}`}>
-                            {p.username} {isMe && "(You)"}
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${theme.bg}`} />
+                          <div className="min-w-0">
+                            <p className={`text-xs truncate ${isMe ? "text-slate-900 dark:text-cyan-50 font-bold" : "text-slate-700 dark:text-slate-300 font-medium"}`}>
+                              {p.username} {isMe && "(You)"}
+                            </p>
+                            <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400">Pos: {pos}/100</p>
+                          </div>
+                        </div>
+                        {isTurn && (
+                          <span className={`font-mono text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-[3px] ${theme.bg} text-white animate-pulse shrink-0`}>
+                            Turn
                           </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-bold text-zinc-400">Pos: {pos}</span>
-                          {isTurn && (
-                            <span className={`text-[9px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md ${COLOR_THEMES[p.color].bg} text-white animate-pulse`}>
-                              Turn
-                            </span>
-                          )}
-                        </div>
+                        )}
                       </div>
                     );
                   })}
                 </div>
 
-                <div className="flex items-center justify-between bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-850 p-4 rounded-2xl gap-4 mt-4">
+                <div className="flex items-center justify-between bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/20 px-4 py-3 rounded-[4px] surface-3d-inset gap-4">
                   <div className="flex-1">
                     {game?.status === "finished" ? (
                       <div className="text-amber-600 dark:text-amber-400 font-extrabold text-sm flex items-center gap-1.5 animate-pulse">
                         <Sparkles className="w-4 h-4" /> Winner: {game.winner}
                       </div>
                     ) : isMyTurn ? (
-                      <div className="text-indigo-650 dark:text-indigo-400 font-bold text-sm">
-                        Your Turn: Roll!
+                      <div className="text-indigo-600 dark:text-indigo-400 font-bold text-sm">
+                        Your Turn — Roll!
                       </div>
                     ) : (
-                      <div className="text-zinc-550 dark:text-zinc-400 text-sm">
-                        Waiting for <span className="font-semibold text-zinc-700 dark:text-zinc-200">{game?.current_turn}</span>
+                      <div className="text-slate-500 dark:text-slate-400 text-xs font-mono">
+                        Waiting for <span className="font-bold text-slate-800 dark:text-cyan-200">{game?.current_turn}</span>
                       </div>
                     )}
                   </div>
@@ -606,21 +669,20 @@ export default function SnakeLadderAIPage() {
             </div>
 
             {/* Move Log */}
-            <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-lg backdrop-blur-md flex-1 flex flex-col min-h-[250px] max-h-[350px]">
-              <h2 className="text-sm font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3 flex items-center gap-2">
+            <div className="bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d backdrop-blur-xl flex-1 flex flex-col min-h-[240px] lg:min-h-0 overflow-hidden">
+              <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-slate-600 dark:text-cyan-300 mb-3 flex items-center gap-2 shrink-0">
                 <Sparkles className="w-4 h-4 text-indigo-500" /> Move Log
               </h2>
-              <div className="flex-1 overflow-y-auto space-y-2 pr-1 border border-zinc-150 dark:border-zinc-850/80 rounded-2xl p-3 bg-zinc-50/50 dark:bg-zinc-950/40 text-xs font-mono text-zinc-550 dark:text-zinc-350">
+              <div ref={logContainerRef} className="flex-1 overflow-y-auto space-y-2 pr-1.5 border border-slate-300 dark:border-cyan-500/20 rounded-[4px] p-3 bg-slate-100 dark:bg-[#040914] surface-3d-inset text-xs font-mono text-slate-600 dark:text-slate-300">
                 {chatMessages.filter(m => m.type === "roll" || m.type === "move" || m.type === "system").length === 0 ? (
-                  <div className="text-zinc-500 text-center py-8">Game started. Roll to play!</div>
+                  <div className="text-slate-500 text-center py-8">Game started. Roll to play!</div>
                 ) : (
                   chatMessages.filter(m => m.type === "roll" || m.type === "move" || m.type === "system").map((log, idx) => (
-                    <div key={idx} className={`pb-1 border-b border-zinc-100 dark:border-zinc-900/50 last:border-0 ${log.type === "system" ? "text-amber-500 dark:text-amber-400 font-sans" : ""}`}>
+                    <div key={idx} className={`pb-1.5 border-b border-slate-200 dark:border-slate-800/70 last:border-0 ${log.type === "system" ? "text-amber-600 dark:text-amber-400 font-sans" : ""}`}>
                       {log.type === "system" ? log.message : `${log.color ? `${log.color}: ` : ""}${log.message}`}
                     </div>
                   ))
                 )}
-                <div ref={chatBottomRef} />
               </div>
             </div>
           </div>

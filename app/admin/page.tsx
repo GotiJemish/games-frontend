@@ -1,14 +1,15 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
+import axios from "axios";
 import api from "@/lib/axios";
 import { Button } from "../_components/button";
 import { clearGameConfigCache } from "@/lib/use-game-config";
 import { Input } from "../_components/input";
 import { Table } from "../_components/table";
 import { 
-  Shield, Key, Lock, ArrowLeft, Sparkles, Check, AlertCircle, Save, LayoutGrid, List, LogOut 
+  Shield, Key, Lock, ArrowLeft, Sparkles, Check, AlertCircle, LayoutGrid, List, LogOut 
 } from "lucide-react";
 
 interface GameConfig {
@@ -28,9 +29,29 @@ const GAME_NAMES: Record<string, string> = {
   "checkers": "Classic Checkers"
 };
 
+const ADMIN_AUTH_EVENT = "admin-auth-change";
+
+const subscribeAdminAuth = (onStoreChange: () => void) => {
+  window.addEventListener("storage", onStoreChange);
+  window.addEventListener(ADMIN_AUTH_EVENT, onStoreChange);
+  return () => {
+    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener(ADMIN_AUTH_EVENT, onStoreChange);
+  };
+};
+
+const getAdminAuthSnapshot = (): boolean =>
+  localStorage.getItem("admin_auth") === "true" && Boolean(localStorage.getItem("admin_token"));
+
+const getAdminAuthServerSnapshot = (): boolean => false;
+
 export default function AdminPanel() {
   const [passcode, setPasscode] = useState("");
-  const [isAuthorized, setIsAuthorized] = useState(false);
+  const isAuthorized = useSyncExternalStore(
+    subscribeAdminAuth,
+    getAdminAuthSnapshot,
+    getAdminAuthServerSnapshot
+  );
   const [authError, setAuthError] = useState("");
   const [configs, setConfigs] = useState<GameConfig[]>([]);
   const [loading, setLoading] = useState(true);
@@ -47,12 +68,14 @@ export default function AdminPanel() {
     e.preventDefault();
     try {
       const res = await api.post("/admin/login", { passcode });
-      setIsAuthorized(true);
-      setAuthError("");
+      setLoading(true);
       localStorage.setItem("admin_token", res.data.token);
       localStorage.setItem("admin_auth", "true");
-    } catch (err: any) {
-      setAuthError(err.response?.data?.detail || "Incorrect Admin Passcode. Please try again.");
+      window.dispatchEvent(new Event(ADMIN_AUTH_EVENT));
+      setAuthError("");
+    } catch (err) {
+      const detail = axios.isAxiosError<{ detail?: string }>(err) ? err.response?.data?.detail : undefined;
+      setAuthError(detail || "Incorrect Admin Passcode. Please try again.");
     }
   };
 
@@ -64,35 +87,33 @@ export default function AdminPanel() {
     }
     localStorage.removeItem("admin_token");
     localStorage.removeItem("admin_auth");
-    setIsAuthorized(false);
+    window.dispatchEvent(new Event(ADMIN_AUTH_EVENT));
     setPasscode("");
   };
 
   useEffect(() => {
-    const isAuthed = localStorage.getItem("admin_auth") === "true";
-    const token = localStorage.getItem("admin_token");
-    if (isAuthed && token) {
-      setIsAuthorized(true);
-    }
-  }, []);
+    if (!isAuthorized) return;
+    let cancelled = false;
 
+    const loadConfigs = async () => {
+      try {
+        const res = await api.get("/admin/configs");
+        if (!cancelled) {
+          setConfigs(res.data);
+        }
+      } catch (err) {
+        console.error("Failed to fetch game configs:", err);
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
 
-
-  const fetchConfigs = async () => {
-    try {
-      setLoading(true);
-      const res = await api.get("/admin/configs");
-      setConfigs(res.data);
-    } catch (err) {
-      console.error("Failed to fetch game configs:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-  useEffect(() => {
-    if (isAuthorized) {
-      fetchConfigs();
-    }
+    void loadConfigs();
+    return () => {
+      cancelled = true;
+    };
   }, [isAuthorized]);
   const handleSaveConfigs = async (configsToSave = configs) => {
     try {

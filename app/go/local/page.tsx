@@ -421,7 +421,7 @@ export default function GoLocalPage() {
   }, [activeBoardSize]);
 
   return (
-    <main className="min-h-screen lg:h-screen lg:overflow-hidden bg-background text-foreground flex items-center justify-center px-4 pt-20 pb-4 md:px-6 lg:pt-[76px] lg:pb-4 transition-colors duration-300 relative overflow-x-hidden">
+    <main className="flex-1 w-full bg-background text-foreground flex items-center justify-center px-4 py-4 md:px-6 transition-colors duration-300 relative overflow-x-hidden">
       <div className="absolute inset-0 hud-grid opacity-30 pointer-events-none" />
       <div className="absolute inset-0 hud-scanlines pointer-events-none opacity-45" />
       <BackgroundBlur />
@@ -618,7 +618,7 @@ export default function GoLocalPage() {
           </div>
 
           {/* Right Desktop Command Deck */}
-          <div className="flex flex-col gap-4 lg:h-[min(608px,calc(100vh-110px))]">
+          <div className="flex flex-col gap-4 lg:h-[min(604px,calc(100vh-100px))]">
             <div className="bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d backdrop-blur-xl shrink-0">
               <div className="flex justify-between items-center pb-3 mb-4 border-b border-slate-200 dark:border-cyan-500/20">
                 <h2 className="text-base font-black tracking-tight text-slate-900 dark:text-cyan-50 flex items-center gap-2">

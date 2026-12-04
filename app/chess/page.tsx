@@ -1,10 +1,8 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
-import { Monitor, Globe, Shield, AlertCircle, ArrowLeft } from "lucide-react";
+import { Monitor, Globe, Shield, AlertCircle } from "lucide-react";
 import { useGameConfig } from "@/lib/use-game-config";
-import { Button } from "../_components/button";
 import { Card } from "../_components/card";
 import { GameGate } from "../_components/game-gate";
 
@@ -61,20 +59,8 @@ export default function ChessLobby() {
 
   return (
     <GameGate config={config} loading={loading}>
-      <main className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-4 md:p-8 transition-colors duration-300 relative overflow-hidden">
+      <main className="flex-1 w-full bg-background text-foreground flex flex-col items-center justify-center p-4 md:p-8 transition-colors duration-300 relative overflow-hidden">
         <div className="absolute inset-0 arcade-3d-grid pointer-events-none" />
-        {/* Back Button */}
-        <div className="absolute top-4 left-4 z-20">
-          <Link href="/">
-            <Button
-              variant="secondary"
-              size="sm"
-              leftIcon={<ArrowLeft className="w-4 h-4" />}
-            >
-              Back
-            </Button>
-          </Link>
-        </div>
 
         {/* Background Orbs */}
         <div className="absolute top-[-20%] left-[-10%] w-[60%] aspect-square rounded-full bg-indigo-900/10 dark:bg-indigo-900/20 blur-[120px] pointer-events-none" />

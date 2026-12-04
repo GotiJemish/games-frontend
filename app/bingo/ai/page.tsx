@@ -1,12 +1,10 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import axios from "axios";
 import api from "@/lib/axios";
-import Link from "next/link";
 import { useTheme } from "@/lib/use-theme";
-import { 
-  User, ArrowLeft, Play, LogOut, Sparkles, Award, Shield, MessageSquare, Send
-} from "lucide-react";
+import { User, Play, Award } from "lucide-react";
 
 interface GamePlayer {
   username: string;
@@ -35,14 +33,29 @@ interface ChatMessage {
 }
 
 export default function BingoAI() {
-  const { theme, setNavbarConfig } = useTheme();
+  const { setNavbarConfig } = useTheme();
   const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">("medium");
 
   // Form input states
   const [username, setUsername] = useState("");
   const [color, setColor] = useState("BLUE"); // BLUE or RED
-  const [gameId, setGameId] = useState("");
+  // const [gameId, setGameId] = useState("");
   const [isJoined, setIsJoined] = useState(false);
+
+  // Match states
+  const [onlineGame, setOnlineGame] = useState<GameState | null>(null);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  // const [chatInput, setChatInput] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
+
+  const wsRef = useRef<WebSocket | null>(null);
+  const chatBottomRef = useRef<HTMLDivElement | null>(null);
+
+  const handleLeaveGame = useCallback(() => {
+    if (wsRef.current) wsRef.current.close();
+    setIsJoined(false);
+    setOnlineGame(null);
+  }, []);
 
   useEffect(() => {
     if (isJoined) {
@@ -58,16 +71,7 @@ export default function BingoAI() {
         onBackClick: null,
       });
     }
-  }, [isJoined, setNavbarConfig]);
-
-  // Match states
-  const [onlineGame, setOnlineGame] = useState<GameState | null>(null);
-  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
-  const [chatInput, setChatInput] = useState("");
-  const [errorMsg, setErrorMsg] = useState("");
-
-  const wsRef = useRef<WebSocket | null>(null);
-  const chatBottomRef = useRef<HTMLDivElement | null>(null);
+  }, [isJoined, setNavbarConfig, handleLeaveGame]);
 
   // Resolve API URLs
   const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/";
@@ -155,12 +159,13 @@ export default function BingoAI() {
       const startRes = await api.post(`games/${gId}/start`);
       
       setOnlineGame(startRes.data);
-      setGameId(gId);
+      // setGameId(gId);
       setIsJoined(true);
       setChatMessages([]);
       connectWebSocket(gId, uName);
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.detail || "Failed to start bot match");
+    } catch (err: unknown) {
+      const detail = axios.isAxiosError(err) ? err.response?.data?.detail : undefined;
+      setErrorMsg(detail || "Failed to start bot match");
       setTimeout(() => setErrorMsg(""), 4000);
     }
   };
@@ -173,22 +178,16 @@ export default function BingoAI() {
     }));
   };
 
-  const handleSendChat = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!wsRef.current || !chatInput.trim()) return;
+  // const handleSendChat = (e: React.FormEvent) => {
+  //   e.preventDefault();
+  //   if (!wsRef.current || !chatInput.trim()) return;
 
-    wsRef.current.send(JSON.stringify({
-      action: "chat",
-      message: chatInput.trim()
-    }));
-    setChatInput("");
-  };
-
-  const handleLeaveGame = () => {
-    if (wsRef.current) wsRef.current.close();
-    setIsJoined(false);
-    setOnlineGame(null);
-  };
+  //   wsRef.current.send(JSON.stringify({
+  //     action: "chat",
+  //     message: chatInput.trim()
+  //   }));
+  //   setChatInput("");
+  // };
 
   // Player info
   const myPlayer = onlineGame?.players.find(p => !p.username.startsWith("Computer (Bot)"));
