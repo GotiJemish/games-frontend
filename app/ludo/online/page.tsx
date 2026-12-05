@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import axios from "axios";
-import api from "@/lib/axios";
+import api, { getWsUrl } from "@/lib/axios";
 import { Dice } from "@/app/_components/dice";
 import PlayerToken from "@/app/_components/PlayerToken";
 import {
@@ -170,6 +170,8 @@ export default function LudoOnlinePage() {
   const [isRolling, setIsRolling] = useState(false);
   const [isActionPending, setIsActionPending] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isStartingMatch, setIsStartingMatch] = useState(false);
   const [activeFeedTab, setActiveFeedTab] = useState<"log" | "chat">("log");
   const [isWsConnected, setIsWsConnected] = useState(false);
 
@@ -178,10 +180,6 @@ export default function LudoOnlinePage() {
   const intentionalLeaveRef = useRef(false);
   const feedContainerRef = useRef<HTMLDivElement | null>(null);
 
-  // Resolve API Base URL
-  const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/";
-  const httpUrl = apiBaseUrl.endsWith("/") ? apiBaseUrl : `${apiBaseUrl}/`;
-
   // Autoscroll inside feed container without scrolling window
   useEffect(() => {
     if (feedContainerRef.current) {
@@ -189,29 +187,71 @@ export default function LudoOnlinePage() {
     }
   }, [chatMessages, activeFeedTab]);
 
-  const copyToClipboard = () => {
-    if (typeof navigator !== "undefined") {
-      navigator.clipboard.writeText(gameId);
+  useEffect(() => {
+    return () => {
+      intentionalLeaveRef.current = true;
+      wsRef.current?.close();
+    };
+  }, []);
+
+  // Poll lobby state while waiting so Host & Guest never miss player joins or match start
+  useEffect(() => {
+    if (!isJoined || !gameId || onlineGame?.status !== "waiting") return;
+    let cancelled = false;
+    const syncLobby = async () => {
+      try {
+        const res = await api.get(`games/${gameId}`);
+        if (!cancelled && res.data) {
+          setOnlineGame(res.data);
+        }
+      } catch {
+        // Ignore transient poll errors while waiting
+      }
+    };
+    const timer = setInterval(syncLobby, 2500);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [isJoined, gameId, onlineGame?.status]);
+
+  const copyToClipboard = async () => {
+    if (!gameId) return;
+    try {
+      if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(gameId);
+      } else if (typeof document !== "undefined") {
+        const textarea = document.createElement("textarea");
+        textarea.value = gameId;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+      }
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard may be blocked on insecure origins
     }
   };
 
   // WS Connect
   const connectWebSocket = (gId: string, uName: string) => {
+    intentionalLeaveRef.current = true;
     if (wsRef.current) wsRef.current.close();
     pendingWsMessagesRef.current = [];
     setIsWsConnected(false);
 
-    const wsProto = httpUrl.startsWith("https") ? "wss:" : "ws:";
-    const cleanHost = httpUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
-    const wsUrl = `${wsProto}//${cleanHost}/games/${gId}/ws?username=${encodeURIComponent(uName)}`;
+    const wsUrl = getWsUrl(`/games/${gId}/ws?username=${encodeURIComponent(uName)}`);
 
     const ws = new WebSocket(wsUrl);
     wsRef.current = ws;
     intentionalLeaveRef.current = false;
 
     ws.onopen = () => {
+      if (wsRef.current !== ws) return;
       setErrorMsg("");
       setIsWsConnected(true);
       while (pendingWsMessagesRef.current.length > 0 && ws.readyState === WebSocket.OPEN) {
@@ -221,6 +261,7 @@ export default function LudoOnlinePage() {
     };
 
     ws.onmessage = (event) => {
+      if (wsRef.current !== ws) return;
       const data = JSON.parse(event.data);
       if (data.type === "state") {
         setOnlineGame(data.game);
@@ -263,6 +304,8 @@ export default function LudoOnlinePage() {
     };
 
     ws.onclose = () => {
+      if (wsRef.current !== ws) return;
+      wsRef.current = null;
       pendingWsMessagesRef.current = [];
       setIsWsConnected(false);
       setIsActionPending(false);
@@ -290,7 +333,11 @@ export default function LudoOnlinePage() {
 
   const handleCreateRoom = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+
     const uName = username.trim() || "Player 1";
+    setUsername(uName);
     
     try {
       const payload: CreateRoomPayload = {
@@ -312,51 +359,70 @@ export default function LudoOnlinePage() {
     } catch (err) {
       setErrorMsg(getErrorMessage(err, "Failed to create room"));
       setTimeout(() => setErrorMsg(""), 4000);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleJoinRoom = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     const uName = username.trim() || "Player 2";
-    const gId = gameIdInput.trim();
+    const gId = gameIdInput.trim().toLowerCase();
     if (!gId) {
       setErrorMsg("Please enter a room code");
       return;
     }
 
+    setIsSubmitting(true);
+    setUsername(uName);
+
     try {
       const joinRes = await api.post(`games/${gId}/join`, {
         username: uName,
-        color
+        color: "AUTO"
       });
       
-      setOnlineGame(joinRes.data);
-      setGameId(gId);
+      const lobby = joinRes.data;
+      setOnlineGame(lobby);
+      setGameId(lobby.id);
       setIsJoined(true);
-      connectWebSocket(gId, uName);
+      connectWebSocket(lobby.id, uName);
     } catch (err) {
       setErrorMsg(getErrorMessage(err, "Failed to join room"));
       setTimeout(() => setErrorMsg(""), 4000);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleStartGame = async () => {
-    if (!gameId) return;
+    if (!gameId || isStartingMatch) return;
+    setIsStartingMatch(true);
     try {
       const startRes = await api.post(`games/${gameId}/start`);
       setOnlineGame(startRes.data);
     } catch (err) {
       setErrorMsg(getErrorMessage(err, "Failed to start match"));
       setTimeout(() => setErrorMsg(""), 4000);
+    } finally {
+      setIsStartingMatch(false);
     }
   };
 
   const handleAddBot = async () => {
     if (!gameId) return;
-    const takenColors = game?.players.map(p => p.color) || [];
-    const availableColors = ["RED", "GREEN", "YELLOW", "BLUE"].filter(c => !takenColors.includes(c));
-    if (availableColors.length === 0) return;
-    const botCol = availableColors[0];
+    const takenColors = new Set(game?.players.map(p => p.color) || []);
+    const candidateColors = [
+      "RED",
+      "GREEN",
+      "YELLOW",
+      "BLUE",
+      ...Array.from({ length: 16 }, (_, idx) => `COLOR_${idx + 4}`)
+    ];
+    const botCol = candidateColors.find(c => !takenColors.has(c));
+    if (!botCol) return;
     
     try {
       const res = await api.post(`games/${gameId}/add_bot`, {
@@ -749,9 +815,10 @@ export default function LudoOnlinePage() {
                 </button>
                 <button
                   type="submit"
-                  className="flex-[2] bg-gradient-to-b from-cyan-500 to-indigo-700 hover:brightness-110 text-white font-bold font-mono text-xs uppercase tracking-wider rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer border border-cyan-300/40 btn-3d transition-all"
+                  disabled={isSubmitting}
+                  className="flex-[2] bg-gradient-to-b from-cyan-500 to-indigo-700 hover:brightness-110 disabled:opacity-60 text-white font-bold font-mono text-xs uppercase tracking-wider rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer border border-cyan-300/40 btn-3d transition-all"
                 >
-                  Create &amp; Wait
+                  {isSubmitting ? "Creating..." : "Create & Wait"}
                 </button>
               </div>
             </form>
@@ -767,7 +834,7 @@ export default function LudoOnlinePage() {
                   placeholder="Enter game ID"
                   value={gameIdInput}
                   onChange={(e) => setGameIdInput(e.target.value)}
-                  className="w-full bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/40 text-slate-900 dark:text-cyan-50 surface-3d-inset transition-all font-mono tracking-wider text-center uppercase"
+                  className="w-full bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/40 text-slate-900 dark:text-cyan-50 surface-3d-inset transition-all font-mono tracking-wider text-center"
                 />
               </div>
 
@@ -796,9 +863,10 @@ export default function LudoOnlinePage() {
                 </button>
                 <button
                   type="submit"
-                  className="flex-[2] bg-gradient-to-b from-cyan-500 to-indigo-700 hover:brightness-110 text-white font-bold font-mono text-xs uppercase tracking-wider rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer border border-cyan-300/40 btn-3d transition-all"
+                  disabled={isSubmitting}
+                  className="flex-[2] bg-gradient-to-b from-cyan-500 to-indigo-700 hover:brightness-110 disabled:opacity-60 text-white font-bold font-mono text-xs uppercase tracking-wider rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer border border-cyan-300/40 btn-3d transition-all"
                 >
-                  Join Room
+                  {isSubmitting ? "Joining..." : "Join Room"}
                 </button>
               </div>
             </form>
@@ -867,11 +935,11 @@ export default function LudoOnlinePage() {
                 </button>
                 {isHost && (
                   <button
-                    disabled={game.players.length < 2}
+                    disabled={game.players.length < 2 || isStartingMatch}
                     onClick={handleStartGame}
                     className="flex-[2] bg-gradient-to-b from-cyan-500 to-indigo-700 disabled:from-slate-500 disabled:to-slate-600 disabled:cursor-not-allowed hover:brightness-110 text-white font-bold font-mono text-xs uppercase tracking-wider rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer border border-cyan-300/40 btn-3d transition-all"
                   >
-                    Start Match
+                    {isStartingMatch ? "Starting..." : "Start Match"}
                   </button>
                 )}
               </div>

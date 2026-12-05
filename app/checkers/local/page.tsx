@@ -4,8 +4,6 @@ import React, { useState } from "react";
 import { User, RotateCcw, Award, Sparkles, Play } from "lucide-react";
 import { BackgroundBlur } from "@/app/_components/utils";
 
-const BOARD_SIZE = 8;
-
 type PieceType = "RED" | "RED_KING" | "BLACK" | "BLACK_KING" | null;
 
 function initBoard(): PieceType[] {

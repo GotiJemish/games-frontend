@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { Monitor, Globe, Shield, AlertCircle, Settings } from "lucide-react";
 import { useGameConfig } from "@/lib/use-game-config";
 import { Card } from "../_components/card";

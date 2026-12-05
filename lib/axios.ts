@@ -1,8 +1,42 @@
 import axios from 'axios';
 
+export function getApiBaseUrl(): string {
+  const envUrl = process.env.NEXT_PUBLIC_API_URL;
+  if (typeof window !== 'undefined') {
+    const pageHost = window.location.hostname;
+    if (
+      pageHost &&
+      pageHost !== 'localhost' &&
+      pageHost !== '127.0.0.1' &&
+      (!envUrl || /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(envUrl))
+    ) {
+      const proto = window.location.protocol === 'https:' ? 'https:' : 'http:';
+      let port = '8000';
+      if (envUrl) {
+        try {
+          port = new URL(envUrl).port || '8000';
+        } catch {
+          port = '8000';
+        }
+      }
+      return `${proto}//${pageHost}:${port}/`;
+    }
+  }
+  const fallback = envUrl || 'http://127.0.0.1:8000/';
+  return fallback.endsWith('/') ? fallback : `${fallback}/`;
+}
+
+export function getWsUrl(path: string): string {
+  const base = getApiBaseUrl();
+  const wsProto = base.startsWith('https') ? 'wss:' : 'ws:';
+  const cleanHost = base.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  return `${wsProto}//${cleanHost}${cleanPath}`;
+}
+
 // Create a configured axios instance
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/',
+  baseURL: getApiBaseUrl(),
   timeout: 15000, // 15s timeout to accommodate remote/serverless DB cold starts
   headers: {
     'Content-Type': 'application/json',
@@ -12,6 +46,7 @@ const api = axios.create({
 // Request interceptor
 api.interceptors.request.use(
   (config) => {
+    config.baseURL = getApiBaseUrl();
     // Inject auth token from localStorage if it exists
     const token = typeof window !== 'undefined' ? localStorage.getItem('admin_token') : null;
     if (token && config.headers) {

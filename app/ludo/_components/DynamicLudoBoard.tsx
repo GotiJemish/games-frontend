@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as PIXI from "pixi.js";
 import { useTheme } from "@/lib/use-theme";
 import PlayerToken from "@/app/_components/PlayerToken";
