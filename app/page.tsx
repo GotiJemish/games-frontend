@@ -138,6 +138,19 @@ export default function GameLobby() {
       borderColor: "border-amber-500/25 hover:border-amber-500/60",
       shadow: "hover:shadow-amber-500/20",
       badge: "9×9 Drops"
+    },
+    {
+      id: "chaturanga",
+      name: "Chaturanga",
+      description: "Ancient Indian chess with old rules: 1-square Advisor, 2-square jumping Elephant, and Stalemate or Bare King wins.",
+      route: "/chaturanga",
+      icon: Crown,
+      color: "from-yellow-600 to-amber-700",
+      accentColor: "text-amber-600 dark:text-amber-400",
+      bgGradient: "bg-amber-500/10 dark:bg-amber-500/20",
+      borderColor: "border-amber-500/25 hover:border-amber-500/60",
+      shadow: "hover:shadow-amber-500/20",
+      badge: "Old Rules"
     }
   ];
 

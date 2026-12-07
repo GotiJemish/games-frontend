@@ -27,7 +27,8 @@ const GAME_NAMES: Record<string, string> = {
   "bingo": "Royal Bingo",
   "monopoly": "Monopoly Royale",
   "checkers": "Classic Checkers",
-  "shogi": "Royal Shogi"
+  "shogi": "Royal Shogi",
+  "chaturanga": "Chaturanga (Old Rules)"
 };
 
 const ADMIN_AUTH_EVENT = "admin-auth-change";

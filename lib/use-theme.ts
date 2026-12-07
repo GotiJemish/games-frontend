@@ -59,6 +59,7 @@ function getDefaultNavbarConfig(path: string): NavbarConfig {
     "tic-tac-toe": "Tic-Tac-Toe",
     bingo: "Bingo",
     shogi: "Shogi",
+    chaturanga: "Chaturanga",
   };
   const gameName = gameNames[game] || game.charAt(0).toUpperCase() + game.slice(1);
 
