@@ -26,7 +26,8 @@ const GAME_NAMES: Record<string, string> = {
   "tic-tac-toe": "Tic-Tac-Toe",
   "bingo": "Royal Bingo",
   "monopoly": "Monopoly Royale",
-  "checkers": "Classic Checkers"
+  "checkers": "Classic Checkers",
+  "shogi": "Royal Shogi"
 };
 
 const ADMIN_AUTH_EVENT = "admin-auth-change";

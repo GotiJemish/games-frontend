@@ -12,7 +12,8 @@ import {
   Hash,
   Sparkles,
   Building2,
-  Disc
+  Disc,
+  Swords
 } from "lucide-react";
 import { useGameConfig } from "@/lib/use-game-config";
 import { Button } from "./_components/button";
@@ -124,6 +125,19 @@ export default function GameLobby() {
       borderColor: "border-red-500/25 hover:border-red-500/60",
       shadow: "hover:shadow-red-500/20",
       badge: "Tactical Jumps"
+    },
+    {
+      id: "shogi",
+      name: "Royal Shogi",
+      description: "Command Japanese chess pieces, capture and drop enemies back as allies, and promote inside the enemy camp.",
+      route: "/shogi",
+      icon: Swords,
+      color: "from-amber-500 to-orange-600",
+      accentColor: "text-amber-600 dark:text-amber-400",
+      bgGradient: "bg-amber-500/10 dark:bg-amber-500/20",
+      borderColor: "border-amber-500/25 hover:border-amber-500/60",
+      shadow: "hover:shadow-amber-500/20",
+      badge: "9×9 Drops"
     }
   ];
 
