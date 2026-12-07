@@ -28,7 +28,18 @@ const GAME_NAMES: Record<string, string> = {
   "monopoly": "Monopoly Royale",
   "checkers": "Classic Checkers",
   "shogi": "Royal Shogi",
-  "chaturanga": "Chaturanga (Old Rules)"
+  "chaturanga": "Chaturanga (Old Rules)",
+  "catan": "Settlers of Catan",
+  "risk": "Risk (World Domination)",
+  "clue": "Clue (Manor Mystery)",
+  "backgammon": "Royal Backgammon",
+  "carcassonne": "Carcassonne",
+  "ticket-to-ride": "Ticket to Ride",
+  "azul": "Azul (Royal Mosaic)",
+  "cascadia": "Cascadia",
+  "gloomhaven": "Gloomhaven (Black Barrow)",
+  "brass-birmingham": "Brass: Birmingham",
+  "pachisi": "Pachisi"
 };
 
 const ADMIN_AUTH_EVENT = "admin-auth-change";

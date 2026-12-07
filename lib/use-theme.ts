@@ -60,6 +60,17 @@ function getDefaultNavbarConfig(path: string): NavbarConfig {
     bingo: "Bingo",
     shogi: "Shogi",
     chaturanga: "Chaturanga",
+    catan: "Catan",
+    risk: "Risk",
+    clue: "Clue",
+    backgammon: "Backgammon",
+    carcassonne: "Carcassonne",
+    "ticket-to-ride": "Ticket to Ride",
+    azul: "Azul",
+    cascadia: "Cascadia",
+    gloomhaven: "Gloomhaven",
+    "brass-birmingham": "Brass: Birmingham",
+    pachisi: "Pachisi",
   };
   const gameName = gameNames[game] || game.charAt(0).toUpperCase() + game.slice(1);
 

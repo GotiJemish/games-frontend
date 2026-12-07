@@ -13,7 +13,15 @@ import {
   Sparkles,
   Building2,
   Disc,
-  Swords
+  Swords,
+  Hexagon,
+  Crosshair,
+  Search,
+  Castle,
+  TrainFront,
+  Grid3X3,
+  Trees,
+  Factory
 } from "lucide-react";
 import { useGameConfig } from "@/lib/use-game-config";
 import { Button } from "./_components/button";
@@ -151,6 +159,149 @@ export default function GameLobby() {
       borderColor: "border-amber-500/25 hover:border-amber-500/60",
       shadow: "hover:shadow-amber-500/20",
       badge: "Old Rules"
+    },
+    {
+      id: "catan",
+      name: "Settlers of Catan",
+      description: "Harvest resources on the 19-hex island, trade at coastal ports, build roads and cities, and reach 10 Victory Points.",
+      route: "/catan",
+      icon: Hexagon,
+      color: "from-amber-500 to-emerald-600",
+      accentColor: "text-emerald-600 dark:text-emerald-400",
+      bgGradient: "bg-emerald-500/10 dark:bg-emerald-500/20",
+      borderColor: "border-emerald-500/25 hover:border-emerald-500/60",
+      shadow: "hover:shadow-emerald-500/20",
+      badge: "2-4 Players"
+    },
+    {
+      id: "risk",
+      name: "Risk",
+      description: "Deploy armies across 42 global territories, hold continents for bonus troops, roll attack dice, and conquer the world.",
+      route: "/risk",
+      icon: Crosshair,
+      color: "from-rose-600 to-amber-600",
+      accentColor: "text-rose-600 dark:text-rose-400",
+      bgGradient: "bg-rose-500/10 dark:bg-rose-500/20",
+      borderColor: "border-rose-500/25 hover:border-rose-500/60",
+      shadow: "hover:shadow-rose-500/20",
+      badge: "2-6 Players"
+    },
+    {
+      id: "clue",
+      name: "Clue",
+      description: "Explore the 9 rooms of Tudor Mansion, summon suspects, disprove theories secretly, and crack the Case File.",
+      route: "/clue",
+      icon: Search,
+      color: "from-violet-600 to-rose-600",
+      accentColor: "text-violet-600 dark:text-violet-400",
+      bgGradient: "bg-violet-500/10 dark:bg-violet-500/20",
+      borderColor: "border-violet-500/25 hover:border-violet-500/60",
+      shadow: "hover:shadow-violet-500/20",
+      badge: "2-6 Players"
+    },
+    {
+      id: "backgammon",
+      name: "Backgammon",
+      description: "Race 15 checkers home across 24 points, hit lonely blots onto the bar, and bear off first for Gammon wins.",
+      route: "/backgammon",
+      icon: Dices,
+      color: "from-amber-500 to-orange-600",
+      accentColor: "text-amber-600 dark:text-amber-400",
+      bgGradient: "bg-amber-500/10 dark:bg-amber-500/20",
+      borderColor: "border-amber-500/25 hover:border-amber-500/60",
+      shadow: "hover:shadow-amber-500/20",
+      badge: "2 Players"
+    },
+    {
+      id: "carcassonne",
+      name: "Carcassonne",
+      description: "Place 72 medieval landscape tiles, claim cities, roads, and monasteries with meeples, and score majority features.",
+      route: "/carcassonne",
+      icon: Castle,
+      color: "from-emerald-500 to-cyan-600",
+      accentColor: "text-emerald-600 dark:text-emerald-400",
+      bgGradient: "bg-emerald-500/10 dark:bg-emerald-500/20",
+      borderColor: "border-emerald-500/25 hover:border-emerald-500/60",
+      shadow: "hover:shadow-emerald-500/20",
+      badge: "2-5 Players"
+    },
+    {
+      id: "ticket-to-ride",
+      name: "Ticket to Ride",
+      description: "Collect Train Cards, claim tracks across 36 North American cities, complete Destination Tickets, and earn Longest Route.",
+      route: "/ticket-to-ride",
+      icon: TrainFront,
+      color: "from-sky-500 to-indigo-600",
+      accentColor: "text-sky-600 dark:text-sky-400",
+      bgGradient: "bg-sky-500/10 dark:bg-sky-500/20",
+      borderColor: "border-sky-500/25 hover:border-sky-500/60",
+      shadow: "hover:shadow-sky-500/20",
+      badge: "2-5 Players"
+    },
+    {
+      id: "azul",
+      name: "Azul",
+      description: "Draft glazed ceramic tiles from shared Factories, arrange Pattern Lines, and complete 5×5 Portuguese mosaic Walls.",
+      route: "/azul",
+      icon: Grid3X3,
+      color: "from-cyan-500 to-blue-600",
+      accentColor: "text-cyan-600 dark:text-cyan-400",
+      bgGradient: "bg-cyan-500/10 dark:bg-cyan-500/20",
+      borderColor: "border-cyan-500/25 hover:border-cyan-500/60",
+      shadow: "hover:shadow-cyan-500/20",
+      badge: "2-4 Players"
+    },
+    {
+      id: "cascadia",
+      name: "Cascadia",
+      description: "Draft Pacific Northwest habitat tiles and wildlife tokens, build sweeping ecological corridors, and earn Keystone bonuses.",
+      route: "/cascadia",
+      icon: Trees,
+      color: "from-emerald-500 to-teal-600",
+      accentColor: "text-emerald-600 dark:text-emerald-400",
+      bgGradient: "bg-emerald-500/10 dark:bg-emerald-500/20",
+      borderColor: "border-emerald-500/25 hover:border-emerald-500/60",
+      shadow: "hover:shadow-emerald-500/20",
+      badge: "2-4 Players"
+    },
+    {
+      id: "gloomhaven",
+      name: "Gloomhaven",
+      description: "Tactical card-driven dungeon delve across The Black Barrow. Coordinate 2–4 Mercenaries, breach doors, and slay dungeon foes.",
+      route: "/gloomhaven",
+      icon: Swords,
+      color: "from-orange-500 to-rose-600",
+      accentColor: "text-orange-600 dark:text-orange-400",
+      bgGradient: "bg-orange-500/10 dark:bg-orange-500/20",
+      borderColor: "border-orange-500/25 hover:border-orange-500/60",
+      shadow: "hover:shadow-orange-500/20",
+      badge: "2-4 Co-op"
+    },
+    {
+      id: "brass-birmingham",
+      name: "Brass: Birmingham",
+      description: "Build Coal, Iron, Beer, Cotton, Manufactures & Pottery across West Midlands Canal and Rail Eras.",
+      route: "/brass-birmingham",
+      icon: Factory,
+      color: "from-amber-500 to-orange-600",
+      accentColor: "text-amber-600 dark:text-amber-400",
+      bgGradient: "bg-amber-500/10 dark:bg-amber-500/20",
+      borderColor: "border-amber-500/25 hover:border-amber-500/60",
+      shadow: "hover:shadow-amber-500/20",
+      badge: "2-4 Players"
+    },
+    {
+      id: "pachisi",
+      name: "Pachisi",
+      description: "Royal Indian cross-and-circle race. Cast 6 cowrie shells for 25s, capture opponents, and shelter on 12 Castles.",
+      route: "/pachisi",
+      icon: Sparkles,
+      color: "from-amber-500 to-rose-600",
+      accentColor: "text-amber-600 dark:text-amber-400",
+      bgGradient: "bg-amber-500/10 dark:bg-amber-500/20",
+      borderColor: "border-amber-500/25 hover:border-amber-500/60",
+      shadow: "hover:shadow-amber-500/20",
+      badge: "2-4 Players"
     }
   ];
 
