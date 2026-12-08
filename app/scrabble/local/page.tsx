@@ -58,20 +58,20 @@ export default function ScrabbleLocal() {
       <main className="flex-1 w-full bg-background text-foreground flex flex-col items-center justify-center p-4 md:p-8 relative overflow-hidden">
         <div className="absolute inset-0 arcade-3d-grid opacity-30 pointer-events-none" />
         <BackgroundBlur />
-        <div className="relative z-10 w-full max-w-md bg-[#081122] border border-emerald-500/30 rounded-3xl p-8 shadow-2xl space-y-6 surface-3d">
+        <div className="relative z-10 w-full max-w-md bg-card border border-emerald-500/30 rounded-3xl p-8 shadow-2xl space-y-6 surface-3d">
           <div className="text-center space-y-2">
             <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center mx-auto">
-              <Type className="w-6 h-6 text-emerald-400" />
+              <Type className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
             </div>
-            <h1 className="text-2xl font-extrabold text-white">Scrabble — Pass &amp; Play</h1>
-            <p className="text-xs text-slate-400">
+            <h1 className="text-2xl font-extrabold text-heading">Scrabble — Pass &amp; Play</h1>
+            <p className="text-xs text-muted-foreground">
               Select 2–4 players. Build words across Triple Word &amp; Double Letter bonus squares.
             </p>
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-emerald-400" /> Players
+            <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+              <Users className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Players
             </label>
             <div className="grid grid-cols-3 gap-2">
               {[2, 3, 4].map((cnt) => (
@@ -82,7 +82,7 @@ export default function ScrabbleLocal() {
                   className={`py-2.5 rounded-xl text-sm font-bold border ${
                     playerCount === cnt
                       ? "bg-gradient-to-r from-emerald-500 to-teal-600 text-white border-emerald-400 btn-3d"
-                      : "bg-slate-900/90 border-slate-700 text-slate-300"
+                      : "bg-card/90 border-border text-muted-foreground"
                   }`}
                 >
                   {cnt} Players
@@ -106,9 +106,9 @@ export default function ScrabbleLocal() {
   return (
     <main className="flex-1 w-full bg-background text-foreground p-3 sm:p-6">
       <div className="max-w-7xl mx-auto space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 bg-[#0b1325]/95 border border-slate-800 rounded-2xl px-4 py-2.5">
-          <div className="flex items-center gap-2 text-xs text-slate-300">
-            <span className={`px-2.5 py-1 rounded-full font-bold text-white ${SCRABBLE_COLOR_META[currentTurn].pill}`}>
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-card/95 border border-border rounded-2xl px-4 py-2.5">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <span className={`px-2.5 py-1 rounded-full font-bold text-heading ${SCRABBLE_COLOR_META[currentTurn].pill}`}>
               {currentTurn}&apos;s Turn
             </span>
             <span className="truncate max-w-md">{statusLog[0] ?? "Select a rack tile and click the board."}</span>
@@ -123,7 +123,7 @@ export default function ScrabbleLocal() {
             <button
               type="button"
               onClick={startLocalGame}
-              className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-xl bg-surface-subtle hover:bg-surface-hover text-foreground text-xs font-bold border border-border flex items-center gap-1.5"
             >
               <RotateCcw className="w-3.5 h-3.5" /> Restart
             </button>

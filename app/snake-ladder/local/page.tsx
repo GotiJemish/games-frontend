@@ -326,7 +326,7 @@ export default function SnakeLadderLocalPage() {
           <div key={cellNum} className={`w-full aspect-square relative flex flex-col justify-between p-1 rounded-sm select-none transition-all ${cellBg}`}>
             <span className={`text-[9px] md:text-xs font-bold leading-none ${cellNum === 100 ? "text-amber-600 dark:text-amber-400" :
                 cellNum === 1 ? "text-indigo-600 dark:text-indigo-400" :
-                  "text-zinc-400 dark:text-zinc-600"
+                  "text-muted-foreground dark:text-zinc-600"
               }`}>
               {cellNum}
             </span>
@@ -439,7 +439,7 @@ export default function SnakeLadderLocalPage() {
       <BackgroundBlur />
 
       {!isStarted ? (
-        <div className="w-full max-w-md bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-6 sm:p-7 surface-3d relative z-10 transition-colors duration-300">
+        <div className="w-full max-w-md bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-6 sm:p-7 surface-3d relative z-10 transition-colors duration-300">
           <div className="text-center mb-5">
             <div className="inline-flex items-center justify-center w-14 h-14 rounded-[5px] bg-gradient-to-b from-amber-500 to-amber-700 text-white border border-amber-300/40 shadow-[0_4px_0_#78350f,0_12px_24px_-4px_rgba(245,158,11,0.4)] mb-3">
               <Users className="w-7 h-7" />
@@ -447,7 +447,7 @@ export default function SnakeLadderLocalPage() {
             <h1 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-amber-600 dark:from-amber-300 via-amber-500 dark:via-zinc-300 to-amber-600 dark:to-amber-300 bg-clip-text text-transparent">
               Pass &amp; Play
             </h1>
-            <p className="text-zinc-500 dark:text-zinc-400 font-mono text-[11px] uppercase tracking-wider mt-1">Local Offline // Snakes &amp; Ladders</p>
+            <p className="text-muted-foreground font-mono text-[11px] uppercase tracking-wider mt-1">Local Offline // Snakes &amp; Ladders</p>
           </div>
 
           <form onSubmit={handleStartLocalGame} className="space-y-5">
@@ -459,12 +459,10 @@ export default function SnakeLadderLocalPage() {
                     key={num}
                     type="button"
                     onClick={() => setLocalPlayerCount(num as 2 | 3 | 4)}
-                    className={`py-2.5 rounded-[4px] border font-mono text-xs font-bold tracking-wider transition-all cursor-pointer
-                      ${localPlayerCount === num
+                    className={`py-2.5 rounded-[4px] border font-mono text-xs font-bold tracking-wider transition-all cursor-pointer ${localPlayerCount === num
                         ? "bg-amber-500 text-white border-white/40 btn-3d"
-                        : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-slate-600 dark:text-slate-400 hover:border-amber-500/50"
-                      }
-                    `}
+                        : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-muted-foreground hover:border-amber-500/50"
+                      }`}
                   >
                     {num} Players
                   </button>
@@ -483,7 +481,7 @@ export default function SnakeLadderLocalPage() {
                     required
                     value={localPlayerNames.RED}
                     onChange={(e) => setLocalPlayerNames(prev => ({ ...prev, RED: e.target.value }))}
-                    className="w-full bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] px-3.5 py-2.5 text-xs font-mono text-slate-900 dark:text-cyan-50 surface-3d-inset focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] px-3.5 py-2.5 text-xs font-mono text-slate-900 dark:text-cyan-50 surface-3d-inset focus:outline-none focus:ring-2 focus:ring-amber-500/40"
                   />
                 </div>
 
@@ -495,7 +493,7 @@ export default function SnakeLadderLocalPage() {
                       required
                       value={localPlayerNames.GREEN}
                       onChange={(e) => setLocalPlayerNames(prev => ({ ...prev, GREEN: e.target.value }))}
-                      className="w-full bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] px-3.5 py-2.5 text-xs font-mono text-slate-900 dark:text-cyan-50 surface-3d-inset focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                      className="w-full bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] px-3.5 py-2.5 text-xs font-mono text-slate-900 dark:text-cyan-50 surface-3d-inset focus:outline-none focus:ring-2 focus:ring-amber-500/40"
                     />
                   </div>
                 ) : null}
@@ -509,7 +507,7 @@ export default function SnakeLadderLocalPage() {
                     required
                     value={localPlayerNames.YELLOW}
                     onChange={(e) => setLocalPlayerNames(prev => ({ ...prev, YELLOW: e.target.value }))}
-                    className="w-full bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] px-3.5 py-2.5 text-xs font-mono text-slate-900 dark:text-cyan-50 surface-3d-inset focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] px-3.5 py-2.5 text-xs font-mono text-slate-900 dark:text-cyan-50 surface-3d-inset focus:outline-none focus:ring-2 focus:ring-amber-500/40"
                   />
                 </div>
 
@@ -521,7 +519,7 @@ export default function SnakeLadderLocalPage() {
                       required
                       value={localPlayerNames.BLUE}
                       onChange={(e) => setLocalPlayerNames(prev => ({ ...prev, BLUE: e.target.value }))}
-                      className="w-full bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] px-3.5 py-2.5 text-xs font-mono text-slate-900 dark:text-cyan-50 surface-3d-inset focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                      className="w-full bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] px-3.5 py-2.5 text-xs font-mono text-slate-900 dark:text-cyan-50 surface-3d-inset focus:outline-none focus:ring-2 focus:ring-amber-500/40"
                     />
                   </div>
                 ) : null}
@@ -532,7 +530,7 @@ export default function SnakeLadderLocalPage() {
               <Link href="/snake-ladder" className="flex-1">
                 <button
                   type="button"
-                  className="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-zinc-700"
+                  className="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-border"
                 >
                   <ArrowLeft className="w-4 h-4" /> Back
                 </button>
@@ -551,12 +549,12 @@ export default function SnakeLadderLocalPage() {
           {/* Main Board Area */}
           <div className="flex flex-col items-center justify-center gap-2.5">
             {/* Compact Top HUD Bar */}
-            <div className="w-full max-w-[min(540px,calc(100vh-170px))] bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[5px] px-4 py-2 flex items-center justify-between gap-3 surface-3d backdrop-blur-xl">
+            <div className="w-full max-w-[min(540px,calc(100vh-170px))] bg-card/95 border border-border rounded-[5px] px-4 py-2 flex items-center justify-between gap-3 surface-3d backdrop-blur-xl">
               <div className="flex items-center gap-2.5">
                 <span className="px-2 py-0.5 rounded-[3px] bg-amber-500/15 border border-amber-500/30 font-mono text-[10px] font-bold uppercase tracking-widest text-amber-700 dark:text-amber-300">
                   S&amp;L // LOCAL
                 </span>
-                <span className="font-mono text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">
+                <span className="font-mono text-xs text-muted-foreground hidden sm:inline">
                   {localPlayerCount} Players
                 </span>
               </div>
@@ -572,7 +570,7 @@ export default function SnakeLadderLocalPage() {
             </div>
 
             {/* The Board */}
-            <div className="w-full max-w-[min(540px,calc(100vh-170px))] aspect-square bg-zinc-100 dark:bg-zinc-900 rounded-[6px] p-2.5 border border-slate-300 dark:border-cyan-500/30 surface-3d relative">
+            <div className="w-full max-w-[min(540px,calc(100vh-170px))] aspect-square bg-zinc-100 dark:bg-zinc-900 rounded-[6px] p-2.5 border border-border surface-3d relative">
               <div
                 className="grid w-full h-full gap-0.5"
                 style={{
@@ -587,7 +585,7 @@ export default function SnakeLadderLocalPage() {
 
             {/* Offboard List */}
             {offBoardPlayers.length > 0 && (
-              <div className="w-full max-w-[min(540px,calc(100vh-170px))] bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 px-3.5 py-2 rounded-[5px] flex flex-wrap gap-2 items-center surface-3d">
+              <div className="w-full max-w-[min(540px,calc(100vh-170px))] bg-card/95 border border-border px-3.5 py-2 rounded-[5px] flex flex-wrap gap-2 items-center surface-3d">
                 <span className="font-mono text-[10px] font-bold text-slate-500 uppercase tracking-wider">At Start (0):</span>
                 {offBoardPlayers.map((p, idx) => (
                   <span key={idx} className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] text-xs font-bold border ${COLOR_THEMES[p.color].border} ${COLOR_THEMES[p.color].tint} ${COLOR_THEMES[p.color].text}`}>
@@ -601,7 +599,7 @@ export default function SnakeLadderLocalPage() {
 
           {/* Right Desktop Command Deck */}
           <div className="flex flex-col gap-4 lg:h-[min(604px,calc(100vh-100px))]">
-            <div className="bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d backdrop-blur-xl shrink-0">
+            <div className="bg-card/95 border border-border rounded-[6px] p-5 surface-3d backdrop-blur-xl shrink-0">
               <div className="flex justify-between items-center pb-3 mb-4 border-b border-slate-200 dark:border-cyan-500/20">
                 <h2 className="text-base font-black tracking-tight text-slate-900 dark:text-cyan-50 flex items-center gap-2">
                   <Monitor className="w-4 h-4 text-amber-500" /> Pass &amp; Play
@@ -637,7 +635,7 @@ export default function SnakeLadderLocalPage() {
                             <p className="text-xs truncate text-slate-800 dark:text-slate-200 font-semibold">
                               {p.username}
                             </p>
-                            <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400">Pos: {pos}/100</p>
+                            <p className="font-mono text-[10px] text-muted-foreground">Pos: {pos}/100</p>
                           </div>
                         </div>
                         {isTurn && (
@@ -677,11 +675,11 @@ export default function SnakeLadderLocalPage() {
             </div>
 
             {/* Move Log */}
-            <div className="bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d backdrop-blur-xl flex-1 flex flex-col min-h-[240px] lg:min-h-0 overflow-hidden">
+            <div className="bg-card/95 border border-border rounded-[6px] p-5 surface-3d backdrop-blur-xl flex-1 flex flex-col min-h-[240px] lg:min-h-0 overflow-hidden">
               <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-slate-600 dark:text-cyan-300 mb-3 flex items-center gap-2 shrink-0">
                 <Sparkles className="w-4 h-4 text-amber-500" /> Activity Log
               </h2>
-              <div ref={logContainerRef} className="flex-1 overflow-y-auto space-y-2 pr-1.5 border border-slate-300 dark:border-cyan-500/20 rounded-[4px] p-3 bg-slate-100 dark:bg-[#040914] surface-3d-inset text-xs font-mono text-slate-600 dark:text-slate-300">
+              <div ref={logContainerRef} className="flex-1 overflow-y-auto space-y-2 pr-1.5 border border-slate-300 dark:border-cyan-500/20 rounded-[4px] p-3 bg-slate-100 dark:bg-[#040914] surface-3d-inset text-xs font-mono text-muted-foreground">
                 {localLogs.length === 0 ? (
                   <div className="text-slate-500 text-center py-8">Game started. Roll to begin!</div>
                 ) : (

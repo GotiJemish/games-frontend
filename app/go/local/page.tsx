@@ -427,7 +427,7 @@ export default function GoLocalPage() {
       <BackgroundBlur />
 
       {!isStarted ? (
-        <div className="w-full max-w-md bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-8 surface-3d relative z-10 transition-colors duration-300">
+        <div className="w-full max-w-md bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-8 surface-3d relative z-10 transition-colors duration-300">
           <div className="text-center mb-6">
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-[5px] bg-[#c99553] text-white shadow-xl shadow-amber-600/35 mb-4">
               <Users className="w-8 h-8" />
@@ -435,12 +435,12 @@ export default function GoLocalPage() {
             <h1 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-slate-800 dark:from-slate-200 via-amber-600 dark:via-amber-400 to-slate-800 dark:to-slate-200 bg-clip-text text-transparent">
               Pass & Play
             </h1>
-            <p className="text-zinc-500 dark:text-zinc-400 font-mono text-[11px] uppercase tracking-wider mt-1">Local Offline // Go Arena</p>
+            <p className="text-muted-foreground font-mono text-[11px] uppercase tracking-wider mt-1">Local Offline // Go Arena</p>
           </div>
 
           <form onSubmit={handleStartLocalGame} className="space-y-6">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">Black Player Name</label>
+              <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Black Player Name</label>
               <div className="relative">
                 <input
                   type="text"
@@ -450,12 +450,12 @@ export default function GoLocalPage() {
                   onChange={(e) => setPlayerBlack(e.target.value)}
                   className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-[4px] px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-slate-500/50 pl-10 text-zinc-900 dark:text-zinc-100 transition-colors duration-300"
                 />
-                <User className="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-3.5 top-3.5" />
+                <User className="w-4 h-4 text-muted-foreground dark:text-zinc-500 absolute left-3.5 top-3.5" />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">White Player Name</label>
+              <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">White Player Name</label>
               <div className="relative">
                 <input
                   type="text"
@@ -465,24 +465,22 @@ export default function GoLocalPage() {
                   onChange={(e) => setPlayerWhite(e.target.value)}
                   className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-[4px] px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-slate-500/50 pl-10 text-zinc-900 dark:text-zinc-100 transition-colors duration-300"
                 />
-                <User className="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-3.5 top-3.5" />
+                <User className="w-4 h-4 text-muted-foreground dark:text-zinc-500 absolute left-3.5 top-3.5" />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">Board Size</label>
+              <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Board Size</label>
               <div className="grid grid-cols-3 gap-2">
                 {([9, 13, 19] as const).map((s) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => setBoardSize(s)}
-                    className={`py-2.5 rounded-[4px] border text-xs font-bold transition-all cursor-pointer
-                      ${boardSize === s 
+                    className={`py-2.5 rounded-[4px] border text-xs font-bold transition-all cursor-pointer ${boardSize === s 
                         ? "bg-[#c99553] text-white border-transparent shadow-md" 
                         : "bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-zinc-300"
-                      }
-                    `}
+                      }`}
                   >
                     {s}x{s}
                   </button>
@@ -494,7 +492,7 @@ export default function GoLocalPage() {
               <Link href="/go" className="flex-1">
                 <button
                   type="button"
-                  className="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-zinc-700"
+                  className="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-border"
                 >
                   <ArrowLeft className="w-4 h-4" /> Back
                 </button>
@@ -513,7 +511,7 @@ export default function GoLocalPage() {
           {/* Main Board Area */}
           <div className="flex flex-col items-center justify-center gap-2.5">
             {/* Compact Top HUD Strip */}
-            <div className="w-full max-w-[min(560px,calc(100vh-156px))] bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[5px] px-4 py-2.5 flex items-center justify-between gap-3 surface-3d backdrop-blur-xl">
+            <div className="w-full max-w-[min(560px,calc(100vh-156px))] bg-card/95 border border-border rounded-[5px] px-4 py-2.5 flex items-center justify-between gap-3 surface-3d backdrop-blur-xl">
               <div className="flex items-center gap-2.5">
                 <span className="px-2 py-0.5 rounded-[3px] bg-amber-500/15 border border-amber-500/30 font-mono text-[10px] font-bold uppercase tracking-widest text-amber-700 dark:text-amber-300">
                   GO // LOCAL ({activeBoardSize}x{activeBoardSize})
@@ -619,7 +617,7 @@ export default function GoLocalPage() {
 
           {/* Right Desktop Command Deck */}
           <div className="flex flex-col gap-4 lg:h-[min(604px,calc(100vh-100px))]">
-            <div className="bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d backdrop-blur-xl shrink-0">
+            <div className="bg-card/95 border border-border rounded-[6px] p-5 surface-3d backdrop-blur-xl shrink-0">
               <div className="flex justify-between items-center pb-3 mb-4 border-b border-slate-200 dark:border-cyan-500/20">
                 <h2 className="text-base font-black tracking-tight text-slate-900 dark:text-cyan-50 flex items-center gap-2">
                   <Monitor className="w-4 h-4 text-amber-500" /> Pass & Play
@@ -644,12 +642,10 @@ export default function GoLocalPage() {
                     return (
                       <div
                         key={p.color}
-                        className={`flex items-center justify-between px-3 py-2.5 rounded-[4px] border transition-all
-                          ${isTurn
+                        className={`flex items-center justify-between px-3 py-2.5 rounded-[4px] border transition-all ${isTurn
                             ? "border-amber-500/70 bg-amber-500/10 ring-1 ring-amber-500/40"
                             : "bg-slate-50 dark:bg-[#040914] border-slate-200 dark:border-slate-800"
-                          }
-                        `}
+                          }`}
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           <span className={`w-3 h-3 rounded-full shrink-0 border border-slate-400 dark:border-slate-600 ${p.color === "BLACK" ? "bg-black" : "bg-white"}`} />
@@ -657,7 +653,7 @@ export default function GoLocalPage() {
                             <p className="text-xs truncate text-slate-900 dark:text-cyan-50 font-bold">
                               {p.name}
                             </p>
-                            <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
+                            <p className="font-mono text-[10px] text-muted-foreground">
                               Captures: {captures}
                             </p>
                           </div>
@@ -674,11 +670,11 @@ export default function GoLocalPage() {
 
                 {/* Match Metadata & Pass Control */}
                 <div className="flex items-center justify-between bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/20 px-3.5 py-2.5 rounded-[4px] surface-3d-inset gap-3">
-                  <div className="font-mono text-[11px] text-slate-600 dark:text-slate-300 space-y-0.5">
+                  <div className="font-mono text-[11px] text-muted-foreground space-y-0.5">
                     <div>
                       Passes: <span className="font-bold text-amber-600 dark:text-amber-400">{game?.board_state?.consecutive_passes || 0}/2</span>
                     </div>
-                    <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                    <div className="text-[10px] text-muted-foreground">
                       Pass device back and forth
                     </div>
                   </div>
@@ -702,13 +698,13 @@ export default function GoLocalPage() {
             </div>
 
             {/* Activity Log */}
-            <div className="bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d backdrop-blur-xl flex-1 flex flex-col min-h-[240px] lg:min-h-0 overflow-hidden">
+            <div className="bg-card/95 border border-border rounded-[6px] p-5 surface-3d backdrop-blur-xl flex-1 flex flex-col min-h-[240px] lg:min-h-0 overflow-hidden">
               <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-slate-600 dark:text-cyan-300 mb-3 flex items-center gap-2 shrink-0">
                 <Sparkles className="w-4 h-4 text-amber-500" /> Activity Log
               </h2>
               <div
                 ref={logContainerRef}
-                className="flex-1 overflow-y-auto space-y-2 pr-1.5 border border-slate-300 dark:border-cyan-500/20 rounded-[4px] p-3 bg-slate-100 dark:bg-[#040914] surface-3d-inset text-xs font-mono text-slate-600 dark:text-slate-300"
+                className="flex-1 overflow-y-auto space-y-2 pr-1.5 border border-slate-300 dark:border-cyan-500/20 rounded-[4px] p-3 bg-slate-100 dark:bg-[#040914] surface-3d-inset text-xs font-mono text-muted-foreground"
               >
                 {localLogs.length === 0 ? (
                   <div className="text-slate-500 text-center py-8">Game started. Black plays first.</div>

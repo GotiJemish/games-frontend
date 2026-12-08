@@ -191,13 +191,13 @@ export default function BackgammonAI() {
         <BackgroundBlur />
 
         <div className="w-full max-w-md z-10">
-          <div className="bg-[#081122] border border-cyan-500/30 rounded-[6px] p-6 md:p-8 shadow-2xl space-y-6 surface-3d">
+          <div className="bg-card border border-cyan-500/30 rounded-[6px] p-6 md:p-8 shadow-2xl space-y-6 surface-3d">
             <div className="text-center space-y-2">
               <div className="w-12 h-12 rounded-[6px] bg-gradient-to-b from-amber-500 to-orange-700 text-white border border-amber-300/40 flex items-center justify-center mx-auto shadow-[0_4px_0_#9a3412]">
                 <Shield className="w-6 h-6" />
               </div>
-              <h1 className="text-2xl font-extrabold text-white tracking-tight">Play vs. Computer</h1>
-              <p className="text-xs text-slate-400">Pick your checker side and Backgammon AI difficulty.</p>
+              <h1 className="text-2xl font-extrabold text-heading tracking-tight">Play vs. Computer</h1>
+              <p className="text-xs text-muted-foreground">Pick your checker side and Backgammon AI difficulty.</p>
             </div>
 
             {errorMsg && (
@@ -208,22 +208,22 @@ export default function BackgammonAI() {
 
             <form onSubmit={handlePlayVsComputer} className="space-y-4">
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">Username</label>
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block mb-1.5">Username</label>
                 <div className="relative">
-                  <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                  <User className="w-4 h-4 text-muted-foreground absolute left-3.5 top-3" />
                   <input
                     type="text"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="Enter your username"
-                    className="w-full bg-slate-900/90 border border-slate-700 rounded-[4px] pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-400 outline-none focus:border-amber-500"
+                    className="w-full bg-card/90 border border-border rounded-[4px] pl-10 pr-4 py-2.5 text-sm text-heading placeholder:text-slate-400 outline-none focus:border-amber-500"
                     maxLength={15}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">Your Checkers</label>
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block mb-1.5">Your Checkers</label>
                 <div className="grid grid-cols-2 gap-2">
                   {BG_COLORS.map((c) => (
                     <button
@@ -233,7 +233,7 @@ export default function BackgammonAI() {
                       className={`py-2.5 rounded-[4px] font-bold text-xs border transition-all ${
                         color === c
                           ? "bg-gradient-to-r from-amber-500 to-orange-600 border-amber-300/40 text-white shadow-md btn-3d"
-                          : "bg-slate-900/90 border-slate-700 text-slate-300 hover:border-slate-500"
+                          : "bg-card/90 border-border text-muted-foreground hover:border-slate-500"
                       }`}
                     >
                       {c}
@@ -243,7 +243,7 @@ export default function BackgammonAI() {
               </div>
 
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">Difficulty</label>
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block mb-1.5">Difficulty</label>
                 <div className="grid grid-cols-3 gap-2">
                   {(["easy", "medium", "hard"] as const).map((level) => (
                     <button
@@ -253,7 +253,7 @@ export default function BackgammonAI() {
                       className={`py-2 rounded-[4px] text-xs font-bold uppercase tracking-wider border transition-all ${
                         difficulty === level
                           ? "bg-gradient-to-r from-amber-500 to-orange-600 text-white border-amber-300/40 shadow-md btn-3d"
-                          : "bg-slate-900/90 border-slate-700 text-slate-300 hover:border-slate-500"
+                          : "bg-card/90 border-border text-muted-foreground hover:border-slate-500"
                       }`}
                     >
                       {level}
@@ -302,12 +302,12 @@ export default function BackgammonAI() {
         {onlineGame.status === "finished" && onlineGame.winner && (
           <div className="bg-amber-500/15 border border-amber-500/40 rounded-[6px] p-4 flex flex-wrap items-center justify-between gap-4 surface-3d">
             <div className="flex items-center gap-3">
-              <Award className="w-7 h-7 text-amber-400 shrink-0" />
+              <Award className="w-7 h-7 text-amber-600 dark:text-amber-400 shrink-0" />
               <div>
-                <h2 className="text-lg font-black text-white">
+                <h2 className="text-lg font-black text-heading">
                   {winnerPlayer?.username || onlineGame.winner} Wins ({onlineGame.board_state.win_type || "Single"})!
                 </h2>
-                <p className="text-xs text-slate-300">All 15 checkers borne off.</p>
+                <p className="text-xs text-muted-foreground">All 15 checkers borne off.</p>
               </div>
             </div>
             <Link href="/backgammon" onClick={handleLeaveGame} className="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-[4px] text-xs font-bold flex items-center gap-1.5">
@@ -328,36 +328,36 @@ export default function BackgammonAI() {
           </div>
 
           <div className="xl:col-span-3 flex flex-col gap-3">
-            <div className="bg-[#081122] border border-cyan-500/25 rounded-[6px] p-3.5 surface-3d space-y-2">
+            <div className="bg-card border border-cyan-500/25 rounded-[6px] p-3.5 surface-3d space-y-2">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">Players</h3>
-                <span className="text-[11px] font-bold uppercase text-amber-400">{difficulty} AI</span>
+                <h3 className="text-xs font-black uppercase tracking-wider text-muted-foreground">Players</h3>
+                <span className="text-[11px] font-bold uppercase text-amber-600 dark:text-amber-400">{difficulty} AI</span>
               </div>
               {onlineGame.players.map((p) => (
                 <div
                   key={p.color}
                   className={`p-2 rounded-[4px] border flex items-center justify-between ${
-                    onlineGame.current_turn === p.color ? "bg-amber-500/15 border-amber-500/60" : "bg-slate-950/60 border-slate-800"
+                    onlineGame.current_turn === p.color ? "bg-amber-500/15 border-amber-500/60" : "bg-surface-subtle border-border"
                   }`}
                 >
                   <span className="text-xs font-bold text-white truncate">{p.username} ({p.color})</span>
-                  <span className="text-[11px] font-mono font-bold text-slate-300">{onlineGame.board_state.off[p.color]}/15</span>
+                  <span className="text-[11px] font-mono font-bold text-muted-foreground">{onlineGame.board_state.off[p.color]}/15</span>
                 </div>
               ))}
             </div>
 
-            <div className="bg-[#081122] border border-cyan-500/25 rounded-[6px] p-3.5 surface-3d flex flex-col h-72">
-              <div className="flex items-center gap-1.5 pb-2 border-b border-slate-800 mb-2">
-                <Dices className="w-3.5 h-3.5 text-amber-400" />
-                <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">Move Log</h3>
+            <div className="bg-card border border-cyan-500/25 rounded-[6px] p-3.5 surface-3d flex flex-col h-72">
+              <div className="flex items-center gap-1.5 pb-2 border-b border-border mb-2">
+                <Dices className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                <h3 className="text-xs font-black uppercase tracking-wider text-muted-foreground">Move Log</h3>
               </div>
               <div ref={feedContainerRef} className="flex-1 overflow-y-auto space-y-1.5 pr-1 text-xs">
                 {chatMessages.map((msg, i) => (
                   <div key={i} className="text-[11px] leading-snug">
                     {msg.type === "system" ? (
-                      <span className="text-amber-400 italic">{msg.message}</span>
+                      <span className="text-amber-600 dark:text-amber-400 italic">{msg.message}</span>
                     ) : (
-                      <span className="text-slate-300">
+                      <span className="text-muted-foreground">
                         <strong className="text-white">{msg.username}: </strong>
                         {msg.message}
                       </span>

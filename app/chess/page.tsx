@@ -74,7 +74,7 @@ export default function ChessLobby() {
             <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 dark:from-indigo-400 via-purple-500 dark:via-purple-400 to-indigo-600 dark:to-indigo-400 bg-clip-text text-transparent">
               Royal Chess
             </h1>
-            <p className="text-zinc-500 dark:text-zinc-400 text-base max-w-md mx-auto">
+            <p className="text-muted-foreground text-base max-w-md mx-auto">
               Select your preferred game mode to begin the battle of strategy and intellect.
             </p>
           </div>
@@ -82,10 +82,10 @@ export default function ChessLobby() {
           {/* Game Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
             {visibleModes.length === 0 ? (
-              <div className="md:col-span-3 text-center py-12 bg-white dark:bg-zinc-900/80 border border-zinc-300 dark:border-zinc-700/80 rounded-[6px] p-8 surface-3d">
+              <div className="md:col-span-3 text-center py-12 bg-card/85 border border-border rounded-[6px] p-8 surface-3d">
                 <AlertCircle className="w-10 h-10 text-amber-500 mx-auto mb-3" />
-                <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-1">No Modes Available</h3>
-                <p className="text-zinc-500 dark:text-zinc-400 text-xs">All play modes are currently offline. Please check back later.</p>
+                <h3 className="text-lg font-bold text-heading mb-1">No Modes Available</h3>
+                <p className="text-muted-foreground text-xs">All play modes are currently offline. Please check back later.</p>
               </div>
             ) : (
               visibleModes.map((mode) => (

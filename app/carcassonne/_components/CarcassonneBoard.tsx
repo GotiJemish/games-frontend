@@ -90,7 +90,7 @@ export function CarcassonneBoard({
   return (
     <div className="w-full flex flex-col gap-3.5 select-none">
       {/* Turn Bar + Current Tile Preview */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[5px] surface-3d-inset">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-slate-100 dark:bg-[#040914] border border-border rounded-[5px] surface-3d-inset">
         <div className="flex items-center gap-3">
           {currentTurn && <span className={`w-3.5 h-3.5 rounded-full ${COLOR_STYLES[currentTurn].dot}`} />}
           <div>
@@ -101,7 +101,7 @@ export function CarcassonneBoard({
                   ? `${playerNames[currentTurn!] || currentTurn} • Place Landscape Tile`
                   : `${playerNames[currentTurn!] || currentTurn} • Claim Feature with Meeple`}
             </p>
-            <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mt-0.5">
+            <p className="font-mono text-[10px] text-muted-foreground flex items-center gap-1.5 mt-0.5">
               <Layers className="w-3 h-3" /> Tiles left in deck: {boardState.deck.length}
             </p>
           </div>
@@ -109,7 +109,7 @@ export function CarcassonneBoard({
 
         <div className="flex flex-wrap items-center gap-3">
           {phase === "place_tile" && boardState.current_tile && (
-            <div className="flex items-center gap-2.5 bg-[#081122] border border-cyan-500/35 rounded-[5px] px-2.5 py-1.5">
+            <div className="flex items-center gap-2.5 bg-card border border-cyan-500/35 rounded-[5px] px-2.5 py-1.5">
               <div className="w-11 h-11 rounded-[4px] overflow-hidden border border-slate-600 shrink-0">
                 <CarcassonneTile tileId={boardState.current_tile} rot={rot} />
               </div>
@@ -148,7 +148,7 @@ export function CarcassonneBoard({
       </div>
 
       {/* Expandable Carcassonne Kingdom Map */}
-      <div className="w-full bg-[#06131f] border-2 border-cyan-500/35 rounded-[6px] p-3 shadow-xl overflow-auto max-h-[650px]">
+      <div className="w-full bg-card border-2 border-cyan-500/35 rounded-[6px] p-3 shadow-xl overflow-auto max-h-[650px]">
         <div
           className="grid gap-1 mx-auto w-fit"
           style={{
@@ -205,7 +205,7 @@ export function CarcassonneBoard({
               return (
                 <div
                   key={k}
-                  className="aspect-square rounded-[4px] bg-slate-950/30 border border-slate-900/40"
+                  className="aspect-square rounded-[4px] bg-surface-subtle border border-slate-900/40"
                 />
               );
             })

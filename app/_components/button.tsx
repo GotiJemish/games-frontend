@@ -25,10 +25,10 @@ export function Button({
 
   const variants = {
     primary: "bg-gradient-to-b from-cyan-500 via-sky-600 to-indigo-700 hover:from-cyan-400 hover:to-indigo-600 text-white border border-cyan-300/50 border-b-indigo-950/80 btn-3d cursor-pointer",
-    secondary: "bg-gradient-to-b from-white to-slate-100 dark:from-slate-900 dark:to-slate-950 border border-slate-300 dark:border-cyan-500/30 hover:border-cyan-500/70 dark:hover:border-cyan-400/70 text-slate-800 dark:text-cyan-50 btn-3d cursor-pointer",
-    outline: "bg-white/40 dark:bg-slate-950/60 border border-slate-300 dark:border-cyan-500/30 hover:border-cyan-500/70 hover:bg-cyan-500/5 text-slate-700 dark:text-cyan-100 shadow-sm active:translate-y-[1px] cursor-pointer",
+    secondary: "bg-gradient-to-b from-surface to-surface-subtle border border-border hover:border-accent-border text-foreground btn-3d cursor-pointer",
+    outline: "bg-surface/60 border border-border hover:border-accent-border hover:bg-accent-soft text-foreground shadow-sm active:translate-y-[1px] cursor-pointer",
     danger: "bg-gradient-to-b from-rose-500 via-red-600 to-rose-800 hover:from-rose-400 hover:to-red-600 text-white border border-rose-300/40 border-b-rose-950/80 btn-3d cursor-pointer",
-    ghost: "bg-transparent border border-transparent hover:bg-cyan-500/10 text-slate-600 dark:text-cyan-300/70 hover:text-cyan-700 dark:hover:text-cyan-200 active:translate-y-[1px] cursor-pointer"
+    ghost: "bg-transparent border border-transparent hover:bg-accent-soft text-muted-foreground hover:text-accent active:translate-y-[1px] cursor-pointer"
   };
 
   const sizes = {

@@ -218,7 +218,7 @@ export default function AdminPanel() {
         <div className="absolute top-[-20%] left-[-10%] w-[60%] aspect-square rounded-full bg-cyan-500/12 blur-[120px] pointer-events-none" />
         <div className="absolute bottom-[-20%] right-[-10%] w-[60%] aspect-square rounded-full bg-indigo-500/12 blur-[120px] pointer-events-none" />
 
-        <div className="w-full max-w-md bg-white/95 dark:bg-[#081122]/95 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-8 surface-3d relative z-10 backdrop-blur-xl">
+        <div className="w-full max-w-md bg-card/95 border border-border rounded-[6px] p-8 surface-3d relative z-10 backdrop-blur-xl">
           <div className="text-center mb-6">
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-[5px] bg-gradient-to-b from-cyan-500 to-indigo-700 text-white border border-cyan-300/50 shadow-[0_4px_0_#1e3a8a,0_0_24px_rgba(6,182,212,0.45)] mb-4">
               <Lock className="w-8 h-8" />
@@ -226,7 +226,7 @@ export default function AdminPanel() {
             <h1 className="text-2xl font-black tracking-tight bg-gradient-to-r from-cyan-600 to-indigo-600 dark:from-cyan-300 dark:to-indigo-400 bg-clip-text text-transparent">
               Admin Settings Locked
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 font-mono text-[11px] uppercase tracking-wider mt-1.5">System Auth // Enter Admin Passcode</p>
+            <p className="text-muted-foreground font-mono text-[11px] uppercase tracking-wider mt-1.5">System Auth // Enter Admin Passcode</p>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-6">
@@ -266,12 +266,12 @@ export default function AdminPanel() {
 
       <div className="w-full max-w-6xl mx-auto z-10 space-y-8 relative">
         {/* Header */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-cyan-500/20 pb-6">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-border pb-6">
           <div className="space-y-1.5">
             <h1 className="text-3xl font-black tracking-tight bg-gradient-to-r from-cyan-600 via-sky-600 to-indigo-600 dark:from-cyan-300 dark:via-sky-300 dark:to-indigo-400 bg-clip-text text-transparent flex items-center gap-2.5">
-              <Shield className="w-7 h-7 text-cyan-500 fill-none" /> Arcade Admin Console
+              <Shield className="w-7 h-7 text-accent fill-none" /> Arcade Admin Console
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 font-mono text-[11px] uppercase tracking-wider">Nexus Control // Dynamic Module &amp; Mode Matrix</p>
+            <p className="text-muted-foreground font-mono text-[11px] uppercase tracking-wider">Nexus Control // Dynamic Module &amp; Mode Matrix</p>
           </div>
           <div className="flex gap-3 w-full md:w-auto">
             <Button
@@ -297,11 +297,11 @@ export default function AdminPanel() {
         </div>
 
         {/* View Mode Switcher */}
-        <div className="flex justify-between items-center bg-slate-200/75 dark:bg-[#060d1c] p-1.5 border border-slate-300 dark:border-cyan-500/25 rounded-[5px] surface-3d-inset max-w-xs select-none">
+        <div className="flex justify-between items-center bg-surface-subtle p-1.5 border border-border rounded-[5px] surface-3d-inset max-w-xs select-none">
           <button
             onClick={() => setViewMode("card")}
             className={`flex-1 py-2 font-mono text-[11px] uppercase tracking-wider font-extrabold rounded-[4px] flex items-center justify-center gap-1.5 transition-all cursor-pointer
-              ${viewMode === "card" ? "bg-white dark:bg-slate-900 text-cyan-700 dark:text-cyan-300 border border-slate-300 dark:border-cyan-500/40 surface-3d" : "text-slate-500 hover:text-slate-700 dark:hover:text-cyan-200"}
+              ${viewMode === "card" ? "bg-card text-accent border border-accent-border surface-3d" : "text-muted-foreground hover:text-foreground"}
             `}
           >
             <LayoutGrid className="w-4 h-4" /> Grid Cards
@@ -309,7 +309,7 @@ export default function AdminPanel() {
           <button
             onClick={() => setViewMode("table")}
             className={`flex-1 py-2 font-mono text-[11px] uppercase tracking-wider font-extrabold rounded-[4px] flex items-center justify-center gap-1.5 transition-all cursor-pointer
-              ${viewMode === "table" ? "bg-white dark:bg-slate-900 text-cyan-700 dark:text-cyan-300 border border-slate-300 dark:border-cyan-500/40 surface-3d" : "text-slate-500 hover:text-slate-700 dark:hover:text-cyan-200"}
+              ${viewMode === "table" ? "bg-card text-accent border border-accent-border surface-3d" : "text-muted-foreground hover:text-foreground"}
             `}
           >
             <List className="w-4 h-4" /> Detailed Table
@@ -340,15 +340,15 @@ export default function AdminPanel() {
               return (
                 <div 
                   key={config.id}
-                  className={`bg-white/95 dark:bg-[#081122]/90 border rounded-[6px] p-6 flex flex-col justify-between transition-all duration-200 surface-3d
-                    ${config.is_public ? "border-slate-300 dark:border-cyan-500/30 hover:border-cyan-500/70 hover:-translate-y-0.5" : "border-slate-200 dark:border-slate-800 opacity-65"}
+                  className={`bg-card/95 border rounded-[6px] p-6 flex flex-col justify-between transition-all duration-200 surface-3d
+                    ${config.is_public ? "border-border hover:border-accent-border hover:-translate-y-0.5" : "border-border-subtle opacity-65"}
                   `}
                 >
                   <div className="space-y-4">
-                    <div className="flex justify-between items-center pb-3 border-b border-zinc-200 dark:border-zinc-850">
+                    <div className="flex justify-between items-center pb-3 border-b border-border-subtle">
                       <div>
-                        <h2 className="text-lg font-extrabold text-zinc-900 dark:text-white">{name}</h2>
-                        <span className="text-[10px] text-zinc-500 font-mono select-all">{config.id}</span>
+                        <h2 className="text-lg font-extrabold text-heading">{name}</h2>
+                        <span className="text-[10px] text-subtle-foreground font-mono select-all">{config.id}</span>
                       </div>
                       
                       {/* Public Toggle Switch */}
@@ -446,9 +446,9 @@ export default function AdminPanel() {
               const hasAI = config.id !== "monopoly";
 
               return (
-                <tr key={config.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-900/30 transition-colors">
-                  <td className="px-5 py-4 font-bold text-zinc-900 dark:text-white text-xs md:text-sm">{name}</td>
-                  <td className="px-5 py-4 text-[10px] text-zinc-500 font-mono">{config.id}</td>
+                <tr key={config.id} className="hover:bg-surface-hover/50 transition-colors">
+                  <td className="px-5 py-4 font-bold text-heading text-xs md:text-sm">{name}</td>
+                  <td className="px-5 py-4 text-[10px] text-subtle-foreground font-mono">{config.id}</td>
                   <td className="px-5 py-4">
                     <button
                       onClick={() => handleTogglePublic(config.id)}
@@ -512,11 +512,11 @@ export default function AdminPanel() {
 
       {/* Confirmation Modal */}
       {confirmAction?.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-          <div className="bg-white dark:bg-[#081122] border border-slate-300 dark:border-cyan-500/35 rounded-[6px] p-6 max-w-md w-full surface-3d space-y-6 animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="bg-card border border-border rounded-[6px] p-6 max-w-md w-full surface-3d space-y-6 animate-in fade-in zoom-in-95 duration-200">
             <div>
-              <h3 className="text-xl font-bold text-zinc-900 dark:text-white mb-2">{confirmAction.title}</h3>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">{confirmAction.message}</p>
+              <h3 className="text-xl font-bold text-heading mb-2">{confirmAction.title}</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">{confirmAction.message}</p>
             </div>
             <div className="flex gap-3 justify-end">
               <Button

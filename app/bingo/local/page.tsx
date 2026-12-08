@@ -153,12 +153,10 @@ export default function BingoLocal() {
           return (
             <span
               key={i}
-              className={`w-8 h-8 rounded-[4px] flex items-center justify-center font-mono text-xs font-black transition-all border duration-300
-                ${isActive 
+              className={`w-8 h-8 rounded-[4px] flex items-center justify-center font-mono text-xs font-black transition-all border duration-300 ${isActive 
                   ? "bg-amber-500 border-amber-300 text-slate-950 shadow-[0_3px_0_#b45309,0_8px_16px_-4px_rgba(245,158,11,0.45)] scale-105" 
-                  : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-slate-400 dark:text-slate-600 surface-3d-inset"
-                }
-              `}
+                  : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-muted-foreground dark:text-slate-600 surface-3d-inset"
+                }`}
             >
               {l}
             </span>
@@ -176,13 +174,13 @@ export default function BingoLocal() {
 
       {isSetup ? (
         /* Lobby Configuration Form */
-        <div className="w-full max-w-md bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-6 sm:p-7 surface-3d relative z-10">
+        <div className="w-full max-w-md bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-6 sm:p-7 surface-3d relative z-10">
           <div className="text-center space-y-2 mb-5">
             <div className="inline-flex items-center justify-center w-14 h-14 rounded-[5px] bg-gradient-to-b from-emerald-500 to-teal-700 text-white border border-emerald-300/40 shadow-[0_4px_0_#065f46,0_12px_24px_-4px_rgba(16,185,129,0.4)] mb-2">
               <Monitor className="w-7 h-7" />
             </div>
             <h2 className="text-2xl font-black text-slate-900 dark:text-cyan-50">Local Pass &amp; Play</h2>
-            <p className="text-slate-500 dark:text-zinc-400 text-xs font-mono uppercase tracking-wider">Pass &amp; Play // 2P Local Bingo</p>
+            <p className="text-muted-foreground text-xs font-mono uppercase tracking-wider">Pass &amp; Play // 2P Local Bingo</p>
           </div>
           <form onSubmit={handleStartGame} className="space-y-4">
             <div>
@@ -194,7 +192,7 @@ export default function BingoLocal() {
                   required
                   value={p1Name}
                   onChange={(e) => setP1Name(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] text-sm font-mono outline-none focus:ring-2 focus:ring-blue-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
+                  className="w-full pl-10 pr-4 py-3 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] text-sm font-mono outline-none focus:ring-2 focus:ring-blue-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
                 />
               </div>
             </div>
@@ -207,7 +205,7 @@ export default function BingoLocal() {
                   required
                   value={p2Name}
                   onChange={(e) => setP2Name(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] text-sm font-mono outline-none focus:ring-2 focus:ring-red-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
+                  className="w-full pl-10 pr-4 py-3 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] text-sm font-mono outline-none focus:ring-2 focus:ring-red-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
                 />
               </div>
             </div>
@@ -215,7 +213,7 @@ export default function BingoLocal() {
               <Link href="/bingo" className="flex-1">
                 <button
                   type="button"
-                  className="w-full bg-gradient-to-b from-white to-slate-100 dark:from-slate-800 dark:to-slate-900 text-slate-800 dark:text-cyan-100 font-bold font-mono text-xs uppercase tracking-wider rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-slate-300 dark:border-cyan-500/30 btn-3d"
+                  className="w-full bg-gradient-to-b from-white to-slate-100 dark:from-slate-800 dark:to-slate-900 text-slate-800 dark:text-cyan-100 font-bold font-mono text-xs uppercase tracking-wider rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-border btn-3d"
                 >
                   <ArrowLeft className="w-4 h-4" /> Back
                 </button>
@@ -233,10 +231,10 @@ export default function BingoLocal() {
         /* Main Gameplay Panel */
         <div className="w-full max-w-6xl mx-auto z-10 flex flex-col xl:flex-row gap-6 items-stretch justify-center">
           {/* Left: Player 1 Board */}
-          <div className="flex-1 bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 sm:p-6 surface-3d flex flex-col justify-between items-center text-center">
+          <div className="flex-1 bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-5 sm:p-6 surface-3d flex flex-col justify-between items-center text-center">
             <div>
               <h3 className="text-xl font-black text-blue-600 dark:text-blue-400 truncate max-w-64">{p1Name}</h3>
-              <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-widest font-bold mt-0.5">Wins: {scores.BLUE}</p>
+              <p className="font-mono text-[10px] text-muted-foreground uppercase tracking-widest font-bold mt-0.5">Wins: {scores.BLUE}</p>
               {getBingoLetters(lines.BLUE)}
             </div>
 
@@ -250,14 +248,12 @@ export default function BingoLocal() {
                     key={idx}
                     onClick={() => handleNumberSelect(num)}
                     disabled={isCrossed || !!winner || !isMyTurn}
-                    className={`w-full aspect-square rounded-[4px] border flex items-center justify-center font-mono text-base font-extrabold transition-all duration-200 active:scale-95
-                      ${isCrossed 
+                    className={`w-full aspect-square rounded-[4px] border flex items-center justify-center font-mono text-base font-extrabold transition-all duration-200 active:scale-95 ${isCrossed 
                         ? "bg-blue-500/15 border-blue-500/50 text-blue-600 dark:text-blue-400 line-through decoration-blue-500 decoration-2" 
                         : isMyTurn 
-                          ? "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/25 hover:border-blue-500 hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-cyan-300 cursor-pointer surface-3d-inset" 
+                          ? "bg-slate-100 dark:bg-[#040914] border-border hover:border-blue-500 hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-cyan-300 cursor-pointer surface-3d-inset" 
                           : "bg-slate-100/60 dark:bg-[#040914]/50 border-slate-200 dark:border-cyan-500/15 opacity-70 cursor-not-allowed"
-                      }
-                    `}
+                      }`}
                   >
                     {num}
                   </button>
@@ -265,14 +261,14 @@ export default function BingoLocal() {
               })}
             </div>
 
-            <div className="font-mono text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            <div className="font-mono text-xs text-muted-foreground uppercase tracking-wider">
               Completed Lines: <strong className="text-blue-600 dark:text-blue-400 text-sm">{lines.BLUE}</strong> / 5
             </div>
           </div>
 
           {/* Middle: Control center & feed */}
           <div className="w-full xl:w-72 flex flex-col gap-5 justify-between items-center">
-            <div className="w-full bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-4 surface-3d text-center space-y-3">
+            <div className="w-full bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-4 surface-3d text-center space-y-3">
               {winner ? (
                 <div className="inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-[4px] bg-amber-500/15 border border-amber-500/40 text-sm font-black text-amber-700 dark:text-amber-300">
                   <Award className="w-5 h-5 text-amber-500" />
@@ -281,7 +277,7 @@ export default function BingoLocal() {
                   </span>
                 </div>
               ) : (
-                <div className="font-mono text-xs font-bold flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] surface-3d-inset">
+                <div className="font-mono text-xs font-bold flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] surface-3d-inset">
                   <span className="relative flex h-2 w-2">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
@@ -292,15 +288,15 @@ export default function BingoLocal() {
                 </div>
               )}
 
-              <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-widest">Draws Counter: {scores.DRAWS}</p>
+              <p className="font-mono text-[10px] text-muted-foreground font-bold uppercase tracking-widest">Draws Counter: {scores.DRAWS}</p>
             </div>
 
             {/* Feed logs */}
-            <div className="w-full h-48 bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-4 surface-3d flex flex-col justify-between">
+            <div className="w-full h-48 bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-4 surface-3d flex flex-col justify-between">
               <h4 className="font-mono text-[10px] font-black uppercase text-slate-500 dark:text-cyan-400/80 tracking-widest border-b border-slate-200 dark:border-cyan-500/20 pb-2">Logs</h4>
               <div className="flex-1 overflow-y-auto mt-2 space-y-1.5 text-[11px] font-semibold pr-1">
                 {logs.map((l, idx) => (
-                  <div key={idx} className="p-2 rounded-[4px] bg-slate-100 dark:bg-[#040914] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-cyan-500/20">
+                  <div key={idx} className="p-2 rounded-[4px] bg-slate-100 dark:bg-[#040914] text-muted-foreground border border-slate-200 dark:border-cyan-500/20">
                     {l}
                   </div>
                 ))}
@@ -309,20 +305,20 @@ export default function BingoLocal() {
 
             {/* Controls buttons */}
             <div className="flex flex-col gap-2.5 w-full">
-              <button onClick={resetGame} className="w-full py-3 bg-gradient-to-b from-white to-slate-100 dark:from-slate-800 dark:to-slate-900 border border-slate-300 dark:border-cyan-500/30 font-mono text-xs font-bold uppercase tracking-wider rounded-[4px] text-slate-800 dark:text-cyan-100 hover:border-emerald-500/60 btn-3d transition-all cursor-pointer">
+              <button onClick={resetGame} className="w-full py-3 bg-gradient-to-b from-white to-slate-100 dark:from-slate-800 dark:to-slate-900 border border-border font-mono text-xs font-bold uppercase tracking-wider rounded-[4px] text-slate-800 dark:text-cyan-100 hover:border-emerald-500/60 btn-3d transition-all cursor-pointer">
                 <RotateCcw className="w-4 h-4 inline mr-1.5" /> Reset Board
               </button>
-              <button onClick={() => setIsSetup(true)} className="w-full py-3 bg-gradient-to-b from-white to-slate-100 dark:from-slate-800 dark:to-slate-900 border border-slate-300 dark:border-cyan-500/30 font-mono text-xs font-bold uppercase tracking-wider rounded-[4px] text-slate-800 dark:text-cyan-100 hover:border-blue-500/60 btn-3d transition-all cursor-pointer">
+              <button onClick={() => setIsSetup(true)} className="w-full py-3 bg-gradient-to-b from-white to-slate-100 dark:from-slate-800 dark:to-slate-900 border border-border font-mono text-xs font-bold uppercase tracking-wider rounded-[4px] text-slate-800 dark:text-cyan-100 hover:border-blue-500/60 btn-3d transition-all cursor-pointer">
                 Setup Players
               </button>
             </div>
           </div>
 
           {/* Right: Player 2 Board */}
-          <div className="flex-1 bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 sm:p-6 surface-3d flex flex-col justify-between items-center text-center">
+          <div className="flex-1 bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-5 sm:p-6 surface-3d flex flex-col justify-between items-center text-center">
             <div>
               <h3 className="text-xl font-black text-red-600 dark:text-red-400 truncate max-w-64">{p2Name}</h3>
-              <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-widest font-bold mt-0.5">Wins: {scores.RED}</p>
+              <p className="font-mono text-[10px] text-muted-foreground uppercase tracking-widest font-bold mt-0.5">Wins: {scores.RED}</p>
               {getBingoLetters(lines.RED)}
             </div>
 
@@ -336,14 +332,12 @@ export default function BingoLocal() {
                     key={idx}
                     onClick={() => handleNumberSelect(num)}
                     disabled={isCrossed || !!winner || !isMyTurn}
-                    className={`w-full aspect-square rounded-[4px] border flex items-center justify-center font-mono text-base font-extrabold transition-all duration-200 active:scale-95
-                      ${isCrossed 
+                    className={`w-full aspect-square rounded-[4px] border flex items-center justify-center font-mono text-base font-extrabold transition-all duration-200 active:scale-95 ${isCrossed 
                         ? "bg-red-500/15 border-red-500/50 text-red-600 dark:text-red-400 line-through decoration-red-500 decoration-2" 
                         : isMyTurn 
-                          ? "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/25 hover:border-red-500 hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400 cursor-pointer surface-3d-inset" 
+                          ? "bg-slate-100 dark:bg-[#040914] border-border hover:border-red-500 hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400 cursor-pointer surface-3d-inset" 
                           : "bg-slate-100/60 dark:bg-[#040914]/50 border-slate-200 dark:border-cyan-500/15 opacity-70 cursor-not-allowed"
-                      }
-                    `}
+                      }`}
                   >
                     {num}
                   </button>
@@ -351,7 +345,7 @@ export default function BingoLocal() {
               })}
             </div>
 
-            <div className="font-mono text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            <div className="font-mono text-xs text-muted-foreground uppercase tracking-wider">
               Completed Lines: <strong className="text-red-600 dark:text-red-400 text-sm">{lines.RED}</strong> / 5
             </div>
           </div>

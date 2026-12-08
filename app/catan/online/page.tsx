@@ -356,13 +356,13 @@ export default function CatanOnline() {
       )}
 
       {!isJoined ? (
-        <div className="w-full max-w-3xl bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-6 sm:p-8 surface-3d relative z-10">
+        <div className="w-full max-w-3xl bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-6 sm:p-8 surface-3d relative z-10">
           <div className="text-center space-y-2 mb-6 pb-5 border-b border-slate-200 dark:border-cyan-500/20">
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-[5px] bg-gradient-to-b from-cyan-500 to-blue-700 text-white border border-cyan-300/40 shadow-[0_4px_0_#1e3a8a,0_12px_24px_-4px_rgba(6,182,212,0.4)] mb-1">
               <Globe className="w-6 h-6" />
             </div>
             <h1 className="text-2xl font-black text-slate-900 dark:text-cyan-50">Online Settlers of Catan</h1>
-            <p className="text-slate-500 dark:text-zinc-400 text-xs font-mono uppercase tracking-wider">
+            <p className="text-muted-foreground text-xs font-mono uppercase tracking-wider">
               Real-Time // 2–4 Players
             </p>
           </div>
@@ -390,7 +390,7 @@ export default function CatanOnline() {
                         placeholder="Host Username"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
-                        className="w-full pl-10 pr-4 py-3 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] text-sm font-mono outline-none focus:ring-2 focus:ring-amber-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
+                        className="w-full pl-10 pr-4 py-3 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] text-sm font-mono outline-none focus:ring-2 focus:ring-amber-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
                       />
                     </div>
                   </div>
@@ -407,7 +407,7 @@ export default function CatanOnline() {
                           className={`py-2.5 rounded-[4px] border font-mono text-[11px] font-bold uppercase cursor-pointer ${
                             color === c
                               ? "bg-gradient-to-b from-amber-500 to-orange-600 text-white border-amber-300/40 btn-3d"
-                              : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-slate-600 dark:text-slate-300"
+                              : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-muted-foreground"
                           }`}
                         >
                           {c}
@@ -449,7 +449,7 @@ export default function CatanOnline() {
                         placeholder="Guest Username"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
-                        className="w-full pl-10 pr-4 py-3 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] text-sm font-mono outline-none focus:ring-2 focus:ring-cyan-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
+                        className="w-full pl-10 pr-4 py-3 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] text-sm font-mono outline-none focus:ring-2 focus:ring-cyan-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
                       />
                     </div>
                   </div>
@@ -464,7 +464,7 @@ export default function CatanOnline() {
                       placeholder="e.g. a1b2c3d4"
                       value={roomCodeInput}
                       onChange={(e) => setRoomCodeInput(e.target.value)}
-                      className="w-full px-4 py-3 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] text-sm font-mono font-bold tracking-widest outline-none focus:ring-2 focus:ring-cyan-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset placeholder:tracking-normal placeholder:font-normal"
+                      className="w-full px-4 py-3 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] text-sm font-mono font-bold tracking-widest outline-none focus:ring-2 focus:ring-cyan-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset placeholder:tracking-normal placeholder:font-normal"
                     />
                   </div>
                 </div>
@@ -484,7 +484,7 @@ export default function CatanOnline() {
         <div className="w-full max-w-7xl mx-auto z-10 flex flex-col xl:flex-row gap-5 items-stretch justify-center">
           <div className="flex-1 flex flex-col items-center justify-center">
             {onlineGame.status === "waiting" ? (
-              <div className="w-full max-w-md bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-6 sm:p-7 text-center surface-3d space-y-5">
+              <div className="w-full max-w-md bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-6 sm:p-7 text-center surface-3d space-y-5">
                 <div className="space-y-1.5">
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 font-mono text-[10px] font-bold rounded-[3px] uppercase tracking-widest animate-pulse">
                     Lobby Waiting
@@ -492,7 +492,7 @@ export default function CatanOnline() {
                   <h2 className="text-2xl font-black text-slate-900 dark:text-cyan-50">Catan Room Lobby</h2>
                 </div>
 
-                <div className="p-4 bg-slate-100 dark:bg-[#040914] rounded-[4px] border border-slate-300 dark:border-cyan-500/25 surface-3d-inset flex flex-col items-center gap-2">
+                <div className="p-4 bg-slate-100 dark:bg-[#040914] rounded-[4px] border border-border surface-3d-inset flex flex-col items-center gap-2">
                   <p className="font-mono text-[10px] text-slate-500 dark:text-cyan-400/80 font-bold uppercase tracking-widest">
                     Share Room Code
                   </p>
@@ -502,7 +502,7 @@ export default function CatanOnline() {
                     </span>
                     <button
                       onClick={copyRoomCode}
-                      className="p-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-cyan-500/30 rounded-[4px] btn-3d transition-all cursor-pointer"
+                      className="p-2 bg-card border border-border rounded-[4px] btn-3d transition-all cursor-pointer"
                     >
                       {copiedText ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4 text-slate-600 dark:text-cyan-200" />}
                     </button>
@@ -553,13 +553,13 @@ export default function CatanOnline() {
                     <Play className="w-4 h-4 fill-current" /> {isStartingMatch ? "Starting..." : "Start Island"}
                   </button>
                 ) : (
-                  <p className="font-mono text-xs text-slate-500 dark:text-slate-400">
+                  <p className="font-mono text-xs text-muted-foreground">
                     Waiting for host to start the match...
                   </p>
                 )}
               </div>
             ) : (
-              <div className="w-full bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-4 sm:p-5 surface-3d">
+              <div className="w-full bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-4 sm:p-5 surface-3d">
                 <CatanBoard
                   boardState={onlineGame.board_state}
                   currentTurn={onlineGame.current_turn}
@@ -574,7 +574,7 @@ export default function CatanOnline() {
 
           <div className="w-full xl:w-80 flex flex-col gap-4">
             {onlineGame.status !== "waiting" && (
-              <div className="bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-4 surface-3d space-y-2.5">
+              <div className="bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-4 surface-3d space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-[10px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">
                     Scoreboard (10 VP)
@@ -604,7 +604,7 @@ export default function CatanOnline() {
                           <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${COLOR_STYLES[col].dot}`} />
                           <span className="text-xs font-bold truncate text-slate-900 dark:text-cyan-50">{playerNames[col]}</span>
                         </div>
-                        <div className="flex flex-wrap gap-1 mt-0.5 font-mono text-[9px] text-slate-500 dark:text-slate-400">
+                        <div className="flex flex-wrap gap-1 mt-0.5 font-mono text-[9px] text-muted-foreground">
                           <span>Cards: {cards}</span>
                           <span>· K: {ps?.knights ?? 0}</span>
                           {onlineGame.board_state.longest_road_holder === col && (
@@ -626,7 +626,7 @@ export default function CatanOnline() {
               </div>
             )}
 
-            <div className="flex-1 min-h-80 max-h-[460px] flex flex-col bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-4 surface-3d">
+            <div className="flex-1 min-h-80 max-h-[460px] flex flex-col bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-4 surface-3d">
               <h3 className="font-mono text-xs font-black tracking-widest uppercase text-slate-500 dark:text-cyan-400/80 border-b border-slate-200 dark:border-cyan-500/20 pb-2.5 flex items-center justify-between gap-2">
                 <span className="flex items-center gap-2">
                   <Globe className="w-4 h-4 text-cyan-500" /> Room Feed
@@ -635,7 +635,7 @@ export default function CatanOnline() {
               </h3>
               <div ref={feedContainerRef} className="flex-1 overflow-y-auto mt-3 space-y-2 text-xs font-semibold pr-1">
                 {chatMessages.length === 0 ? (
-                  <p className="text-slate-400 dark:text-slate-500 italic">Welcome to the Catan room feed.</p>
+                  <p className="text-muted-foreground dark:text-slate-500 italic">Welcome to the Catan room feed.</p>
                 ) : (
                   chatMessages.map((msg, i) => (
                     <div
@@ -644,7 +644,7 @@ export default function CatanOnline() {
                         msg.type === "move"
                           ? "bg-amber-500/10 text-amber-800 dark:text-amber-200 border-amber-500/20 font-mono text-[11px]"
                           : msg.type === "system"
-                            ? "bg-slate-100 dark:bg-[#040914] border-slate-200 dark:border-cyan-500/20 text-slate-600 dark:text-slate-300"
+                            ? "bg-slate-100 dark:bg-[#040914] border-slate-200 dark:border-cyan-500/20 text-muted-foreground"
                             : "bg-cyan-500/10 text-cyan-800 dark:text-cyan-200 border-cyan-500/20"
                       }`}
                     >
@@ -661,7 +661,7 @@ export default function CatanOnline() {
                   placeholder="Send a chat message..."
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
-                  className="flex-1 px-3 py-2 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] text-xs font-mono outline-none focus:ring-2 focus:ring-cyan-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
+                  className="flex-1 px-3 py-2 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] text-xs font-mono outline-none focus:ring-2 focus:ring-cyan-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
                 />
                 <button
                   type="submit"

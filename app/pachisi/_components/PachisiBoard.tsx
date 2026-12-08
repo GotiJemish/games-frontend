@@ -352,7 +352,7 @@ export function PachisiBoard({
             <div
               key={c}
               className={`rounded-xl p-3 border ${
-                isTurn ? "bg-[#141c33] border-amber-400 ring-1 ring-amber-400/50" : "bg-[#0b1325]/95 border-slate-800"
+                isTurn ? "bg-[#141c33] border-amber-400 ring-1 ring-amber-400/50" : "bg-card/95 border-border"
               }`}
             >
               <div className="flex items-center justify-between gap-1">
@@ -361,9 +361,9 @@ export function PachisiBoard({
                   {homeCount}/4 Home
                 </span>
               </div>
-              <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-300">
-                <span>Captures: <strong className="text-amber-300">{boardState.captures[c] ?? 0}</strong></span>
-                <span className="text-slate-400">
+              <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground">
+                <span>Captures: <strong className="text-amber-600 dark:text-amber-300">{boardState.captures[c] ?? 0}</strong></span>
+                <span className="text-muted-foreground">
                   {pawns.map((p) => (p === 83 ? "★" : p === 0 ? "•" : p)).join(" ")}
                 </span>
               </div>
@@ -568,13 +568,13 @@ export function PachisiBoard({
 
         {/* Right: Cowrie Shell Tray + Controls + Rules */}
         <div className="lg:col-span-4 space-y-3">
-          <div className="rounded-2xl bg-[#0b1325]/95 border border-amber-500/35 p-4 space-y-3">
+          <div className="rounded-2xl bg-card/95 border border-amber-500/35 p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+              <h3 className="text-sm font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-300 flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4" /> Cowrie Shells (6)
               </h3>
               {boardState.winner && (
-                <span className="text-xs font-bold text-emerald-300 flex items-center gap-1">
+                <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
                   <Award className="w-3.5 h-3.5" /> {boardState.winner} Wins
                 </span>
               )}
@@ -656,7 +656,7 @@ export function PachisiBoard({
               <div className="text-center space-y-1">
                 <div className="text-lg font-black text-white">{boardState.last_throw.label}</div>
                 <div className="flex items-center justify-center gap-2 text-[11px]">
-                  <span className="text-slate-400">{boardState.last_throw.mouths_up} mouths up</span>
+                  <span className="text-muted-foreground">{boardState.last_throw.mouths_up} mouths up</span>
                   {boardState.last_throw.grace && (
                     <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/40">
                       Grace (Unlocks Pawn)
@@ -692,7 +692,7 @@ export function PachisiBoard({
                       key={idx}
                       type="button"
                       onClick={() => onAction("move", { pawn_idx: idx })}
-                      className="py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/60 text-amber-200 text-xs font-bold"
+                      className="py-2 rounded-xl bg-card hover:bg-slate-800 border border-amber-400/60 text-amber-200 text-xs font-bold"
                     >
                       Move Piece #{idx + 1} ({boardState.players[activeColor][idx]})
                     </button>
@@ -703,28 +703,28 @@ export function PachisiBoard({
           </div>
 
           {/* Traditional Cowrie Table + Safe Castle Rule */}
-          <div className="rounded-2xl bg-[#0b1325]/95 border border-slate-800 p-3.5 space-y-2 text-xs">
-            <div className="font-bold text-slate-200 flex items-center gap-1.5">
-              <Crown className="w-3.5 h-3.5 text-amber-400" /> Traditional Cowrie Table
+          <div className="rounded-2xl bg-card/95 border border-border p-3.5 space-y-2 text-xs">
+            <div className="font-bold text-foreground flex items-center gap-1.5">
+              <Crown className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" /> Traditional Cowrie Table
             </div>
-            <div className="grid grid-cols-2 gap-1 text-[11px] text-slate-300">
+            <div className="grid grid-cols-2 gap-1 text-[11px] text-muted-foreground">
               {Object.entries(COWRIE_TABLE).map(([m, info]) => (
-                <div key={m} className="flex justify-between bg-slate-900/90 px-2 py-1 rounded border border-slate-800">
+                <div key={m} className="flex justify-between bg-card/90 px-2 py-1 rounded border border-border">
                   <span>{m} up:</span>
                   <strong className={info.grace ? "text-amber-300" : "text-white"}>{info.label}</strong>
                 </div>
               ))}
             </div>
-            <div className="text-[11px] text-slate-400 flex items-start gap-1.5 pt-1">
-              <Shield className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+            <div className="text-[11px] text-muted-foreground flex items-start gap-1.5 pt-1">
+              <Shield className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
               <span>Sacred Lotus Castles are safe havens. Capturing on any normal square or reaching Home grants a Bonus Cast!</span>
             </div>
           </div>
 
           {/* Match Log */}
-          <div className="rounded-2xl bg-[#0b1325]/95 border border-slate-800 p-3 space-y-1.5">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Chaupar Log</div>
-            <div className="max-h-36 overflow-y-auto space-y-1 text-xs text-slate-300">
+          <div className="rounded-2xl bg-card/95 border border-border p-3 space-y-1.5">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Chaupar Log</div>
+            <div className="max-h-36 overflow-y-auto space-y-1 text-xs text-muted-foreground">
               {[...boardState.log].reverse().map((line, i) => (
                 <div key={i} className="border-b border-slate-800/50 pb-1">{line}</div>
               ))}

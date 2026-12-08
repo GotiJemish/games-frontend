@@ -119,13 +119,13 @@ export default function ShogiLocal() {
       <BackgroundBlur />
 
       {isSetup ? (
-        <div className="w-full max-w-md bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-6 sm:p-7 surface-3d relative z-10">
+        <div className="w-full max-w-md bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-6 sm:p-7 surface-3d relative z-10">
           <div className="text-center space-y-2 mb-5">
             <div className="inline-flex items-center justify-center w-14 h-14 rounded-[5px] bg-gradient-to-b from-emerald-500 to-teal-700 text-white border border-emerald-300/40 shadow-[0_4px_0_#065f46,0_12px_24px_-4px_rgba(16,185,129,0.4)] mb-2">
               <Monitor className="w-7 h-7" />
             </div>
             <h2 className="text-2xl font-black text-slate-900 dark:text-cyan-50">Local Pass &amp; Play</h2>
-            <p className="text-slate-500 dark:text-zinc-400 text-xs font-mono uppercase tracking-wider">Pass &amp; Play // 2P Local Shogi</p>
+            <p className="text-muted-foreground text-xs font-mono uppercase tracking-wider">Pass &amp; Play // 2P Local Shogi</p>
           </div>
 
           <form onSubmit={handleStartMatch} className="space-y-4">
@@ -140,7 +140,7 @@ export default function ShogiLocal() {
                   required
                   value={senteName}
                   onChange={(e) => setSenteName(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] text-sm font-mono outline-none focus:ring-2 focus:ring-amber-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
+                  className="w-full pl-10 pr-4 py-3 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] text-sm font-mono outline-none focus:ring-2 focus:ring-amber-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
                 />
               </div>
             </div>
@@ -156,7 +156,7 @@ export default function ShogiLocal() {
                   required
                   value={goteName}
                   onChange={(e) => setGoteName(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] text-sm font-mono outline-none focus:ring-2 focus:ring-rose-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
+                  className="w-full pl-10 pr-4 py-3 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] text-sm font-mono outline-none focus:ring-2 focus:ring-rose-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
                 />
               </div>
             </div>
@@ -165,7 +165,7 @@ export default function ShogiLocal() {
               <Link href="/shogi" className="flex-1">
                 <button
                   type="button"
-                  className="w-full bg-gradient-to-b from-white to-slate-100 dark:from-slate-800 dark:to-slate-900 text-slate-800 dark:text-cyan-100 font-bold font-mono text-xs uppercase tracking-wider rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-slate-300 dark:border-cyan-500/30 btn-3d"
+                  className="w-full bg-gradient-to-b from-white to-slate-100 dark:from-slate-800 dark:to-slate-900 text-slate-800 dark:text-cyan-100 font-bold font-mono text-xs uppercase tracking-wider rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-border btn-3d"
                 >
                   <ArrowLeft className="w-4 h-4" /> Back
                 </button>
@@ -182,7 +182,7 @@ export default function ShogiLocal() {
       ) : (
         <div className="w-full max-w-6xl mx-auto z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
           {/* Left: 9x9 Shogi Board & Komadai */}
-          <div className="bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-4 sm:p-5 surface-3d">
+          <div className="bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-4 sm:p-5 surface-3d">
             <ShogiBoard
               boardState={boardState}
               currentTurn={winner ? null : currentTurn}
@@ -195,12 +195,12 @@ export default function ShogiLocal() {
 
           {/* Right: HUD Status, Controls & Move Log */}
           <div className="flex flex-col gap-4">
-            <div className="bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d space-y-4">
+            <div className="bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-5 surface-3d space-y-4">
               <div className="flex items-center justify-between">
                 <span className="px-2 py-0.5 rounded-[3px] bg-emerald-500/15 border border-emerald-500/30 font-mono text-[10px] font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-300">
                   SHOGI // LOCAL 2P
                 </span>
-                <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                <span className="font-mono text-[11px] text-muted-foreground">
                   Moves: <strong className="text-slate-800 dark:text-cyan-200">{boardState.move_count ?? 0}</strong>
                 </span>
               </div>
@@ -222,7 +222,7 @@ export default function ShogiLocal() {
                   <span>{winner === "SENTE" ? senteName : goteName} Wins!</span>
                 </div>
               ) : (
-                <div className="font-mono text-xs font-bold flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] surface-3d-inset">
+                <div className="font-mono text-xs font-bold flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] surface-3d-inset">
                   <span className="relative flex h-2 w-2">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500" />
@@ -241,14 +241,14 @@ export default function ShogiLocal() {
                   type="button"
                   onClick={handleUndo}
                   disabled={history.length === 0}
-                  className="py-2.5 px-3 rounded-[4px] bg-gradient-to-b from-white to-slate-100 dark:from-slate-800 dark:to-slate-900 border border-slate-300 dark:border-cyan-500/30 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-800 dark:text-cyan-100 btn-3d disabled:opacity-40 cursor-pointer"
+                  className="py-2.5 px-3 rounded-[4px] bg-gradient-to-b from-white to-slate-100 dark:from-slate-800 dark:to-slate-900 border border-border font-mono text-[11px] font-bold uppercase tracking-wider text-slate-800 dark:text-cyan-100 btn-3d disabled:opacity-40 cursor-pointer"
                 >
                   Undo
                 </button>
                 <button
                   type="button"
                   onClick={resetBoard}
-                  className="py-2.5 px-3 rounded-[4px] bg-gradient-to-b from-white to-slate-100 dark:from-slate-800 dark:to-slate-900 border border-slate-300 dark:border-cyan-500/30 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-800 dark:text-cyan-100 btn-3d cursor-pointer flex items-center justify-center gap-1.5"
+                  className="py-2.5 px-3 rounded-[4px] bg-gradient-to-b from-white to-slate-100 dark:from-slate-800 dark:to-slate-900 border border-border font-mono text-[11px] font-bold uppercase tracking-wider text-slate-800 dark:text-cyan-100 btn-3d cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   <RotateCcw className="w-3.5 h-3.5" /> Reset
                 </button>
@@ -258,7 +258,7 @@ export default function ShogiLocal() {
                   className={`py-2 px-3 rounded-[4px] border font-mono text-[10px] font-bold uppercase tracking-wider cursor-pointer flex items-center justify-center gap-1.5 ${
                     autoFlip
                       ? "bg-cyan-500/15 border-cyan-500 text-cyan-700 dark:text-cyan-300"
-                      : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-slate-600 dark:text-slate-300"
+                      : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-muted-foreground"
                   }`}
                 >
                   <RefreshCw className="w-3.5 h-3.5" /> Auto-Flip: {autoFlip ? "On" : "Off"}
@@ -269,7 +269,7 @@ export default function ShogiLocal() {
                   className={`py-2 px-3 rounded-[4px] border font-mono text-[10px] font-bold uppercase tracking-wider cursor-pointer flex items-center justify-center gap-1.5 ${
                     showKanji
                       ? "bg-amber-500/15 border-amber-500 text-amber-700 dark:text-amber-300"
-                      : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-slate-600 dark:text-slate-300"
+                      : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-muted-foreground"
                   }`}
                 >
                   <Eye className="w-3.5 h-3.5" /> {showKanji ? "Kanji" : "English"}
@@ -277,7 +277,7 @@ export default function ShogiLocal() {
               </div>
             </div>
 
-            <div className="bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-4 surface-3d flex flex-col h-64">
+            <div className="bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-4 surface-3d flex flex-col h-64">
               <h4 className="font-mono text-[10px] font-black uppercase text-slate-500 dark:text-cyan-400/80 tracking-widest border-b border-slate-200 dark:border-cyan-500/20 pb-2">
                 Move History
               </h4>

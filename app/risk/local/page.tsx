@@ -113,22 +113,22 @@ export default function RiskLocal() {
         <BackgroundBlur />
 
         <div className="w-full max-w-md z-10">
-          <div className="bg-white/95 dark:bg-zinc-900/95 border border-zinc-300 dark:border-zinc-700/80 rounded-[6px] p-6 md:p-8 shadow-2xl space-y-5 surface-3d">
+          <div className="bg-card/95 border border-border rounded-[6px] p-6 md:p-8 shadow-2xl space-y-5 surface-3d">
             <div className="text-center space-y-2">
               <div className="w-12 h-12 rounded-[6px] bg-gradient-to-b from-emerald-500 to-teal-700 text-white border border-emerald-300/40 flex items-center justify-center mx-auto shadow-[0_4px_0_#115e59]">
                 <Users className="w-6 h-6" />
               </div>
-              <h1 className="text-2xl font-extrabold text-zinc-900 dark:text-white tracking-tight">
+              <h1 className="text-2xl font-extrabold text-heading tracking-tight">
                 Pass &amp; Play Risk
               </h1>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="text-xs text-muted-foreground">
                 Configure 2–6 local commanders for shared-screen world domination.
               </p>
             </div>
 
             <form onSubmit={handleStartLocal} className="space-y-4">
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block mb-1.5">
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block mb-1.5">
                   Number of Commanders
                 </label>
                 <div className="grid grid-cols-5 gap-1.5">
@@ -140,7 +140,7 @@ export default function RiskLocal() {
                       className={`py-2 rounded-[4px] font-bold text-xs border transition-all ${
                         playerCount === cnt
                           ? "bg-gradient-to-r from-emerald-600 to-teal-600 border-emerald-300/40 text-white shadow-md btn-3d"
-                          : "bg-slate-900/90 border-slate-700 text-slate-300 hover:border-slate-500"
+                          : "bg-card/90 border-border text-muted-foreground hover:border-slate-500"
                       }`}
                     >
                       {cnt}P
@@ -163,7 +163,7 @@ export default function RiskLocal() {
                       }}
                       placeholder={`Commander ${idx + 1}`}
                       maxLength={15}
-                      className="flex-1 bg-zinc-100 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-[4px] px-3 py-1.5 text-xs text-zinc-900 dark:text-white outline-none focus:border-emerald-500"
+                      className="flex-1 bg-zinc-100 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-[4px] px-3 py-1.5 text-xs text-heading outline-none focus:border-emerald-500"
                     />
                   </div>
                 ))}
@@ -207,7 +207,7 @@ export default function RiskLocal() {
             <div className="flex items-center gap-3">
               <Award className="w-7 h-7 text-amber-500 shrink-0" />
               <div>
-                <h2 className="text-lg font-black text-zinc-900 dark:text-white">
+                <h2 className="text-lg font-black text-heading">
                   {playerNamesMap[boardState.winner] || boardState.winner} Conquered the World!
                 </h2>
                 <p className="text-xs text-zinc-600 dark:text-zinc-300">
@@ -246,9 +246,9 @@ export default function RiskLocal() {
           </div>
 
           <div className="xl:col-span-3 flex flex-col gap-3">
-            <div className="bg-white/95 dark:bg-zinc-900/95 border border-zinc-300 dark:border-zinc-700/80 rounded-[6px] p-3.5 surface-3d space-y-2.5">
+            <div className="bg-card/95 border border-border rounded-[6px] p-3.5 surface-3d space-y-2.5">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                <h3 className="text-xs font-black uppercase tracking-wider text-muted-foreground">
                   Commanders
                 </h3>
                 <span className="text-[11px] font-bold text-emerald-500 flex items-center gap-1">
@@ -277,7 +277,7 @@ export default function RiskLocal() {
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
                           <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${COLOR_STYLES[c].dot}`} />
-                          <span className="text-xs font-bold truncate text-zinc-900 dark:text-white">
+                          <span className="text-xs font-bold truncate text-heading">
                             {playerNamesMap[c]}
                           </span>
                         </div>
@@ -285,7 +285,7 @@ export default function RiskLocal() {
                           {tCount} Terr
                         </span>
                       </div>
-                      <div className="flex items-center gap-3 mt-1 text-[10px] font-semibold text-zinc-500 dark:text-zinc-400">
+                      <div className="flex items-center gap-3 mt-1 text-[10px] font-semibold text-muted-foreground">
                         <span>{armyCount} Armies</span>
                         <span>{cardCount} Cards</span>
                         {eliminated && <span className="text-rose-500 font-bold">ELIMINATED</span>}
@@ -296,10 +296,10 @@ export default function RiskLocal() {
               </div>
             </div>
 
-            <div className="bg-white/95 dark:bg-zinc-900/95 border border-zinc-300 dark:border-zinc-700/80 rounded-[6px] p-3.5 surface-3d flex flex-col h-72">
+            <div className="bg-card/95 border border-border rounded-[6px] p-3.5 surface-3d flex flex-col h-72">
               <div className="flex items-center gap-1.5 pb-2 border-b border-zinc-200 dark:border-zinc-800 mb-2">
                 <Swords className="w-3.5 h-3.5 text-emerald-500" />
-                <h3 className="text-xs font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                <h3 className="text-xs font-black uppercase tracking-wider text-muted-foreground">
                   Battle Log
                 </h3>
               </div>

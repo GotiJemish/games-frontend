@@ -369,12 +369,10 @@ export default function BingoOnline() {
           return (
             <span
               key={i}
-              className={`w-8 h-8 rounded-[4px] flex items-center justify-center font-mono text-xs font-black transition-all border duration-300
-                ${isActive
+              className={`w-8 h-8 rounded-[4px] flex items-center justify-center font-mono text-xs font-black transition-all border duration-300 ${isActive
                   ? "bg-amber-500 border-amber-300 text-slate-950 shadow-[0_3px_0_#b45309,0_8px_16px_-4px_rgba(245,158,11,0.45)] scale-105"
-                  : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-slate-400 dark:text-slate-600 surface-3d-inset"
-                }
-              `}
+                  : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-muted-foreground dark:text-slate-600 surface-3d-inset"
+                }`}
             >
               {l}
             </span>
@@ -398,13 +396,13 @@ export default function BingoOnline() {
 
       {!isJoined ? (
         /* Lobby Configuration Form */
-        <div className="w-full max-w-3xl bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-6 sm:p-8 surface-3d relative z-10">
+        <div className="w-full max-w-3xl bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-6 sm:p-8 surface-3d relative z-10">
           <div className="text-center space-y-2 mb-6 pb-5 border-b border-slate-200 dark:border-cyan-500/20">
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-[5px] bg-gradient-to-b from-blue-500 to-purple-700 text-white border border-blue-300/40 shadow-[0_4px_0_#312e81,0_12px_24px_-4px_rgba(59,130,246,0.4)] mb-1">
               <Globe className="w-6 h-6" />
             </div>
             <h1 className="text-2xl font-black text-slate-900 dark:text-cyan-50">Online Bingo</h1>
-            <p className="text-slate-500 dark:text-zinc-400 text-xs font-mono uppercase tracking-wider">Real-Time // Multiplayer Lobbies</p>
+            <p className="text-muted-foreground text-xs font-mono uppercase tracking-wider">Real-Time // Multiplayer Lobbies</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
@@ -426,7 +424,7 @@ export default function BingoOnline() {
                         placeholder="Host Username"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
-                        className="w-full pl-10 pr-4 py-3 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] text-sm font-mono outline-none focus:ring-2 focus:ring-blue-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
+                        className="w-full pl-10 pr-4 py-3 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] text-sm font-mono outline-none focus:ring-2 focus:ring-blue-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
                       />
                     </div>
                   </div>
@@ -438,7 +436,7 @@ export default function BingoOnline() {
                         onClick={() => setColor("BLUE")}
                         className={`py-3 rounded-[4px] border font-mono text-xs font-bold uppercase tracking-wider active:scale-95 transition-all cursor-pointer ${color === "BLUE"
                           ? "bg-gradient-to-b from-blue-500 to-blue-700 text-white border-blue-300/40 btn-3d"
-                          : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-slate-600 dark:text-slate-300 hover:border-blue-500/50"
+                          : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-muted-foreground hover:border-blue-500/50"
                           }`}
                       >
                         Blue
@@ -448,7 +446,7 @@ export default function BingoOnline() {
                         onClick={() => setColor("RED")}
                         className={`py-3 rounded-[4px] border font-mono text-xs font-bold uppercase tracking-wider active:scale-95 transition-all cursor-pointer ${color === "RED"
                           ? "bg-gradient-to-b from-rose-500 to-red-700 text-white border-rose-300/40 btn-3d"
-                          : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-slate-600 dark:text-slate-300 hover:border-red-500/50"
+                          : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-muted-foreground hover:border-red-500/50"
                           }`}
                       >
                         Red
@@ -484,7 +482,7 @@ export default function BingoOnline() {
                         placeholder="Guest Username"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
-                        className="w-full pl-10 pr-4 py-3 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] text-sm font-mono outline-none focus:ring-2 focus:ring-purple-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
+                        className="w-full pl-10 pr-4 py-3 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] text-sm font-mono outline-none focus:ring-2 focus:ring-purple-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
                       />
                     </div>
                   </div>
@@ -497,7 +495,7 @@ export default function BingoOnline() {
                       placeholder="e.g. a1b2c3d4"
                       value={roomCodeInput}
                       onChange={(e) => setRoomCodeInput(e.target.value)}
-                      className="w-full px-4 py-3 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] text-sm font-mono font-bold tracking-widest outline-none focus:ring-2 focus:ring-purple-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset placeholder:tracking-normal placeholder:font-normal"
+                      className="w-full px-4 py-3 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] text-sm font-mono font-bold tracking-widest outline-none focus:ring-2 focus:ring-purple-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset placeholder:tracking-normal placeholder:font-normal"
                     />
                   </div>
                 </div>
@@ -518,7 +516,7 @@ export default function BingoOnline() {
           <div className="flex-1 flex flex-col items-center justify-center">
             {onlineGame?.status === "waiting" ? (
               /* Waiting Lobby Screen */
-              <div className="w-full max-w-md bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-6 sm:p-7 text-center surface-3d space-y-5">
+              <div className="w-full max-w-md bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-6 sm:p-7 text-center surface-3d space-y-5">
                 <div className="space-y-1.5">
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-blue-500/15 border border-blue-500/30 text-blue-700 dark:text-cyan-300 font-mono text-[10px] font-bold rounded-[3px] uppercase tracking-widest animate-pulse">
                     Lobby Waiting
@@ -526,13 +524,13 @@ export default function BingoOnline() {
                   <h2 className="text-2xl font-black text-slate-900 dark:text-cyan-50">Room Lobby</h2>
                 </div>
 
-                <div className="p-4 bg-slate-100 dark:bg-[#040914] rounded-[4px] border border-slate-300 dark:border-cyan-500/25 surface-3d-inset flex flex-col items-center gap-2">
+                <div className="p-4 bg-slate-100 dark:bg-[#040914] rounded-[4px] border border-border surface-3d-inset flex flex-col items-center gap-2">
                   <p className="font-mono text-[10px] text-slate-500 dark:text-cyan-400/80 font-bold uppercase tracking-widest">Share Room Code</p>
                   <div className="flex items-center gap-3">
                     <span className="font-mono text-2xl font-black tracking-widest text-blue-600 dark:text-cyan-300 select-all">{gameId}</span>
                     <button
                       onClick={copyRoomCode}
-                      className="p-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-cyan-500/30 rounded-[4px] btn-3d transition-all cursor-pointer"
+                      className="p-2 bg-card border border-border rounded-[4px] btn-3d transition-all cursor-pointer"
                     >
                       {copiedText ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4 text-slate-600 dark:text-cyan-200" />}
                     </button>
@@ -566,14 +564,14 @@ export default function BingoOnline() {
                     <Play className="w-4 h-4 fill-current" /> {isStartingMatch ? "Starting..." : "Start Match"}
                   </button>
                 ) : (
-                  <p className="font-mono text-xs text-slate-500 dark:text-slate-400">Waiting for host to start the match...</p>
+                  <p className="font-mono text-xs text-muted-foreground">Waiting for host to start the match...</p>
                 )}
               </div>
             ) : (
               /* Active Game Screen */
               <div className="w-full flex flex-col xl:flex-row gap-5 items-stretch justify-center">
                 {/* Left: Player Board */}
-                <div className="flex-1 bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d flex flex-col justify-between items-center text-center">
+                <div className="flex-1 bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-5 surface-3d flex flex-col justify-between items-center text-center">
                   <div>
                     <span className="inline-block font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-cyan-400/80 mb-1">
                       Your Board
@@ -594,16 +592,14 @@ export default function BingoOnline() {
                           key={idx}
                           onClick={() => handleNumberSelect(num)}
                           disabled={isCrossed || onlineGame.status === "finished" || !isMyTurn}
-                          className={`w-full aspect-square rounded-[4px] border flex items-center justify-center font-mono text-sm font-black transition-all duration-200 active:scale-95
-                            ${isCrossed
+                          className={`w-full aspect-square rounded-[4px] border flex items-center justify-center font-mono text-sm font-black transition-all duration-200 active:scale-95 ${isCrossed
                               ? myPlayer?.color === "BLUE"
                                 ? "bg-blue-500/15 border-blue-500/50 text-blue-600 dark:text-blue-400 line-through decoration-blue-500 decoration-2"
                                 : "bg-red-500/15 border-red-500/50 text-red-600 dark:text-red-400 line-through decoration-red-500 decoration-2"
                               : isMyTurn
-                                ? "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/25 hover:border-blue-500 hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-cyan-300 cursor-pointer surface-3d-inset"
+                                ? "bg-slate-100 dark:bg-[#040914] border-border hover:border-blue-500 hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-cyan-300 cursor-pointer surface-3d-inset"
                                 : "bg-slate-100/60 dark:bg-[#040914]/50 border-slate-200 dark:border-cyan-500/15 opacity-70 cursor-not-allowed"
-                            }
-                          `}
+                            }`}
                         >
                           {num}
                         </button>
@@ -611,14 +607,14 @@ export default function BingoOnline() {
                     })}
                   </div>
 
-                  <div className="font-mono text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  <div className="font-mono text-xs text-muted-foreground uppercase tracking-wider">
                     Completed: <strong className={myPlayer?.color === "BLUE" ? "text-blue-600 dark:text-blue-400" : "text-red-600 dark:text-red-400"}>{myLines}</strong> / 5
                   </div>
                 </div>
 
                 {/* Middle Control status */}
                 <div className="xl:w-56 flex flex-col justify-center items-center gap-3">
-                  <div className="w-full bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-4 surface-3d text-center space-y-3">
+                  <div className="w-full bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-4 surface-3d text-center space-y-3">
                     {onlineGame.status === "finished" ? (
                       <div className="inline-flex items-center justify-center gap-1.5 w-full px-3 py-2 rounded-[4px] bg-amber-500/15 border border-amber-500/40 text-xs font-black text-amber-700 dark:text-amber-300">
                         <Award className="w-4 h-4 text-amber-500" />
@@ -627,7 +623,7 @@ export default function BingoOnline() {
                         </span>
                       </div>
                     ) : (
-                      <div className="font-mono text-xs font-bold flex items-center justify-center gap-2 px-3 py-2.5 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] surface-3d-inset">
+                      <div className="font-mono text-xs font-bold flex items-center justify-center gap-2 px-3 py-2.5 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] surface-3d-inset">
                         {onlineGame.current_turn === myPlayer?.color ? (
                           <>
                             <span className="relative flex h-2 w-2">
@@ -642,21 +638,21 @@ export default function BingoOnline() {
                               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-slate-400 opacity-75"></span>
                               <span className="relative inline-flex rounded-full h-2 w-2 bg-slate-500"></span>
                             </span>
-                            <span className="text-slate-600 dark:text-slate-400 uppercase">Opponent Turn</span>
+                            <span className="text-muted-foreground uppercase">Opponent Turn</span>
                           </>
                         )}
                       </div>
                     )}
 
                     {/* Room code display */}
-                    <div className="px-3 py-2 bg-slate-100 dark:bg-[#040914] rounded-[4px] border border-slate-200 dark:border-cyan-500/20 font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                    <div className="px-3 py-2 bg-slate-100 dark:bg-[#040914] rounded-[4px] border border-slate-200 dark:border-cyan-500/20 font-mono text-[11px] text-muted-foreground">
                       Room: <strong className="text-blue-600 dark:text-cyan-300 font-extrabold select-all">{gameId}</strong>
                     </div>
                   </div>
                 </div>
 
                 {/* Right: Opponent Hidden Board Grid (Hides numbers, shows cross progress) */}
-                <div className="flex-1 bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d flex flex-col justify-between items-center text-center">
+                <div className="flex-1 bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-5 surface-3d flex flex-col justify-between items-center text-center">
                   <div>
                     <span className="inline-block font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-cyan-400/80 mb-1">
                       Opponent Board
@@ -674,14 +670,12 @@ export default function BingoOnline() {
                       return (
                         <div
                           key={idx}
-                          className={`w-full aspect-square rounded-[4px] border flex items-center justify-center font-mono text-xs font-bold select-none
-                            ${isCrossed
+                          className={`w-full aspect-square rounded-[4px] border flex items-center justify-center font-mono text-xs font-bold select-none ${isCrossed
                               ? opponentPlayer?.color === "BLUE"
                                 ? "bg-blue-500/15 border-blue-500/40 text-blue-600/80 dark:text-blue-400/80 font-black"
                                 : "bg-red-500/15 border-red-500/40 text-red-600/80 dark:text-red-400/80 font-black"
-                              : "bg-slate-100/70 dark:bg-[#040914]/70 border-slate-200 dark:border-cyan-500/15 text-slate-400 dark:text-slate-600"
-                            }
-                          `}
+                              : "bg-slate-100/70 dark:bg-[#040914]/70 border-slate-200 dark:border-cyan-500/15 text-muted-foreground dark:text-slate-600"
+                            }`}
                         >
                           {isCrossed ? "✓" : "?"}
                         </div>
@@ -689,7 +683,7 @@ export default function BingoOnline() {
                     })}
                   </div>
 
-                  <div className="font-mono text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  <div className="font-mono text-xs text-muted-foreground uppercase tracking-wider">
                     Completed: <strong className={opponentPlayer?.color === "BLUE" ? "text-blue-600 dark:text-blue-400" : "text-red-600 dark:text-red-400"}>{opponentLines}</strong> / 5
                   </div>
                 </div>
@@ -698,25 +692,23 @@ export default function BingoOnline() {
           </div>
 
           {/* Right Column: Chat Room / Game Logs */}
-          <div className="w-full lg:w-80 min-h-96 max-h-[540px] flex flex-col bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d">
+          <div className="w-full lg:w-80 min-h-96 max-h-[540px] flex flex-col bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-5 surface-3d">
             <h3 className="font-mono text-xs font-black tracking-widest uppercase text-slate-500 dark:text-cyan-400/80 border-b border-slate-200 dark:border-cyan-500/20 pb-3 flex items-center gap-2">
               <Globe className="w-4 h-4 text-blue-500" /> Room Feed
             </h3>
             <div ref={feedContainerRef} className="flex-1 overflow-y-auto mt-3 space-y-2 text-xs font-semibold pr-1">
               {chatMessages.length === 0 ? (
-                <p className="text-slate-400 dark:text-slate-500 italic">Welcome to the lobby feed.</p>
+                <p className="text-muted-foreground dark:text-slate-500 italic">Welcome to the lobby feed.</p>
               ) : (
                 chatMessages.map((msg, i) => (
                   <div
                     key={i}
-                    className={`p-2.5 rounded-[4px] border break-words
-                      ${msg.type === "move"
+                    className={`p-2.5 rounded-[4px] border break-words ${msg.type === "move"
                         ? "bg-blue-500/10 text-blue-700 dark:text-cyan-200 border-blue-500/20"
                         : msg.type === "system"
-                          ? "bg-slate-100 dark:bg-[#040914] border-slate-200 dark:border-cyan-500/20 text-slate-600 dark:text-slate-300"
+                          ? "bg-slate-100 dark:bg-[#040914] border-slate-200 dark:border-cyan-500/20 text-muted-foreground"
                           : "bg-purple-500/10 text-purple-700 dark:text-purple-200 border-purple-500/20"
-                      }
-                    `}
+                      }`}
                   >
                     {msg.type === "chat" && <strong>{msg.username}: </strong>}
                     {msg.message}
@@ -732,7 +724,7 @@ export default function BingoOnline() {
                 placeholder="Send a chat message..."
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
-                className="flex-1 px-3 py-2.5 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] text-xs font-mono outline-none focus:ring-2 focus:ring-blue-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
+                className="flex-1 px-3 py-2.5 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] text-xs font-mono outline-none focus:ring-2 focus:ring-blue-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
               />
               <button type="submit" className="px-3 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-[4px] border border-blue-300/40 btn-3d transition-all cursor-pointer">
                 <Send className="w-4 h-4" />

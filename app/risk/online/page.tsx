@@ -336,10 +336,10 @@ export default function RiskOnline() {
             <div className="w-12 h-12 rounded-[6px] bg-gradient-to-b from-cyan-500 to-blue-700 text-white border border-cyan-300/40 flex items-center justify-center mx-auto shadow-[0_4px_0_#1e3a8a]">
               <Globe className="w-6 h-6" />
             </div>
-            <h1 className="text-3xl font-black text-zinc-900 dark:text-white tracking-tight">
+            <h1 className="text-3xl font-black text-heading tracking-tight">
               Risk Online Command
             </h1>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="text-xs text-muted-foreground">
               Create a 2–6 commander room or enter a Room Code to join forces.
             </p>
           </div>
@@ -350,19 +350,19 @@ export default function RiskOnline() {
             </div>
           )}
 
-          <div className="bg-white/95 dark:bg-zinc-900/95 border border-zinc-300 dark:border-zinc-700/80 rounded-[6px] p-5 md:p-6 shadow-2xl space-y-5 surface-3d">
+          <div className="bg-card/95 border border-border rounded-[6px] p-5 md:p-6 shadow-2xl space-y-5 surface-3d">
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block mb-1.5">
+              <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block mb-1.5">
                 Commander Name
               </label>
               <div className="relative">
-                <User className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3" />
+                <User className="w-4 h-4 text-muted-foreground absolute left-3.5 top-3" />
                 <input
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Enter your name"
-                  className="w-full bg-zinc-100 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-[4px] pl-10 pr-4 py-2.5 text-sm text-zinc-900 dark:text-white outline-none focus:border-cyan-500 surface-3d-inset"
+                  className="w-full bg-zinc-100 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-[4px] pl-10 pr-4 py-2.5 text-sm text-heading outline-none focus:border-cyan-500 surface-3d-inset"
                   maxLength={15}
                 />
               </div>
@@ -370,7 +370,7 @@ export default function RiskOnline() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
               <form onSubmit={handleCreateRoom} className="p-4 rounded-[6px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/60 space-y-3">
-                <h2 className="text-sm font-extrabold text-zinc-900 dark:text-white flex items-center gap-2">
+                <h2 className="text-sm font-extrabold text-heading flex items-center gap-2">
                   <Shield className="w-4 h-4 text-cyan-500" /> Host New War Room
                 </h2>
                 <div className="grid grid-cols-3 gap-1.5">
@@ -382,7 +382,7 @@ export default function RiskOnline() {
                       className={`py-1.5 rounded-[4px] font-bold text-[10px] border flex items-center justify-center gap-1 ${
                         color === c
                           ? "bg-gradient-to-r from-cyan-600 to-blue-600 border-cyan-300/40 text-white shadow-sm"
-                          : "bg-slate-900/90 border-slate-700 text-slate-300 hover:border-slate-500"
+                          : "bg-card/90 border-border text-muted-foreground hover:border-slate-500"
                       }`}
                     >
                       <span className={`w-2 h-2 rounded-full border border-white/50 ${COLOR_STYLES[c].dot}`} />
@@ -401,7 +401,7 @@ export default function RiskOnline() {
 
               <form onSubmit={handleJoinRoom} className="p-4 rounded-[6px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/60 space-y-3 flex flex-col justify-between">
                 <div className="space-y-3">
-                  <h2 className="text-sm font-extrabold text-zinc-900 dark:text-white flex items-center gap-2">
+                  <h2 className="text-sm font-extrabold text-heading flex items-center gap-2">
                     <Users className="w-4 h-4 text-emerald-500" /> Join Existing Room
                   </h2>
                   <input
@@ -409,7 +409,7 @@ export default function RiskOnline() {
                     value={roomCodeInput}
                     onChange={(e) => setRoomCodeInput(e.target.value)}
                     placeholder="Paste Room ID..."
-                    className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-[4px] px-3 py-2 text-xs text-zinc-900 dark:text-white outline-none focus:border-emerald-500 font-mono"
+                    className="w-full bg-card border border-zinc-300 dark:border-zinc-800 rounded-[4px] px-3 py-2 text-xs text-heading outline-none focus:border-emerald-500 font-mono"
                   />
                 </div>
                 <button
@@ -462,11 +462,11 @@ export default function RiskOnline() {
         )}
 
         {onlineGame.status === "waiting" ? (
-          <div className="max-w-xl w-full mx-auto mt-6 bg-white/95 dark:bg-zinc-900/95 border border-zinc-300 dark:border-zinc-700/80 rounded-[6px] p-6 shadow-2xl space-y-5 surface-3d">
+          <div className="max-w-xl w-full mx-auto mt-6 bg-card/95 border border-border rounded-[6px] p-6 shadow-2xl space-y-5 surface-3d">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800 pb-4">
               <div>
-                <h2 className="text-xl font-black text-zinc-900 dark:text-white">Command Lobby</h2>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                <h2 className="text-xl font-black text-heading">Command Lobby</h2>
+                <p className="text-xs text-muted-foreground">
                   Invite up to 6 commanders or deploy AI opponents before launching.
                 </p>
               </div>
@@ -488,7 +488,7 @@ export default function RiskOnline() {
                 >
                   <div className="flex items-center gap-2">
                     <span className={`w-3 h-3 rounded-full ${COLOR_STYLES[p.color].dot}`} />
-                    <span className="text-sm font-bold text-zinc-900 dark:text-white">{p.username}</span>
+                    <span className="text-sm font-bold text-heading">{p.username}</span>
                   </div>
                   <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${COLOR_STYLES[p.color].pill}`}>
                     {COLOR_STYLES[p.color].label}
@@ -519,7 +519,7 @@ export default function RiskOnline() {
                 </button>
               </div>
             ) : (
-              <p className="text-center text-xs text-zinc-500 dark:text-zinc-400 italic">
+              <p className="text-center text-xs text-muted-foreground italic">
                 Waiting for host to start the campaign...
               </p>
             )}
@@ -530,7 +530,7 @@ export default function RiskOnline() {
               <div className="bg-amber-500/15 border border-amber-500/40 rounded-[6px] p-4 flex items-center gap-3 surface-3d">
                 <Award className="w-7 h-7 text-amber-500 shrink-0" />
                 <div>
-                  <h2 className="text-lg font-black text-zinc-900 dark:text-white">
+                  <h2 className="text-lg font-black text-heading">
                     {winnerPlayer?.username || onlineGame.winner} Conquered the World!
                   </h2>
                   <p className="text-xs text-zinc-600 dark:text-zinc-300">
@@ -553,9 +553,9 @@ export default function RiskOnline() {
               </div>
 
               <div className="xl:col-span-3 flex flex-col gap-3">
-                <div className="bg-white/95 dark:bg-zinc-900/95 border border-zinc-300 dark:border-zinc-700/80 rounded-[6px] p-3.5 surface-3d space-y-2.5">
+                <div className="bg-card/95 border border-border rounded-[6px] p-3.5 surface-3d space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    <h3 className="text-xs font-black uppercase tracking-wider text-muted-foreground">
                       Commanders
                     </h3>
                     <button
@@ -588,7 +588,7 @@ export default function RiskOnline() {
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2 min-w-0">
                               <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${COLOR_STYLES[p.color].dot}`} />
-                              <span className="text-xs font-bold truncate text-zinc-900 dark:text-white">
+                              <span className="text-xs font-bold truncate text-heading">
                                 {p.username} {p.color === myColor ? "(You)" : ""}
                               </span>
                             </div>
@@ -596,7 +596,7 @@ export default function RiskOnline() {
                               {tCount} Terr
                             </span>
                           </div>
-                          <div className="flex items-center gap-3 mt-1 text-[10px] font-semibold text-zinc-500 dark:text-zinc-400">
+                          <div className="flex items-center gap-3 mt-1 text-[10px] font-semibold text-muted-foreground">
                             <span>{armyCount} Armies</span>
                             <span>{cardCount} Cards</span>
                             {eliminated && <span className="text-rose-500 font-bold">ELIMINATED</span>}
@@ -607,10 +607,10 @@ export default function RiskOnline() {
                   </div>
                 </div>
 
-                <div className="bg-white/95 dark:bg-zinc-900/95 border border-zinc-300 dark:border-zinc-700/80 rounded-[6px] p-3.5 surface-3d flex flex-col h-72">
+                <div className="bg-card/95 border border-border rounded-[6px] p-3.5 surface-3d flex flex-col h-72">
                   <div className="flex items-center gap-1.5 pb-2 border-b border-zinc-200 dark:border-zinc-800 mb-2">
                     <Swords className="w-3.5 h-3.5 text-cyan-500" />
-                    <h3 className="text-xs font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    <h3 className="text-xs font-black uppercase tracking-wider text-muted-foreground">
                       Room Feed & Chat
                     </h3>
                   </div>
@@ -621,7 +621,7 @@ export default function RiskOnline() {
                           <span className="text-amber-600 dark:text-amber-400 italic">{msg.message}</span>
                         ) : (
                           <span className="text-zinc-700 dark:text-zinc-300">
-                            <strong className="text-zinc-900 dark:text-white">{msg.username}: </strong>
+                            <strong className="text-heading">{msg.username}: </strong>
                             {msg.message}
                           </span>
                         )}

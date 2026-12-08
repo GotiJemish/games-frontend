@@ -124,7 +124,7 @@ export function CluedoBoard({
             ? "bg-emerald-500/15 border-emerald-500/35 text-emerald-300 line-through"
             : marked
             ? "bg-amber-500/15 border-amber-500/40 text-amber-200"
-            : "bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600"
+            : "bg-card/90 border-border text-muted-foreground hover:border-slate-600"
         }`}
       >
         <span className="truncate">{label}</span>
@@ -148,10 +148,10 @@ export function CluedoBoard({
               key={c}
               className={`rounded-xl p-2.5 border ${
                 isElim
-                  ? "bg-slate-950/80 border-slate-800 opacity-45"
+                  ? "bg-surface-subtle border-border opacity-45"
                   : isTurn
                   ? "bg-[#191430] border-violet-400 ring-1 ring-violet-400/60"
-                  : "bg-[#0b1325]/95 border-slate-800"
+                  : "bg-card/95 border-border"
               }`}
             >
               <div className="flex items-center justify-between gap-1">
@@ -162,7 +162,7 @@ export function CluedoBoard({
                   {meta.short}
                 </span>
               </div>
-              <div className="text-[10px] text-slate-400 mt-1 flex justify-between">
+              <div className="text-[10px] text-muted-foreground mt-1 flex justify-between">
                 <span>{(boardState.hands[c] ?? []).length} clues</span>
                 <span>{isElim ? "Eliminated" : boardState.tokens[c]?.room ? ROOM_NAMES[boardState.tokens[c].room!] : "Hallway"}</span>
               </div>
@@ -174,7 +174,7 @@ export function CluedoBoard({
       {/* Private Disproof Event Toast (shown only when viewer is suggester or host) */}
       {boardState.disproof_event && (
         <div className="rounded-xl bg-violet-500/15 border border-violet-400/40 px-4 py-2 text-xs text-violet-200 flex items-center gap-2">
-          <Eye className="w-4 h-4 text-violet-300 shrink-0" />
+          <Eye className="w-4 h-4 text-violet-700 dark:text-violet-300 shrink-0" />
           <span>{boardState.disproof_event.summary}</span>
           {boardState.disproof_event.card && boardState.disproof_event.for_player === viewerColor && (
             <strong className="ml-auto px-2.5 py-0.5 rounded bg-violet-600 text-white">
@@ -187,7 +187,7 @@ export function CluedoBoard({
       {/* Main Layout: Tudor Close 19x19 Blueprint + Case Action Panel + Detective Sheet */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
         {/* Left: Tudor Close Blueprint */}
-        <div className="xl:col-span-6 rounded-2xl bg-[#0a0f1d] border border-violet-500/30 p-3 flex flex-col items-center">
+        <div className="xl:col-span-6 rounded-2xl bg-card border border-violet-500/30 p-3 flex flex-col items-center">
           <svg viewBox={`-4 -4 ${boardPx + 8} ${boardPx + 8}`} className="w-full max-w-[500px] aspect-square select-none">
             <rect x="-2" y="-2" width={boardPx + 4} height={boardPx + 4} rx="8" fill="#111827" stroke="#6366f1" strokeWidth="1.5" />
 
@@ -289,11 +289,11 @@ export function CluedoBoard({
         <div className="xl:col-span-3 space-y-3">
           {boardState.phase === "finished" && boardState.winner && (
             <div className="rounded-2xl bg-amber-500/15 border border-amber-400/50 p-4 space-y-1 text-xs">
-              <div className="font-extrabold text-amber-300 flex items-center gap-1.5 text-sm">
+              <div className="font-extrabold text-amber-600 dark:text-amber-300 flex items-center gap-1.5 text-sm">
                 <Trophy className="w-4 h-4" /> Case Solved by {CLUEDO_COLOR_META[boardState.winner].name}!
               </div>
               {boardState.solution && (
-                <div className="text-slate-200">
+                <div className="text-foreground">
                   Culprit: <strong>{cardLabel(boardState.solution.suspect)}</strong> •{" "}
                   <strong>{cardLabel(boardState.solution.weapon)}</strong> •{" "}
                   <strong>{cardLabel(boardState.solution.room)}</strong>
@@ -304,8 +304,8 @@ export function CluedoBoard({
 
           {/* Turn Controls */}
           {isMyTurn && boardState.phase !== "finished" && (
-            <div className="rounded-2xl bg-[#0b1325]/95 border border-violet-500/35 p-4 space-y-3">
-              <div className="text-xs font-extrabold uppercase tracking-wider text-violet-300">
+            <div className="rounded-2xl bg-card/95 border border-violet-500/35 p-4 space-y-3">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-violet-700 dark:text-violet-300">
                 Action Controls ({CLUEDO_COLOR_META[activeColor].name})
               </div>
 
@@ -331,14 +331,14 @@ export function CluedoBoard({
               )}
 
               {boardState.phase === "rolled" && (
-                <div className="space-y-2 text-xs text-slate-300">
+                <div className="space-y-2 text-xs text-muted-foreground">
                   <div>
                     Rolled <strong className="text-white">{boardState.last_roll?.join(" + ")} = {boardState.steps_left}</strong>. Click a green Room or corridor square.
                   </div>
                   <button
                     type="button"
                     onClick={() => onAction("end_turn", {})}
-                    className="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold flex items-center justify-center gap-1"
+                    className="w-full py-2 rounded-xl bg-surface-subtle hover:bg-surface-hover text-foreground font-bold flex items-center justify-center gap-1"
                   >
                     <SkipForward className="w-3.5 h-3.5" /> End Turn
                   </button>
@@ -346,14 +346,14 @@ export function CluedoBoard({
               )}
 
               {canSuggest && (
-                <div className="space-y-2 pt-2 border-t border-slate-800 text-xs">
-                  <div className="font-bold text-emerald-300 flex items-center gap-1">
+                <div className="space-y-2 pt-2 border-t border-border text-xs">
+                  <div className="font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
                     <Search className="w-3.5 h-3.5" /> Suggest Crime in {ROOM_NAMES[activeTok.room!]}
                   </div>
                   <select
                     value={sugSuspect}
                     onChange={(e) => setSugSuspect(e.target.value)}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-card border border-border text-heading"
                   >
                     {SUSPECTS.map((s) => (
                       <option key={s} value={s}>{SUSPECT_NAMES[s]}</option>
@@ -362,7 +362,7 @@ export function CluedoBoard({
                   <select
                     value={sugWeapon}
                     onChange={(e) => setSugWeapon(e.target.value)}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-card border border-border text-heading"
                   >
                     {WEAPONS.map((w) => (
                       <option key={w} value={w}>{WEAPON_NAMES[w]}</option>
@@ -380,7 +380,7 @@ export function CluedoBoard({
                       <button
                         type="button"
                         onClick={() => onAction("end_turn", {})}
-                        className="px-3 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold"
+                        className="px-3 py-2 rounded-xl bg-surface-subtle border border-border text-muted-foreground font-bold"
                       >
                         Skip
                       </button>
@@ -410,7 +410,7 @@ export function CluedoBoard({
               )}
 
               {boardState.phase !== "disprove" && (
-                <div className="pt-2 border-t border-slate-800">
+                <div className="pt-2 border-t border-border">
                   <button
                     type="button"
                     onClick={() => setShowAccuse((v) => !v)}
@@ -420,13 +420,13 @@ export function CluedoBoard({
                   </button>
                   {showAccuse && (
                     <div className="mt-2 space-y-2 text-xs">
-                      <select value={accSuspect} onChange={(e) => setAccSuspect(e.target.value)} className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700 text-white">
+                      <select value={accSuspect} onChange={(e) => setAccSuspect(e.target.value)} className="w-full px-2 py-1.5 rounded bg-card border border-border text-heading">
                         {SUSPECTS.map((s) => <option key={s} value={s}>{SUSPECT_NAMES[s]}</option>)}
                       </select>
-                      <select value={accWeapon} onChange={(e) => setAccWeapon(e.target.value)} className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700 text-white">
+                      <select value={accWeapon} onChange={(e) => setAccWeapon(e.target.value)} className="w-full px-2 py-1.5 rounded bg-card border border-border text-heading">
                         {WEAPONS.map((w) => <option key={w} value={w}>{WEAPON_NAMES[w]}</option>)}
                       </select>
-                      <select value={accRoom} onChange={(e) => setAccRoom(e.target.value)} className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700 text-white">
+                      <select value={accRoom} onChange={(e) => setAccRoom(e.target.value)} className="w-full px-2 py-1.5 rounded bg-card border border-border text-heading">
                         {ROOMS.map((r) => <option key={r} value={r}>{ROOM_NAMES[r]}</option>)}
                       </select>
                       <button
@@ -444,22 +444,22 @@ export function CluedoBoard({
           )}
 
           {/* Your Dealt Clue Hand */}
-          <div className="rounded-2xl bg-[#0b1325]/95 border border-slate-800 p-3 space-y-2">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="rounded-2xl bg-card/95 border border-border p-3 space-y-2">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               {CLUEDO_COLOR_META[viewerColor].name}&apos;s Clues in Hand
             </div>
             <div className="flex flex-wrap gap-1.5">
               {(boardState.hands[viewerColor] ?? []).map((card) => (
-                <span key={card} className="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-emerald-200 flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3 text-emerald-400" /> {cardLabel(card)}
+                <span key={card} className="px-2 py-1 rounded-lg bg-card border border-border text-xs font-bold text-emerald-200 flex items-center gap-1">
+                  <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> {cardLabel(card)}
                 </span>
               ))}
             </div>
           </div>
 
-          <div className="rounded-2xl bg-[#0b1325]/95 border border-slate-800 p-3 space-y-1.5">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Investigation Log</div>
-            <div className="max-h-36 overflow-y-auto space-y-1 text-xs text-slate-300">
+          <div className="rounded-2xl bg-card/95 border border-border p-3 space-y-1.5">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Investigation Log</div>
+            <div className="max-h-36 overflow-y-auto space-y-1 text-xs text-muted-foreground">
               {[...boardState.disproof_log].reverse().map((line, i) => (
                 <div key={i} className="border-b border-slate-800/50 pb-1">{line}</div>
               ))}
@@ -468,23 +468,23 @@ export function CluedoBoard({
         </div>
 
         {/* Right: Detective Checklist Notebook */}
-        <div className="xl:col-span-3 rounded-2xl bg-[#0b1325]/95 border border-slate-800 p-3.5 space-y-3">
-          <div className="text-xs font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+        <div className="xl:col-span-3 rounded-2xl bg-card/95 border border-border p-3.5 space-y-3">
+          <div className="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-300 flex items-center gap-1.5">
             <ClipboardList className="w-4 h-4" /> Detective Notebook
           </div>
 
           <div className="space-y-1">
-            <div className="text-[10px] font-bold uppercase text-slate-400">Suspects</div>
+            <div className="text-[10px] font-bold uppercase text-muted-foreground">Suspects</div>
             <div className="space-y-1">{SUSPECTS.map((s) => renderCheckRow(s, SUSPECT_NAMES[s]))}</div>
           </div>
 
           <div className="space-y-1">
-            <div className="text-[10px] font-bold uppercase text-slate-400">Weapons</div>
+            <div className="text-[10px] font-bold uppercase text-muted-foreground">Weapons</div>
             <div className="space-y-1">{WEAPONS.map((w) => renderCheckRow(w, WEAPON_NAMES[w]))}</div>
           </div>
 
           <div className="space-y-1">
-            <div className="text-[10px] font-bold uppercase text-slate-400">Rooms</div>
+            <div className="text-[10px] font-bold uppercase text-muted-foreground">Rooms</div>
             <div className="space-y-1">{ROOMS.map((r) => renderCheckRow(r, ROOM_NAMES[r]))}</div>
           </div>
         </div>

@@ -184,13 +184,13 @@ export default function CascadiaAI() {
         <div className="absolute inset-0 arcade-3d-grid opacity-30 pointer-events-none" />
         <BackgroundBlur />
 
-        <div className="relative z-10 w-full max-w-md bg-[#081122] border border-emerald-500/30 rounded-3xl p-7 shadow-2xl space-y-5 surface-3d">
+        <div className="relative z-10 w-full max-w-md bg-card border border-emerald-500/30 rounded-3xl p-7 shadow-2xl space-y-5 surface-3d">
           <div className="text-center space-y-2">
             <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center mx-auto">
-              <Trees className="w-6 h-6 text-emerald-400" />
+              <Trees className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
             </div>
-            <h1 className="text-2xl font-extrabold text-white">Cascadia vs. Computer</h1>
-            <p className="text-xs text-slate-400">Draft against Pacific Northwest AI opponents.</p>
+            <h1 className="text-2xl font-extrabold text-heading">Cascadia vs. Computer</h1>
+            <p className="text-xs text-muted-foreground">Draft against Pacific Northwest AI opponents.</p>
           </div>
 
           {errorMsg && (
@@ -201,20 +201,20 @@ export default function CascadiaAI() {
 
           <form onSubmit={handleStartAI} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                <User className="w-3.5 h-3.5 text-emerald-400" /> Your Ranger Name
+              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <User className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Your Ranger Name
               </label>
               <input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Ranger"
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-400"
+                className="w-full px-4 py-2.5 rounded-xl bg-card/90 border border-border text-heading text-sm focus:outline-none focus:border-emerald-400"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-300">
+              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Table Size
               </label>
               <div className="grid grid-cols-3 gap-2">
@@ -226,7 +226,7 @@ export default function CascadiaAI() {
                     className={`py-2 rounded-xl text-xs font-bold border ${
                       totalPlayers === cnt
                         ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-white border-emerald-400 btn-3d"
-                        : "bg-slate-900/90 border-slate-700 text-slate-300"
+                        : "bg-card/90 border-border text-muted-foreground"
                     }`}
                   >
                     {cnt}P ({cnt - 1} AI)
@@ -236,8 +236,8 @@ export default function CascadiaAI() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                <Shield className="w-3.5 h-3.5 text-emerald-400" /> Bot Difficulty
+              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <Shield className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Bot Difficulty
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {(["easy", "medium", "hard"] as const).map((diff) => (
@@ -248,7 +248,7 @@ export default function CascadiaAI() {
                     className={`py-2 rounded-xl text-xs font-bold uppercase border ${
                       difficulty === diff
                         ? "bg-gradient-to-r from-emerald-500 to-cyan-600 text-white border-emerald-400 btn-3d"
-                        : "bg-slate-900/90 border-slate-700 text-slate-300"
+                        : "bg-card/90 border-border text-muted-foreground"
                     }`}
                   >
                     {diff}
@@ -258,7 +258,7 @@ export default function CascadiaAI() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-300">
+              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Ecosystem Color
               </label>
               <div className="grid grid-cols-4 gap-2">
@@ -270,7 +270,7 @@ export default function CascadiaAI() {
                     className={`py-2 rounded-xl text-xs font-bold border ${
                       color === c
                         ? `${CASC_COLOR_META[c].pill} text-white border-white/50 btn-3d`
-                        : "bg-slate-900/90 border-slate-700 text-slate-300"
+                        : "bg-pill-bg border-pill-border text-muted-foreground hover:border-border-strong"
                     }`}
                   >
                     {c}
@@ -291,7 +291,7 @@ export default function CascadiaAI() {
 
           <Link
             href="/cascadia"
-            className="flex items-center justify-center gap-1.5 text-xs text-slate-400 hover:text-white pt-1"
+            className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-foreground pt-1"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Cascadia Modes
           </Link>
@@ -316,12 +316,12 @@ export default function CascadiaAI() {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 bg-[#0b1325]/95 border border-slate-800 rounded-2xl px-4 py-2.5 text-xs">
-          <div className="flex items-center gap-2 text-slate-300">
-            <span className={`px-2.5 py-1 rounded-full font-bold text-white ${CASC_COLOR_META[color].pill}`}>
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-card/95 border border-border rounded-2xl px-4 py-2.5 text-xs">
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <span className={`px-2.5 py-1 rounded-full font-bold text-heading ${CASC_COLOR_META[color].pill}`}>
               You: {username} ({color})
             </span>
-            <span className="uppercase text-[11px] font-bold text-emerald-400">
+            <span className="uppercase text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
               AI: {difficulty}
             </span>
           </div>
@@ -341,14 +341,14 @@ export default function CascadiaAI() {
           onAction={sendCascadiaAction}
         />
 
-        <div className="rounded-2xl bg-[#0b1325]/95 border border-slate-800 p-3">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+        <div className="rounded-2xl bg-card/95 border border-border p-3">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
             Ecosystem Activity Log
           </div>
-          <div ref={feedContainerRef} className="max-h-32 overflow-y-auto space-y-1 text-xs text-slate-300">
+          <div ref={feedContainerRef} className="max-h-32 overflow-y-auto space-y-1 text-xs text-muted-foreground">
             {chatMessages.map((m, idx) => (
               <div key={idx} className="leading-snug">
-                <span className="text-emerald-400 font-semibold">{m.username ? `${m.username}: ` : ""}</span>
+                <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{m.username ? `${m.username}: ` : ""}</span>
                 <span>{m.message}</span>
               </div>
             ))}

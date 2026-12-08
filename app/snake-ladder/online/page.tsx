@@ -423,7 +423,7 @@ export default function SnakeLadderOnlinePage() {
             <span className={`text-[9px] md:text-xs font-bold leading-none ${
               cellNum === 100 ? "text-amber-600 dark:text-amber-400" :
               cellNum === 1 ? "text-indigo-600 dark:text-indigo-400" :
-              "text-zinc-400 dark:text-zinc-600"
+              "text-muted-foreground dark:text-zinc-600"
             }`}>
               {cellNum}
             </span>
@@ -536,7 +536,7 @@ export default function SnakeLadderOnlinePage() {
       <BackgroundBlur />
 
       {!isJoined ? (
-        <div className="w-full max-w-md bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-6 sm:p-7 surface-3d relative z-10 transition-colors duration-300">
+        <div className="w-full max-w-md bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-6 sm:p-7 surface-3d relative z-10 transition-colors duration-300">
           <div className="text-center mb-5">
             <div className="inline-flex items-center justify-center w-14 h-14 rounded-[5px] bg-gradient-to-b from-indigo-500 to-indigo-700 text-white border border-indigo-300/40 shadow-[0_4px_0_#312e81,0_12px_24px_-4px_rgba(79,70,229,0.4)] mb-3">
               <Globe className="w-7 h-7" />
@@ -544,7 +544,7 @@ export default function SnakeLadderOnlinePage() {
             <h1 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 dark:from-indigo-300 via-purple-500 dark:via-zinc-300 to-indigo-600 dark:to-indigo-300 bg-clip-text text-transparent">
               Online Lobby
             </h1>
-            <p className="text-zinc-500 dark:text-zinc-400 font-mono text-[11px] uppercase tracking-wider mt-1">Real-Time Multiplayer Race</p>
+            <p className="text-muted-foreground font-mono text-[11px] uppercase tracking-wider mt-1">Real-Time Multiplayer Race</p>
           </div>
 
           {errorMsg && (
@@ -564,7 +564,7 @@ export default function SnakeLadderOnlinePage() {
               </button>
               <button
                 onClick={() => setActionType("join")}
-                className="w-full bg-slate-100 dark:bg-[#040914] hover:bg-slate-200 dark:hover:bg-slate-800/80 text-slate-800 dark:text-cyan-100 font-bold border border-slate-300 dark:border-cyan-500/25 rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
+                className="w-full bg-slate-100 dark:bg-[#040914] hover:bg-slate-200 dark:hover:bg-slate-800/80 text-slate-800 dark:text-cyan-100 font-bold border border-border rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
               >
                 Join with Room Code
               </button>
@@ -587,9 +587,9 @@ export default function SnakeLadderOnlinePage() {
                     placeholder="Enter your name"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    className="w-full bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500/40 pl-10 text-slate-900 dark:text-cyan-50 surface-3d-inset transition-colors duration-300"
+                    className="w-full bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500/40 pl-10 text-slate-900 dark:text-cyan-50 surface-3d-inset transition-colors duration-300"
                   />
-                  <User className="w-4 h-4 text-slate-400 dark:text-cyan-400/70 absolute left-3.5 top-3.5" />
+                  <User className="w-4 h-4 text-muted-foreground dark:text-cyan-400/70 absolute left-3.5 top-3.5" />
                 </div>
               </div>
 
@@ -604,7 +604,7 @@ export default function SnakeLadderOnlinePage() {
                       className={`py-3 rounded-[4px] border font-mono text-xs font-bold tracking-wider transition-all cursor-pointer
                         ${color === c 
                           ? `${COLOR_THEMES[c].bg} text-white border-white/40 btn-3d` 
-                          : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-slate-600 dark:text-slate-400 hover:border-indigo-500/50"
+                          : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-muted-foreground hover:border-indigo-500/50"
                         }
                       `}
                     >
@@ -618,7 +618,7 @@ export default function SnakeLadderOnlinePage() {
                 <button
                   type="button"
                   onClick={() => setActionType("select")}
-                  className="flex-1 bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-zinc-700"
+                  className="flex-1 bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-border"
                 >
                   <ArrowLeft className="w-4 h-4" /> Back
                 </button>
@@ -642,7 +642,7 @@ export default function SnakeLadderOnlinePage() {
                   placeholder="Enter game ID"
                   value={gameIdInput}
                   onChange={(e) => setGameIdInput(e.target.value)}
-                  className="w-full bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 text-slate-900 dark:text-cyan-50 surface-3d-inset transition-colors duration-300 font-mono tracking-wider text-center uppercase"
+                  className="w-full bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 text-slate-900 dark:text-cyan-50 surface-3d-inset transition-colors duration-300 font-mono tracking-wider text-center uppercase"
                 />
               </div>
 
@@ -655,9 +655,9 @@ export default function SnakeLadderOnlinePage() {
                     placeholder="Enter your name"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    className="w-full bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500/40 pl-10 text-slate-900 dark:text-cyan-50 surface-3d-inset transition-colors duration-300"
+                    className="w-full bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500/40 pl-10 text-slate-900 dark:text-cyan-50 surface-3d-inset transition-colors duration-300"
                   />
-                  <User className="w-4 h-4 text-slate-400 dark:text-cyan-400/70 absolute left-3.5 top-3.5" />
+                  <User className="w-4 h-4 text-muted-foreground dark:text-cyan-400/70 absolute left-3.5 top-3.5" />
                 </div>
               </div>
 
@@ -672,7 +672,7 @@ export default function SnakeLadderOnlinePage() {
                       className={`py-3 rounded-[4px] border font-mono text-xs font-bold tracking-wider transition-all cursor-pointer
                         ${color === c 
                           ? `${COLOR_THEMES[c].bg} text-white border-white/40 btn-3d` 
-                          : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-slate-600 dark:text-slate-400 hover:border-indigo-500/50"
+                          : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-muted-foreground hover:border-indigo-500/50"
                         }
                       `}
                     >
@@ -686,7 +686,7 @@ export default function SnakeLadderOnlinePage() {
                 <button
                   type="button"
                   onClick={() => setActionType("select")}
-                  className="flex-1 bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-zinc-700"
+                  className="flex-1 bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-border"
                 >
                   <ArrowLeft className="w-4 h-4" /> Back
                 </button>
@@ -703,13 +703,13 @@ export default function SnakeLadderOnlinePage() {
       ) : (
         <div className="w-full max-w-[1100px] mx-auto relative z-10">
           {game?.status === "waiting" ? (
-            <div className="w-full max-w-xl mx-auto bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-6 sm:p-8 surface-3d text-center space-y-6 animate-fade-in">
+            <div className="w-full max-w-xl mx-auto bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-6 sm:p-8 surface-3d text-center space-y-6 animate-fade-in">
               <div>
                 <h1 className="text-3xl font-extrabold text-slate-900 dark:text-cyan-50 mb-1.5">Waiting Lobby</h1>
-                <p className="text-sm text-slate-500 dark:text-slate-400">Share the code below with your opponent to play</p>
+                <p className="text-sm text-muted-foreground">Share the code below with your opponent to play</p>
               </div>
 
-              <div className="bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 p-4 rounded-[4px] surface-3d-inset flex items-center justify-between gap-4">
+              <div className="bg-slate-100 dark:bg-[#040914] border border-border p-4 rounded-[4px] surface-3d-inset flex items-center justify-between gap-4">
                 <span className="font-mono text-lg font-bold tracking-wider text-indigo-600 dark:text-indigo-400 select-all overflow-hidden text-ellipsis whitespace-nowrap">{gameId}</span>
                 <button 
                   onClick={copyToClipboard}
@@ -721,21 +721,21 @@ export default function SnakeLadderOnlinePage() {
               </div>
 
               <div className="space-y-4">
-                <h3 className="font-mono text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 flex items-center gap-2 justify-center">
+                <h3 className="font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2 justify-center">
                   <Users className="w-4 h-4 text-indigo-500" /> Players Joined ({game.players.length}/4)
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {game.players.map((p, idx) => (
-                    <div key={idx} className="bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 p-3.5 rounded-[4px] flex items-center gap-3">
+                    <div key={idx} className="bg-slate-100 dark:bg-[#040914] border border-border p-3.5 rounded-[4px] flex items-center gap-3">
                       <span className={`w-3.5 h-3.5 rounded-full ${COLOR_THEMES[p.color].bg} shadow-sm`} />
                       <div className="text-left min-w-0">
                         <p className="text-sm font-bold text-slate-900 dark:text-cyan-50 leading-none truncate">{p.username}</p>
-                        <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400 capitalize mt-1">{p.color.toLowerCase()}</p>
+                        <p className="font-mono text-[10px] text-muted-foreground capitalize mt-1">{p.color.toLowerCase()}</p>
                       </div>
                     </div>
                   ))}
                   {game.players.length < 4 && (
-                    <div className="bg-slate-50/60 dark:bg-[#040914]/60 border border-dashed border-slate-300 dark:border-cyan-500/25 p-3.5 rounded-[4px] flex items-center justify-center text-slate-400 text-sm">
+                    <div className="bg-slate-50/60 dark:bg-[#040914]/60 border border-dashed border-border p-3.5 rounded-[4px] flex items-center justify-center text-muted-foreground text-sm">
                       <button
                         onClick={handleAddBot}
                         className="bg-indigo-600/10 hover:bg-indigo-600/20 border border-indigo-500/25 text-indigo-600 dark:text-indigo-400 font-semibold text-xs px-3 py-1.5 rounded-[4px] transition-all cursor-pointer active:scale-95 flex items-center gap-1"
@@ -757,7 +757,7 @@ export default function SnakeLadderOnlinePage() {
               <div className="flex gap-4">
                 <button 
                   onClick={handleLeaveGame}
-                  className="flex-1 bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-zinc-700"
+                  className="flex-1 bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-border"
                 >
                   Leave Lobby
                 </button>
@@ -777,12 +777,12 @@ export default function SnakeLadderOnlinePage() {
               {/* Main Board Area */}
               <div className="flex flex-col items-center justify-center gap-2.5">
                 {/* Compact Top HUD Bar */}
-                <div className="w-full max-w-[min(540px,calc(100vh-170px))] bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[5px] px-4 py-2 flex items-center justify-between gap-3 surface-3d backdrop-blur-xl">
+                <div className="w-full max-w-[min(540px,calc(100vh-170px))] bg-card/95 border border-border rounded-[5px] px-4 py-2 flex items-center justify-between gap-3 surface-3d backdrop-blur-xl">
                   <div className="flex items-center gap-2.5">
                     <span className="px-2 py-0.5 rounded-[3px] bg-indigo-500/15 border border-indigo-500/30 font-mono text-[10px] font-bold uppercase tracking-widest text-indigo-700 dark:text-indigo-300">
                       S&amp;L // ONLINE
                     </span>
-                    <span className="font-mono text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">
+                    <span className="font-mono text-xs text-muted-foreground hidden sm:inline">
                       ID: <strong className="text-slate-800 dark:text-cyan-100 select-all">{game?.id}</strong>
                     </span>
                   </div>
@@ -796,7 +796,7 @@ export default function SnakeLadderOnlinePage() {
                 </div>
 
                 {/* Board */}
-                <div className="w-full max-w-[min(540px,calc(100vh-170px))] aspect-square bg-zinc-100 dark:bg-zinc-900 rounded-[6px] p-2.5 border border-slate-300 dark:border-cyan-500/30 surface-3d relative">
+                <div className="w-full max-w-[min(540px,calc(100vh-170px))] aspect-square bg-zinc-100 dark:bg-zinc-900 rounded-[6px] p-2.5 border border-border surface-3d relative">
                   <div 
                     className="grid w-full h-full gap-0.5"
                     style={{ 
@@ -811,7 +811,7 @@ export default function SnakeLadderOnlinePage() {
 
                 {/* Offboard List */}
                 {offBoardPlayers.length > 0 && (
-                  <div className="w-full max-w-[min(540px,calc(100vh-170px))] bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 px-3.5 py-2 rounded-[5px] flex flex-wrap gap-2 items-center surface-3d">
+                  <div className="w-full max-w-[min(540px,calc(100vh-170px))] bg-card/95 border border-border px-3.5 py-2 rounded-[5px] flex flex-wrap gap-2 items-center surface-3d">
                     <span className="font-mono text-[10px] font-bold text-slate-500 uppercase tracking-wider">At Start (0):</span>
                     {offBoardPlayers.map((p, idx) => (
                       <span key={idx} className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] text-xs font-bold border ${COLOR_THEMES[p.color].border} ${COLOR_THEMES[p.color].tint} ${COLOR_THEMES[p.color].text}`}>
@@ -825,7 +825,7 @@ export default function SnakeLadderOnlinePage() {
 
               {/* Right Desktop Command Deck */}
               <div className="flex flex-col gap-4 lg:h-[min(604px,calc(100vh-100px))]">
-                <div className="bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d backdrop-blur-xl shrink-0">
+                <div className="bg-card/95 border border-border rounded-[6px] p-5 surface-3d backdrop-blur-xl shrink-0">
                   <div className="flex justify-between items-center pb-3 mb-4 border-b border-slate-200 dark:border-cyan-500/20">
                     <h2 className="text-base font-black tracking-tight text-slate-900 dark:text-cyan-50 flex items-center gap-2">
                       <Award className="w-4 h-4 text-indigo-500" /> Command Deck
@@ -862,7 +862,7 @@ export default function SnakeLadderOnlinePage() {
                                 <p className={`text-xs truncate ${isMe ? "text-slate-900 dark:text-cyan-50 font-bold" : "text-slate-700 dark:text-slate-300 font-medium"}`}>
                                   {p.username} {isMe && "(You)"}
                                 </p>
-                                <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400">Pos: {pos}/100</p>
+                                <p className="font-mono text-[10px] text-muted-foreground">Pos: {pos}/100</p>
                               </div>
                             </div>
                             {isTurn && (
@@ -886,7 +886,7 @@ export default function SnakeLadderOnlinePage() {
                             Your Turn — Roll!
                           </div>
                         ) : (
-                          <div className="text-slate-500 dark:text-slate-400 text-xs font-mono">
+                          <div className="text-muted-foreground text-xs font-mono">
                             Waiting for <span className="font-bold text-slate-800 dark:text-cyan-200">{game?.current_turn}</span>
                           </div>
                         )}
@@ -906,7 +906,7 @@ export default function SnakeLadderOnlinePage() {
                 </div>
 
                 {/* Tabbed Move Log & Chat */}
-                <div className="bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d backdrop-blur-xl flex-1 flex flex-col min-h-[260px] lg:min-h-0 overflow-hidden">
+                <div className="bg-card/95 border border-border rounded-[6px] p-5 surface-3d backdrop-blur-xl flex-1 flex flex-col min-h-[260px] lg:min-h-0 overflow-hidden">
                   <div className="grid grid-cols-2 gap-1.5 p-1 mb-3 bg-slate-100 dark:bg-[#040914] border border-slate-200 dark:border-cyan-500/20 rounded-[4px] shrink-0">
                     <button
                       type="button"
@@ -914,7 +914,7 @@ export default function SnakeLadderOnlinePage() {
                       className={`py-1.5 rounded-[3px] font-mono text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                         activeTab === "log"
                           ? "bg-indigo-600 text-white shadow-sm"
-                          : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-cyan-200"
+                          : "text-muted-foreground hover:text-slate-800 dark:hover:text-cyan-200"
                       }`}
                     >
                       <Sparkles className="w-3.5 h-3.5" /> Move Log
@@ -925,7 +925,7 @@ export default function SnakeLadderOnlinePage() {
                       className={`py-1.5 rounded-[3px] font-mono text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                         activeTab === "chat"
                           ? "bg-indigo-600 text-white shadow-sm"
-                          : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-cyan-200"
+                          : "text-muted-foreground hover:text-slate-800 dark:hover:text-cyan-200"
                       }`}
                     >
                       <MessageSquare className="w-3.5 h-3.5" /> Chat
@@ -933,7 +933,7 @@ export default function SnakeLadderOnlinePage() {
                   </div>
 
                   {activeTab === "log" ? (
-                    <div ref={logContainerRef} className="flex-1 overflow-y-auto space-y-2 pr-1.5 border border-slate-300 dark:border-cyan-500/20 rounded-[4px] p-3 bg-slate-100 dark:bg-[#040914] surface-3d-inset text-xs font-mono text-slate-600 dark:text-slate-300">
+                    <div ref={logContainerRef} className="flex-1 overflow-y-auto space-y-2 pr-1.5 border border-slate-300 dark:border-cyan-500/20 rounded-[4px] p-3 bg-slate-100 dark:bg-[#040914] surface-3d-inset text-xs font-mono text-muted-foreground">
                       {chatMessages.filter(m => m.type === "roll" || m.type === "move" || m.type === "system").length === 0 ? (
                         <div className="text-slate-500 text-center py-8">Game started. Good luck!</div>
                       ) : (
@@ -956,7 +956,7 @@ export default function SnakeLadderOnlinePage() {
                                 <span className={`w-2 h-2 rounded-full ${COLOR_THEMES[chat.color || "RED"].bg}`} />
                                 <span className="font-bold text-slate-700 dark:text-slate-300">{chat.username}</span>
                               </div>
-                              <p className="bg-white dark:bg-[#081122] p-2.5 rounded-[4px] border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 font-sans">
+                              <p className="bg-card p-2.5 rounded-[4px] border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 font-sans">
                                 {chat.message}
                               </p>
                             </div>
@@ -969,7 +969,7 @@ export default function SnakeLadderOnlinePage() {
                           placeholder="Type message..."
                           value={chatInput}
                           onChange={(e) => setChatInput(e.target.value)}
-                          className="flex-1 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] px-3 py-2 text-xs text-slate-900 dark:text-cyan-50 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                          className="flex-1 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] px-3 py-2 text-xs text-slate-900 dark:text-cyan-50 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                         />
                         <button type="submit" className="p-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-[4px] cursor-pointer active:scale-95">
                           <Send className="w-3.5 h-3.5" />

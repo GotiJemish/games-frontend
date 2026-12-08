@@ -138,18 +138,18 @@ export function BrassBoard({
     <div className="space-y-4">
       {/* Top Status & Market Trackers */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        <div className="lg:col-span-6 rounded-2xl bg-[#0b1325]/95 border border-amber-500/30 p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="lg:col-span-6 rounded-2xl bg-card/95 border border-amber-500/30 p-3.5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="text-xs font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+            <div className="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
               <Factory className="w-4 h-4" />
               {boardState.era === "CANAL" ? "Canal Era" : "Rail Era"} • Round {boardState.round}
             </div>
-            <div className="text-xs text-slate-300 mt-1 flex flex-wrap gap-3">
+            <div className="text-xs text-muted-foreground mt-1 flex flex-wrap gap-3">
               <span>
                 Turn: <strong className={BRASS_COLOR_META[activeColor].text}>{playerNames?.[activeColor] ?? activeColor}</strong> ({boardState.actions_left} act)
               </span>
               <span>Deck: <strong className="text-white">{boardState.draw_deck.length}</strong></span>
-              <span>Order: <strong className="text-slate-200">{boardState.turn_order.join(" → ")}</strong></span>
+              <span>Order: <strong className="text-foreground">{boardState.turn_order.join(" → ")}</strong></span>
             </div>
           </div>
           {boardState.phase === "finished" && boardState.winner && (
@@ -161,11 +161,11 @@ export function BrassBoard({
 
         {/* Coal & Iron Markets */}
         <div className="lg:col-span-6 grid grid-cols-2 gap-3">
-          <div className="rounded-2xl bg-[#0b1325]/95 border border-slate-800 p-3 flex items-center justify-between">
+          <div className="rounded-2xl bg-card/95 border border-border p-3 flex items-center justify-between">
             <div>
-              <div className="text-[11px] font-bold uppercase text-slate-400">Coal Market</div>
-              <div className="text-xs text-slate-200">
-                Stock: <strong className="text-white">{boardState.coal_market}/14</strong> • Buy: <strong className="text-amber-300">£{coalPrice(boardState.coal_market)}</strong>
+              <div className="text-[11px] font-bold uppercase text-muted-foreground">Coal Market</div>
+              <div className="text-xs text-foreground">
+                Stock: <strong className="text-white">{boardState.coal_market}/14</strong> • Buy: <strong className="text-amber-600 dark:text-amber-300">£{coalPrice(boardState.coal_market)}</strong>
               </div>
             </div>
             <div className="flex flex-wrap gap-0.5 max-w-[70px] justify-end">
@@ -175,10 +175,10 @@ export function BrassBoard({
             </div>
           </div>
 
-          <div className="rounded-2xl bg-[#0b1325]/95 border border-slate-800 p-3 flex items-center justify-between">
+          <div className="rounded-2xl bg-card/95 border border-border p-3 flex items-center justify-between">
             <div>
-              <div className="text-[11px] font-bold uppercase text-slate-400">Iron Market</div>
-              <div className="text-xs text-slate-200">
+              <div className="text-[11px] font-bold uppercase text-muted-foreground">Iron Market</div>
+              <div className="text-xs text-foreground">
                 Stock: <strong className="text-white">{boardState.iron_market}/10</strong> • Buy: <strong className="text-orange-300">£{ironPrice(boardState.iron_market)}</strong>
               </div>
             </div>
@@ -201,23 +201,23 @@ export function BrassBoard({
             <div
               key={c}
               className={`rounded-xl p-3 border ${
-                isTurn ? "bg-[#111b33] border-amber-400 ring-1 ring-amber-400/50" : "bg-[#0b1325]/95 border-slate-800"
+                isTurn ? "bg-[#111b33] border-amber-400 ring-1 ring-amber-400/50" : "bg-card/95 border-border"
               }`}
             >
               <div className="flex items-center justify-between gap-1">
                 <span className={`text-xs font-extrabold ${meta.text}`}>{playerNames?.[c] ?? c}</span>
-                <span className="text-xs font-black text-amber-300">{ps.vp} VP</span>
+                <span className="text-xs font-black text-amber-600 dark:text-amber-300">{ps.vp} VP</span>
               </div>
-              <div className="mt-1.5 flex items-center justify-between text-xs text-slate-200">
-                <span className="flex items-center gap-1"><Coins className="w-3.5 h-3.5 text-amber-400" /> £{ps.cash}</span>
-                <span className="flex items-center gap-1"><TrendingUp className="w-3.5 h-3.5 text-emerald-400" /> {ps.income >= 0 ? `+£${ps.income}` : `-£${Math.abs(ps.income)}`}</span>
-                <span className="text-[11px] text-slate-400">Spent £{ps.spent_this_round}</span>
+              <div className="mt-1.5 flex items-center justify-between text-xs text-foreground">
+                <span className="flex items-center gap-1"><Coins className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" /> £{ps.cash}</span>
+                <span className="flex items-center gap-1"><TrendingUp className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> {ps.income >= 0 ? `+£${ps.income}` : `-£${Math.abs(ps.income)}`}</span>
+                <span className="text-[11px] text-muted-foreground">Spent £{ps.spent_this_round}</span>
               </div>
               <div className="mt-2 grid grid-cols-6 gap-1 text-center text-[9px]">
                 {INDUSTRIES.map((ind) => (
-                  <div key={ind} className="rounded bg-slate-900/90 border border-slate-800 py-0.5">
-                    <div className="text-slate-400">{IND_SHORT[ind].short}</div>
-                    <div className="font-bold text-white">L{Math.min(4, ps.mat_next[ind] + 1)}</div>
+                  <div key={ind} className="rounded bg-card/90 border border-border py-0.5">
+                    <div className="text-muted-foreground">{IND_SHORT[ind].short}</div>
+                    <div className="font-bold text-heading">L{Math.min(4, ps.mat_next[ind] + 1)}</div>
                   </div>
                 ))}
               </div>
@@ -229,8 +229,8 @@ export function BrassBoard({
       {/* Main Split: Midlands SVG Board + Right Action & Hand Console */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
         {/* Midlands Network SVG */}
-        <div className="xl:col-span-8 rounded-2xl bg-[#070e1c] border border-amber-500/25 p-3 space-y-2">
-          <div className="w-full rounded-xl bg-gradient-to-br from-[#0f172a] via-[#131d2f] to-[#0a1120] border border-slate-800 overflow-hidden">
+        <div className="xl:col-span-8 rounded-2xl bg-card border border-amber-500/25 p-3 space-y-2">
+          <div className="w-full rounded-xl bg-gradient-to-br from-[#0f172a] via-[#131d2f] to-[#0a1120] border border-border overflow-hidden">
             <svg viewBox="0 0 950 740" className="w-full h-[430px] sm:h-[520px] select-none" preserveAspectRatio="xMidYMid meet">
               {/* Edges (Canals / Rails) */}
               {Object.values(boardState.edges).map((e) => {
@@ -364,7 +364,7 @@ export function BrassBoard({
               })}
             </svg>
           </div>
-          <div className="flex flex-wrap gap-3 text-[11px] text-slate-400">
+          <div className="flex flex-wrap gap-3 text-[11px] text-muted-foreground">
             <span>C: Coal</span>
             <span>I: Iron</span>
             <span>B: Brewery</span>
@@ -378,12 +378,12 @@ export function BrassBoard({
         {/* Right: Card Hand + Action Controls + Activity Log */}
         <div className="xl:col-span-4 space-y-3">
           {/* Player Hand */}
-          <div className="rounded-2xl bg-[#0b1325]/95 border border-slate-800 p-3.5 space-y-2">
+          <div className="rounded-2xl bg-card/95 border border-border p-3.5 space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-extrabold uppercase tracking-wider text-white">
                 {playerNames?.[viewerColor] ?? viewerColor}&apos;s Hand ({viewerPlayer?.hand.length ?? 0})
               </span>
-              <span className="text-[11px] text-amber-300">Click card to spend</span>
+              <span className="text-[11px] text-amber-600 dark:text-amber-300">Click card to spend</span>
             </div>
             <div className="grid grid-cols-2 gap-1.5">
               {(viewerPlayer?.hand ?? []).map((card, idx) => (
@@ -394,10 +394,10 @@ export function BrassBoard({
                   className={`rounded-lg px-2.5 py-2 text-left text-xs font-bold border transition-all ${
                     safeCardIdx === idx
                       ? "bg-amber-500/20 border-amber-400 text-amber-100"
-                      : "bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600"
+                      : "bg-card/90 border-border text-muted-foreground hover:border-slate-600"
                   }`}
                 >
-                  <div className="text-[9px] uppercase text-slate-400">{card.kind}</div>
+                  <div className="text-[9px] uppercase text-muted-foreground">{card.kind}</div>
                   <div className="truncate">{card.label}</div>
                 </button>
               ))}
@@ -406,13 +406,13 @@ export function BrassBoard({
 
           {/* 6 Brass Actions Console */}
           {isMyTurn && boardState.phase === "playing" && (
-            <div className="rounded-2xl bg-[#0b1325]/95 border border-amber-500/35 p-3.5 space-y-3">
+            <div className="rounded-2xl bg-card/95 border border-amber-500/35 p-3.5 space-y-3">
               <div className="grid grid-cols-3 gap-1.5">
                 <button
                   type="button"
                   onClick={() => { setMode("build"); setFirstRailEdge(null); }}
                   className={`py-2 px-2 rounded-lg text-xs font-bold border flex items-center justify-center gap-1 ${
-                    mode === "build" ? "bg-amber-500/25 border-amber-400 text-amber-200" : "bg-slate-900 border-slate-700 text-slate-300"
+                    mode === "build" ? "bg-amber-500/25 border-amber-400 text-amber-200" : "bg-card border-border text-muted-foreground"
                   }`}
                 >
                   <Factory className="w-3.5 h-3.5" /> Build
@@ -421,7 +421,7 @@ export function BrassBoard({
                   type="button"
                   onClick={() => { setMode("network"); setFirstRailEdge(null); }}
                   className={`py-2 px-2 rounded-lg text-xs font-bold border flex items-center justify-center gap-1 ${
-                    mode === "network" ? "bg-cyan-500/25 border-cyan-400 text-cyan-200" : "bg-slate-900 border-slate-700 text-slate-300"
+                    mode === "network" ? "bg-cyan-500/25 border-cyan-400 text-cyan-200" : "bg-card border-border text-muted-foreground"
                   }`}
                 >
                   <Train className="w-3.5 h-3.5" /> Network
@@ -430,7 +430,7 @@ export function BrassBoard({
                   type="button"
                   onClick={() => { setMode("sell"); setFirstRailEdge(null); }}
                   className={`py-2 px-2 rounded-lg text-xs font-bold border flex items-center justify-center gap-1 ${
-                    mode === "sell" ? "bg-emerald-500/25 border-emerald-400 text-emerald-200" : "bg-slate-900 border-slate-700 text-slate-300"
+                    mode === "sell" ? "bg-emerald-500/25 border-emerald-400 text-emerald-200" : "bg-card border-border text-muted-foreground"
                   }`}
                 >
                   <Beer className="w-3.5 h-3.5" /> Sell
@@ -439,7 +439,7 @@ export function BrassBoard({
                   type="button"
                   onClick={() => setMode("develop")}
                   className={`py-2 px-2 rounded-lg text-xs font-bold border flex items-center justify-center gap-1 ${
-                    mode === "develop" ? "bg-violet-500/25 border-violet-400 text-violet-200" : "bg-slate-900 border-slate-700 text-slate-300"
+                    mode === "develop" ? "bg-violet-500/25 border-violet-400 text-violet-200" : "bg-card border-border text-muted-foreground"
                   }`}
                 >
                   <Wrench className="w-3.5 h-3.5" /> Develop
@@ -462,7 +462,7 @@ export function BrassBoard({
               </div>
 
               {mode === "build" && (
-                <div className="space-y-1.5 text-xs text-slate-300">
+                <div className="space-y-1.5 text-xs text-muted-foreground">
                   <div>Optional preferred dual-slot industry, then click a highlighted slot on the map:</div>
                   <div className="flex flex-wrap gap-1">
                     {INDUSTRIES.map((ind) => {
@@ -474,7 +474,7 @@ export function BrassBoard({
                           type="button"
                           onClick={() => setChosenBuildInd((prev) => (prev === ind ? null : ind))}
                           className={`px-2 py-1 rounded border text-[10px] font-bold ${
-                            chosenBuildInd === ind ? "bg-emerald-500/25 border-emerald-400 text-white" : "bg-slate-900 border-slate-700 text-slate-300"
+                            chosenBuildInd === ind ? "bg-emerald-500/25 border-emerald-400 text-white" : "bg-card border-border text-muted-foreground"
                           }`}
                         >
                           {IND_SHORT[ind].label} {sp ? `(£${sp.cost})` : "Max"}
@@ -486,7 +486,7 @@ export function BrassBoard({
               )}
 
               {mode === "network" && (
-                <div className="text-xs text-slate-300 space-y-1.5">
+                <div className="text-xs text-muted-foreground space-y-1.5">
                   <div>
                     Click a green route on the map ({boardState.era === "CANAL" ? "Canal £3" : doubleRail ? "Double Rail £15 + 2 Coal + 1 Beer" : "Rail £5 + 1 Coal"}).
                   </div>
@@ -495,7 +495,7 @@ export function BrassBoard({
                       type="button"
                       onClick={() => { setDoubleRail((d) => !d); setFirstRailEdge(null); }}
                       className={`px-2.5 py-1 rounded-lg border text-xs font-bold ${
-                        doubleRail ? "bg-amber-500/25 border-amber-400 text-amber-200" : "bg-slate-900 border-slate-700 text-slate-300"
+                        doubleRail ? "bg-amber-500/25 border-amber-400 text-amber-200" : "bg-card border-border text-muted-foreground"
                       }`}
                     >
                       {doubleRail ? "Double Rail Active (Pick 2 links)" : "Enable Double Rail (£15+2C+Beer)"}
@@ -506,7 +506,7 @@ export function BrassBoard({
 
               {mode === "develop" && (
                 <div className="space-y-2 text-xs">
-                  <div className="text-slate-300">Select 1–2 lowest tiles to Develop (costs 1 Iron each):</div>
+                  <div className="text-muted-foreground">Select 1–2 lowest tiles to Develop (costs 1 Iron each):</div>
                   <div className="flex flex-wrap gap-1">
                     {INDUSTRIES.map((ind) => (
                       <button
@@ -514,7 +514,7 @@ export function BrassBoard({
                         type="button"
                         onClick={() => toggleDevInd(ind)}
                         className={`px-2 py-1 rounded border text-[11px] font-bold ${
-                          devInds.includes(ind) ? "bg-violet-500/30 border-violet-400 text-white" : "bg-slate-900 border-slate-700 text-slate-300"
+                          devInds.includes(ind) ? "bg-violet-500/30 border-violet-400 text-white" : "bg-card border-border text-muted-foreground"
                         }`}
                       >
                         {IND_SHORT[ind].label} (L{Math.min(4, activePlayer.mat_next[ind] + 1)})
@@ -535,11 +535,11 @@ export function BrassBoard({
               {mode === "sell" && (
                 <div className="space-y-1.5 text-xs">
                   {sellableItems.length === 0 ? (
-                    <div className="text-slate-400">No unflipped Cotton, Manufactures, or Pottery linked to an accepting Merchant.</div>
+                    <div className="text-muted-foreground">No unflipped Cotton, Manufactures, or Pottery linked to an accepting Merchant.</div>
                   ) : (
                     sellableItems.map((it) => (
-                      <div key={`${it.cityId}-${it.slotIdx}`} className="rounded-lg bg-slate-900 border border-slate-800 p-2 space-y-1">
-                        <div className="font-bold text-white">
+                      <div key={`${it.cityId}-${it.slotIdx}`} className="rounded-lg bg-card border border-border p-2 space-y-1">
+                        <div className="font-bold text-heading">
                           {NODES[it.cityId].name} — L{it.level} {IND_SHORT[it.industry].label} (+{it.vp} VP)
                         </div>
                         <div className="flex flex-wrap gap-1">
@@ -563,9 +563,9 @@ export function BrassBoard({
           )}
 
           {/* Industrial Ledger Log */}
-          <div className="rounded-2xl bg-[#0b1325]/95 border border-slate-800 p-3 space-y-1.5">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Industrial Ledger</div>
-            <div className="max-h-36 overflow-y-auto space-y-1 text-xs text-slate-300">
+          <div className="rounded-2xl bg-card/95 border border-border p-3 space-y-1.5">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Industrial Ledger</div>
+            <div className="max-h-36 overflow-y-auto space-y-1 text-xs text-muted-foreground">
               {[...boardState.log].reverse().map((line, i) => (
                 <div key={i} className="border-b border-slate-800/50 pb-1">{line}</div>
               ))}

@@ -146,7 +146,7 @@ export function ClueBoard({
   return (
     <div className="w-full flex flex-col gap-3.5 select-none">
       {/* Phase & Action Command Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[5px] surface-3d-inset">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-slate-100 dark:bg-[#040914] border border-border rounded-[5px] surface-3d-inset">
         <div className="flex items-center gap-2.5">
           {currentTurn && <span className={`w-3 h-3 rounded-full ${SUSPECT_META[currentTurn].dot}`} />}
           <span className="font-mono text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-cyan-100">
@@ -211,10 +211,10 @@ export function ClueBoard({
       {isMyDisprove && pendingDisprove && (
         <div className="bg-amber-500/15 border border-amber-500/50 rounded-[6px] p-3.5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-black uppercase text-amber-300">
+            <p className="text-xs font-black uppercase text-amber-600 dark:text-amber-300">
               Secret Disproof Needed ({SUSPECT_META[pendingDisprove.suggester].name})
             </p>
-            <p className="text-[11px] text-slate-200 mt-0.5">
+            <p className="text-[11px] text-foreground mt-0.5">
               They suggested <strong>{SUSPECT_META[pendingDisprove.suspect as ClueColor]?.name}</strong> with the{" "}
               <strong>{WEAPON_NAMES[pendingDisprove.weapon]}</strong> in the <strong>{ROOM_NAMES[pendingDisprove.room]}</strong>.
               Choose 1 card to privately reveal:
@@ -246,7 +246,7 @@ export function ClueBoard({
             <select
               value={sugSuspect}
               onChange={(e) => setSugSuspect(e.target.value as ClueColor)}
-              className="bg-slate-900 border border-slate-700 rounded-[4px] px-2.5 py-1.5 text-xs text-white font-semibold"
+              className="bg-card border border-border rounded-[4px] px-2.5 py-1.5 text-xs text-heading font-semibold"
             >
               {SUSPECTS.map((s) => (
                 <option key={s} value={s}>
@@ -257,7 +257,7 @@ export function ClueBoard({
             <select
               value={sugWeapon}
               onChange={(e) => setSugWeapon(e.target.value)}
-              className="bg-slate-900 border border-slate-700 rounded-[4px] px-2.5 py-1.5 text-xs text-white font-semibold"
+              className="bg-card border border-border rounded-[4px] px-2.5 py-1.5 text-xs text-heading font-semibold"
             >
               {WEAPONS.map((w) => (
                 <option key={w} value={w}>
@@ -279,7 +279,7 @@ export function ClueBoard({
       {/* Main Board + Private Notebook Split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* Tudor Mansion 19x19 Architectural Floorplan */}
-        <div className="lg:col-span-7 bg-[#060f1d] border-2 border-cyan-500/35 rounded-[6px] p-2 shadow-xl overflow-hidden">
+        <div className="lg:col-span-7 bg-card border-2 border-cyan-500/35 rounded-[6px] p-2 shadow-xl overflow-hidden">
           <svg viewBox={`0 0 ${BOARD_PX} ${BOARD_PX}`} className="w-full h-auto block rounded-[4px]">
             <rect x="0" y="0" width={BOARD_PX} height={BOARD_PX} fill="#0b1526" />
 
@@ -478,26 +478,26 @@ export function ClueBoard({
         <div className="lg:col-span-5 flex flex-col gap-3">
           {/* Secret Disproof Banner */}
           {boardState.disproof_event && (
-            <div className="bg-slate-900/90 border border-cyan-500/30 rounded-[6px] p-3 text-xs">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-cyan-400 font-bold mb-1">
+            <div className="bg-card/90 border border-cyan-500/30 rounded-[6px] p-3 text-xs">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-cyan-600 dark:text-cyan-400 font-bold mb-1">
                 Latest Investigation Clues
               </p>
               {boardState.disproof_event.disprover ? (
                 boardState.disproof_event.suggester === viewColor && isPrivacyRevealed ? (
-                  <p className="text-emerald-300 font-semibold">
+                  <p className="text-emerald-700 dark:text-emerald-300 font-semibold">
                     {SUSPECT_META[boardState.disproof_event.disprover].name} privately showed you:{" "}
                     <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-white font-black">
                       {cardLabel(boardState.disproof_event.card || "")}
                     </span>
                   </p>
                 ) : (
-                  <p className="text-slate-300">
+                  <p className="text-muted-foreground">
                     {SUSPECT_META[boardState.disproof_event.disprover].name} showed 1 secret card to{" "}
                     {SUSPECT_META[boardState.disproof_event.suggester].name}.
                   </p>
                 )
               ) : (
-                <p className="text-amber-300 font-semibold">
+                <p className="text-amber-600 dark:text-amber-300 font-semibold">
                   No player could disprove {SUSPECT_META[boardState.disproof_event.suggester].name}&apos;s suggestion!
                 </p>
               )}
@@ -507,10 +507,10 @@ export function ClueBoard({
           {/* Solution reveal when game ends */}
           {boardState.phase === "finished" && (
             <div className="bg-amber-500/15 border border-amber-400/50 rounded-[6px] p-3 text-xs">
-              <p className="font-mono text-[10px] font-black uppercase text-amber-300 mb-1">
+              <p className="font-mono text-[10px] font-black uppercase text-amber-600 dark:text-amber-300 mb-1">
                 Case File Solution Revealed
               </p>
-              <p className="text-white font-bold">
+              <p className="text-heading font-bold">
                 {cardLabel(boardState.solution.suspect)} • {cardLabel(boardState.solution.weapon)} •{" "}
                 {cardLabel(boardState.solution.room)}
               </p>
@@ -518,7 +518,7 @@ export function ClueBoard({
           )}
 
           {/* Private Hand & Notebook Card */}
-          <div className="bg-slate-950/90 border border-cyan-500/25 rounded-[6px] p-3.5 space-y-3">
+          <div className="bg-surface-subtle border border-cyan-500/25 rounded-[6px] p-3.5 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className={`w-2.5 h-2.5 rounded-full ${SUSPECT_META[viewColor].dot}`} />
@@ -539,16 +539,16 @@ export function ClueBoard({
             </div>
 
             {!isPrivacyRevealed ? (
-              <div className="py-8 text-center border border-dashed border-slate-700 rounded-[4px] space-y-2">
-                <p className="text-xs text-slate-300 font-semibold">
+              <div className="py-8 text-center border border-dashed border-border rounded-[4px] space-y-2">
+                <p className="text-xs text-muted-foreground font-semibold">
                   Pass device to <strong>{playerNames[viewColor] || SUSPECT_META[viewColor].name}</strong>
                 </p>
-                <p className="text-[11px] text-slate-400">Tap &quot;Reveal Hand&quot; when ready so others can&apos;t peek.</p>
+                <p className="text-[11px] text-muted-foreground">Tap &quot;Reveal Hand&quot; when ready so others can&apos;t peek.</p>
               </div>
             ) : (
               <>
                 <div>
-                  <p className="font-mono text-[10px] uppercase text-slate-400 font-bold mb-1.5">
+                  <p className="font-mono text-[10px] uppercase text-muted-foreground font-bold mb-1.5">
                     Your Dealt Cards ({myHand.length})
                   </p>
                   <div className="flex flex-wrap gap-1.5">
@@ -564,14 +564,14 @@ export function ClueBoard({
                 </div>
 
                 {/* Detective Checklist */}
-                <div className="space-y-2 pt-1 border-t border-slate-800 max-h-72 overflow-y-auto pr-1">
+                <div className="space-y-2 pt-1 border-t border-border max-h-72 overflow-y-auto pr-1">
                   {[
                     { title: "Suspects", items: SUSPECTS as readonly string[] },
                     { title: "Weapons", items: WEAPONS as readonly string[] },
                     { title: "Rooms", items: ROOMS as readonly string[] },
                   ].map((group) => (
                     <div key={group.title}>
-                      <p className="font-mono text-[10px] uppercase font-bold text-slate-400 mb-1">
+                      <p className="font-mono text-[10px] uppercase font-bold text-muted-foreground mb-1">
                         {group.title}
                       </p>
                       <div className="grid grid-cols-2 gap-1">
@@ -589,17 +589,17 @@ export function ClueBoard({
                                 knownCleared
                                   ? "bg-emerald-500/10 border-emerald-500/30 text-slate-400 line-through"
                                   : isCleared
-                                    ? "bg-slate-800/70 border-slate-700 text-slate-400 line-through"
+                                    ? "bg-slate-800/70 border-border text-slate-400 line-through"
                                     : isSus
                                       ? "bg-rose-500/20 border-rose-400/60 text-rose-200 font-bold"
-                                      : "bg-slate-900 border-slate-700 text-slate-200 hover:border-slate-500"
+                                      : "bg-card border-border text-foreground hover:border-slate-500"
                               }`}
                             >
                               <span className="truncate">{cardLabel(item)}</span>
                               {isCleared ? (
-                                <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
+                                <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
                               ) : isSus ? (
-                                <HelpCircle className="w-3 h-3 text-rose-400 shrink-0" />
+                                <HelpCircle className="w-3 h-3 text-rose-600 dark:text-rose-400 shrink-0" />
                               ) : null}
                             </button>
                           );
@@ -617,21 +617,21 @@ export function ClueBoard({
       {/* Final Accusation Modal */}
       {showAccuseModal && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-[#081122] border border-rose-500/50 rounded-[6px] p-5 space-y-4 shadow-2xl">
-            <div className="flex items-center gap-2 text-rose-400">
+          <div className="w-full max-w-md bg-card border border-rose-500/50 rounded-[6px] p-5 space-y-4 shadow-2xl">
+            <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400">
               <ShieldAlert className="w-5 h-5" />
               <h3 className="text-base font-black uppercase tracking-wider">Final Accusation</h3>
             </div>
-            <p className="text-xs text-slate-300">
+            <p className="text-xs text-muted-foreground">
               Warning: A wrong accusation eliminates you from active movement, though you still show cards to disprove others.
             </p>
             <div className="space-y-3">
               <div>
-                <label className="text-[10px] font-mono uppercase text-slate-400 block mb-1">Suspect</label>
+                <label className="text-[10px] font-mono uppercase text-muted-foreground block mb-1">Suspect</label>
                 <select
                   value={accSuspect}
                   onChange={(e) => setAccSuspect(e.target.value as ClueColor)}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-[4px] px-3 py-2 text-xs text-white"
+                  className="w-full bg-card border border-border rounded-[4px] px-3 py-2 text-xs text-heading"
                 >
                   {SUSPECTS.map((s) => (
                     <option key={s} value={s}>{SUSPECT_META[s].name}</option>
@@ -639,11 +639,11 @@ export function ClueBoard({
                 </select>
               </div>
               <div>
-                <label className="text-[10px] font-mono uppercase text-slate-400 block mb-1">Weapon</label>
+                <label className="text-[10px] font-mono uppercase text-muted-foreground block mb-1">Weapon</label>
                 <select
                   value={accWeapon}
                   onChange={(e) => setAccWeapon(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-[4px] px-3 py-2 text-xs text-white"
+                  className="w-full bg-card border border-border rounded-[4px] px-3 py-2 text-xs text-heading"
                 >
                   {WEAPONS.map((w) => (
                     <option key={w} value={w}>{WEAPON_NAMES[w]}</option>
@@ -651,11 +651,11 @@ export function ClueBoard({
                 </select>
               </div>
               <div>
-                <label className="text-[10px] font-mono uppercase text-slate-400 block mb-1">Room</label>
+                <label className="text-[10px] font-mono uppercase text-muted-foreground block mb-1">Room</label>
                 <select
                   value={accRoom}
                   onChange={(e) => setAccRoom(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-[4px] px-3 py-2 text-xs text-white"
+                  className="w-full bg-card border border-border rounded-[4px] px-3 py-2 text-xs text-heading"
                 >
                   {ROOMS.map((r) => (
                     <option key={r} value={r}>{ROOM_NAMES[r]}</option>

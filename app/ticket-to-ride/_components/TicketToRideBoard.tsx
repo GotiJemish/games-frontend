@@ -111,7 +111,7 @@ export function TicketToRideBoard({
   return (
     <div className="w-full flex flex-col gap-3 select-none">
       {/* Turn Status & Card Market Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 px-4 py-3 bg-[#081122] border border-cyan-500/30 rounded-[6px] surface-3d-inset">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 px-4 py-3 bg-card border border-cyan-500/30 rounded-[6px] surface-3d-inset">
         <div className="flex items-center gap-2.5">
           {currentTurn && <span className={`w-3.5 h-3.5 rounded-full ${PLAYER_STYLES[currentTurn].dot}`} />}
           <div>
@@ -124,7 +124,7 @@ export function TicketToRideBoard({
                       boardState.draws_left === 1 ? "Draw 1 More Train Card" : "Claim Route, Draw Cards, or Draw Tickets"
                     }`}
             </p>
-            <p className="font-mono text-[10px] text-slate-400 mt-0.5">
+            <p className="font-mono text-[10px] text-muted-foreground mt-0.5">
               {boardState.final_turns_left !== null
                 ? `FINAL ROUND • ${boardState.final_turns_left} turn(s) remaining`
                 : `Deck: ${boardState.train_deck.length} Trains • ${boardState.ticket_deck.length} Tickets`}
@@ -182,7 +182,7 @@ export function TicketToRideBoard({
       {canInteract && phase === "keep_tickets" && boardState.pending_tickets.length > 0 && (
         <div className="bg-amber-500/15 border border-amber-400/50 rounded-[6px] p-3.5 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-black uppercase text-amber-300">
+            <p className="text-xs font-black uppercase text-amber-600 dark:text-amber-300">
               Choose at least {boardState.min_keep} Destination Ticket(s) to Keep
             </p>
             <button
@@ -210,7 +210,7 @@ export function TicketToRideBoard({
                   className={`p-2.5 rounded-[5px] border text-left transition-all cursor-pointer ${
                     picked
                       ? "bg-emerald-500/20 border-emerald-400 text-white"
-                      : "bg-slate-900/90 border-slate-700 text-slate-300 hover:border-slate-500"
+                      : "bg-card/90 border-border text-muted-foreground hover:border-slate-500"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -251,7 +251,7 @@ export function TicketToRideBoard({
             <button
               type="button"
               onClick={() => setPendingGrayRoute(null)}
-              className="px-2.5 py-1 rounded-[4px] bg-slate-800 text-slate-300 text-[11px] font-bold cursor-pointer"
+              className="px-2.5 py-1 rounded-[4px] bg-surface-subtle border border-border text-muted-foreground text-[11px] font-bold cursor-pointer"
             >
               Cancel
             </button>
@@ -260,7 +260,7 @@ export function TicketToRideBoard({
       )}
 
       {/* Real Natural Earth North America Railway Map */}
-      <div className="bg-[#05101f] border-2 border-cyan-500/35 rounded-[6px] p-1.5 shadow-2xl overflow-hidden">
+      <div className="bg-card border-2 border-cyan-500/35 rounded-[6px] p-1.5 shadow-2xl overflow-hidden">
         <svg viewBox="0 0 1000 560" className="w-full h-auto block rounded-[4px]">
           <defs>
             <radialGradient id="ttrOcean" cx="50%" cy="50%" r="68%">
@@ -398,10 +398,10 @@ export function TicketToRideBoard({
       </div>
 
       {/* Private Hand + Active Destination Tickets */}
-      <div className="bg-[#081122] border border-cyan-500/25 rounded-[6px] p-3.5 space-y-3">
+      <div className="bg-card border border-cyan-500/25 rounded-[6px] p-3.5 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <TrainFront className="w-4 h-4 text-cyan-400" />
+            <TrainFront className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
             <h3 className="font-mono text-xs font-black uppercase text-cyan-200">
               {playerNames[viewColor] || viewColor}&apos;s Train Cards &amp; Tickets
             </h3>
@@ -419,8 +419,8 @@ export function TicketToRideBoard({
         </div>
 
         {!isPrivacyRevealed ? (
-          <div className="py-5 text-center border border-dashed border-slate-700 rounded-[4px]">
-            <p className="text-xs text-slate-300">
+          <div className="py-5 text-center border border-dashed border-border rounded-[4px]">
+            <p className="text-xs text-muted-foreground">
               Pass device to <strong>{playerNames[viewColor] || viewColor}</strong> and tap &quot;Reveal Hand&quot;.
             </p>
           </div>
@@ -440,7 +440,7 @@ export function TicketToRideBoard({
               ))}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1.5 pt-2 border-t border-slate-800">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1.5 pt-2 border-t border-border">
               {myTickets.map((tid) => {
                 const tm = TICKETS[tid];
                 const done = areCitiesConnected(boardState.claimed_routes, viewColor, tm.city1, tm.city2);
@@ -450,13 +450,13 @@ export function TicketToRideBoard({
                     className={`px-2.5 py-1.5 rounded-[4px] border text-[11px] flex items-center justify-between gap-2 ${
                       done
                         ? "bg-emerald-500/15 border-emerald-400/50 text-emerald-200"
-                        : "bg-slate-900/90 border-slate-700 text-slate-200"
+                        : "bg-card/90 border-border text-foreground"
                     }`}
                   >
                     <span className="truncate font-semibold">{tm.city1} ↔ {tm.city2}</span>
                     <div className="flex items-center gap-1 shrink-0">
-                      {done && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />}
-                      <span className="font-mono font-black text-amber-300">+{tm.points}</span>
+                      {done && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
+                      <span className="font-mono font-black text-amber-600 dark:text-amber-300">+{tm.points}</span>
                     </div>
                   </div>
                 );

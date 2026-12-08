@@ -428,15 +428,15 @@ export default function GameLobby() {
             </div>
           </div>
 
-          <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-[4px] bg-white/85 dark:bg-[#081122]/90 border border-cyan-500/35 dark:border-cyan-400/35 font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-700 dark:text-cyan-300 surface-3d">
-            <span className="w-2 h-2 rounded-full bg-cyan-500 shadow-[0_0_8px_#06b6d4] animate-pulse inline-block" />
+          <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-[4px] bg-card/90 border border-accent-border font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-accent surface-3d">
+            <span className="w-2 h-2 rounded-full bg-accent shadow-[0_0_8px_var(--accent)] animate-pulse inline-block" />
             NEXUS // 3D MULTIPLAYER PROTOCOL
           </div>
 
           <h1 className="text-4xl md:text-6xl font-black tracking-tight bg-gradient-to-b from-slate-950 via-sky-700 to-indigo-700 dark:from-white dark:via-cyan-200 dark:to-sky-400 bg-clip-text text-transparent">
             Web Board Arcade
           </h1>
-          <p className="text-slate-600 dark:text-slate-400 text-base md:text-lg max-w-xl mx-auto leading-relaxed">
+          <p className="text-muted-foreground text-base md:text-lg max-w-xl mx-auto leading-relaxed">
             Experience classic board games online with real-time multiplayer lobbies or local pass &amp; play on a single device.
           </p>
         </div>
@@ -462,12 +462,12 @@ export default function GameLobby() {
         </div>
 
         {/* Footer */}
-        <div className="flex flex-wrap justify-center items-center gap-4 md:gap-6 text-xs font-mono text-slate-500 dark:text-cyan-400/70 border-t border-cyan-500/20 pt-7 select-none">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[4px] bg-white/80 dark:bg-[#081122]/85 border border-cyan-500/25">
-            <Trophy className="w-3.5 h-3.5 text-cyan-500" />
+        <div className="flex flex-wrap justify-center items-center gap-4 md:gap-6 text-xs font-mono text-muted-foreground border-t border-border pt-7 select-none">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[4px] bg-card/85 border border-accent-border">
+            <Trophy className="w-3.5 h-3.5 text-accent" />
             <span className="font-bold uppercase tracking-wider">Leaderboards // Online Soon</span>
           </div>
-          <span className="hidden sm:inline text-cyan-500/50">•</span>
+          <span className="hidden sm:inline text-accent/50">•</span>
           <span className="font-semibold uppercase tracking-wider">Fast, Light, &amp; Offline-First Mode Enabled</span>
         </div>
       </div>

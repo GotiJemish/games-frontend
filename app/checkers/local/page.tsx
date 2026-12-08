@@ -207,10 +207,10 @@ export default function CheckersLocal() {
       <BackgroundBlur/>
       <div className="w-full max-w-6xl z-10 flex flex-col lg:flex-row gap-8 items-center justify-center mt-12">
         {isSetup ? (
-          <div className="w-full max-w-md bg-white dark:bg-zinc-900/60 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 shadow-xl">
+          <div className="w-full max-w-md bg-card/60 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 shadow-xl">
             <div className="text-center space-y-2 mb-6">
               <h2 className="text-2xl font-black">Local Pass & Play</h2>
-              <p className="text-zinc-500 dark:text-zinc-400 text-sm">Enter player names below to start the checkers battle.</p>
+              <p className="text-muted-foreground text-sm">Enter player names below to start the checkers battle.</p>
             </div>
             <form onSubmit={handleStartGame} className="space-y-4">
               <div>
@@ -238,13 +238,13 @@ export default function CheckersLocal() {
           <>
             <div className="flex-1 flex flex-col items-center gap-6">
               {/* Scoreboard */}
-              <div className="w-full max-w-md grid grid-cols-2 bg-white dark:bg-zinc-900/60 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 text-center shadow-lg gap-2">
+              <div className="w-full max-w-md grid grid-cols-2 bg-card/60 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 text-center shadow-lg gap-2">
                 <div className="border-r border-zinc-200 dark:border-zinc-800">
-                  <p className="text-xs text-zinc-400 dark:text-zinc-500 font-bold truncate">{p1Name} (Red)</p>
+                  <p className="text-xs text-muted-foreground dark:text-zinc-500 font-bold truncate">{p1Name} (Red)</p>
                   <p className="text-xl font-extrabold text-red-500 mt-1">{scores.RED}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-zinc-400 dark:text-zinc-500 font-bold truncate">{p2Name} (Black)</p>
+                  <p className="text-xs text-muted-foreground dark:text-zinc-500 font-bold truncate">{p2Name} (Black)</p>
                   <p className="text-xl font-extrabold text-zinc-800 dark:text-zinc-200 mt-1">{scores.BLACK}</p>
                 </div>
               </div>
@@ -287,12 +287,7 @@ export default function CheckersLocal() {
                       <button
                         key={idx}
                         onClick={() => handleCellClick(idx)}
-                        className={`relative flex items-center justify-center transition-all duration-150
-                          ${isDark ? "bg-amber-800/80 dark:bg-amber-900/90" : "bg-amber-200 dark:bg-amber-100/90"}
-                          ${isSelected ? "ring-3 ring-yellow-400 z-10" : ""}
-                          ${isTarget ? "ring-2 ring-green-400/70" : ""}
-                          ${!winner ? "cursor-pointer hover:brightness-110" : "cursor-default"}
-                        `}
+                        className={`relative flex items-center justify-center transition-all duration-150 ${isDark ? "bg-amber-800/80 dark:bg-amber-900/90" : "bg-amber-200 dark:bg-amber-100/90"} ${isSelected ? "ring-3 ring-yellow-400 z-10" : ""} ${isTarget ? "ring-2 ring-green-400/70" : ""} ${!winner ? "cursor-pointer hover:brightness-110" : "cursor-default"}`}
                         style={{ aspectRatio: "1/1" }}
                         disabled={!!winner}
                       >
@@ -303,14 +298,11 @@ export default function CheckersLocal() {
 
                         {/* Piece */}
                         {piece && (
-                          <div className={`w-[75%] h-[75%] rounded-full border-2 shadow-lg flex items-center justify-center transition-transform
-                            ${pieceColor === "red" 
+                          <div className={`w-[75%] h-[75%] rounded-full border-2 shadow-lg flex items-center justify-center transition-transform ${pieceColor === "red" 
                               ? "bg-gradient-to-br from-red-500 to-red-700 border-red-400 shadow-red-900/50" 
-                              : "bg-gradient-to-br from-zinc-700 to-zinc-900 border-zinc-500 shadow-zinc-900/50"}
-                            ${isSelected ? "scale-110 shadow-xl" : "hover:scale-105"}
-                          `}>
+                              : "bg-gradient-to-br from-zinc-700 to-zinc-900 border-zinc-500 shadow-zinc-900/50"} ${isSelected ? "scale-110 shadow-xl" : "hover:scale-105"}`}>
                             {isKing && (
-                              <span className="text-amber-300 text-lg font-bold drop-shadow-lg select-none">♔</span>
+                              <span className="text-amber-600 dark:text-amber-300 text-lg font-bold drop-shadow-lg select-none">♔</span>
                             )}
                           </div>
                         )}
@@ -322,23 +314,23 @@ export default function CheckersLocal() {
 
               {/* Reset Controls */}
               <div className="flex gap-4">
-                <button onClick={resetGame} className="inline-flex items-center gap-2 px-5 py-3 bg-white dark:bg-zinc-900 border border-zinc-250 dark:border-zinc-800 text-sm font-black rounded-2xl hover:text-red-500 hover:border-red-500/50 shadow-md active:scale-95 transition-all cursor-pointer">
+                <button onClick={resetGame} className="inline-flex items-center gap-2 px-5 py-3 bg-card border border-zinc-250 dark:border-zinc-800 text-sm font-black rounded-2xl hover:text-red-500 hover:border-red-500/50 shadow-md active:scale-95 transition-all cursor-pointer">
                   <RotateCcw className="w-4 h-4" /> Reset Board
                 </button>
-                <button onClick={() => setIsSetup(true)} className="inline-flex items-center gap-2 px-5 py-3 bg-white dark:bg-zinc-900 border border-zinc-250 dark:border-zinc-800 text-sm font-black rounded-2xl hover:text-amber-500 hover:border-amber-500/50 shadow-md active:scale-95 transition-all cursor-pointer">
+                <button onClick={() => setIsSetup(true)} className="inline-flex items-center gap-2 px-5 py-3 bg-card border border-zinc-250 dark:border-zinc-800 text-sm font-black rounded-2xl hover:text-amber-500 hover:border-amber-500/50 shadow-md active:scale-95 transition-all cursor-pointer">
                   Setup Players
                 </button>
               </div>
             </div>
 
             {/* Game Feed */}
-            <div className="w-full lg:w-80 h-96 flex flex-col bg-white dark:bg-zinc-900/60 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-xl">
+            <div className="w-full lg:w-80 h-96 flex flex-col bg-card/60 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-xl">
               <h3 className="text-sm font-extrabold tracking-wide uppercase text-zinc-450 dark:text-zinc-500 border-b border-zinc-150 dark:border-zinc-800 pb-3 flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-red-500" /> Match Feed
               </h3>
               <div className="flex-1 overflow-y-auto mt-4 space-y-2 text-xs font-semibold scrollbar-thin scrollbar-thumb-zinc-300 dark:scrollbar-thumb-zinc-800 pr-1">
                 {logs.length === 0 ? (
-                  <p className="text-zinc-400 italic">No turns played yet.</p>
+                  <p className="text-muted-foreground italic">No turns played yet.</p>
                 ) : (
                   logs.map((log, i) => (
                     <div key={i} className="p-2.5 rounded-xl bg-zinc-100/60 dark:bg-zinc-950/40 text-zinc-600 dark:text-zinc-350 border border-zinc-200/50 dark:border-zinc-800/40 animate-fade-in break-words">

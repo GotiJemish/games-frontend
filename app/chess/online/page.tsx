@@ -438,7 +438,7 @@ export default function ChessOnlinePage() {
       <BackgroundBlur />
 
       {!isJoined ? (
-        <div className="w-full max-w-md bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-8 surface-3d relative z-10 transition-colors duration-300">
+        <div className="w-full max-w-md bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-8 surface-3d relative z-10 transition-colors duration-300">
           <div className="text-center mb-6">
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-[5px] bg-indigo-600 text-white shadow-xl shadow-indigo-600/35 mb-4">
               <Globe className="w-8 h-8" />
@@ -446,7 +446,7 @@ export default function ChessOnlinePage() {
             <h1 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 dark:from-indigo-300 via-purple-600 dark:via-zinc-300 to-indigo-600 dark:to-indigo-300 bg-clip-text text-transparent">
               Online Chess
             </h1>
-            <p className="text-zinc-500 dark:text-zinc-400 font-mono text-[11px] uppercase tracking-wider mt-1">Real-time // Chess Multiplayer</p>
+            <p className="text-muted-foreground font-mono text-[11px] uppercase tracking-wider mt-1">Real-time // Chess Multiplayer</p>
           </div>
 
           {errorMsg && (
@@ -481,7 +481,7 @@ export default function ChessOnlinePage() {
           {actionType === "create" && (
             <form onSubmit={createLobby} className="space-y-6">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">Username</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Username</label>
                 <div className="relative">
                   <input
                     type="text"
@@ -491,24 +491,22 @@ export default function ChessOnlinePage() {
                     onChange={(e) => setUsername(e.target.value)}
                     className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-250 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 pl-10 text-zinc-900 dark:text-zinc-100 transition-colors duration-300"
                   />
-                  <User className="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-3.5 top-3.5" />
+                  <User className="w-4 h-4 text-muted-foreground dark:text-zinc-500 absolute left-3.5 top-3.5" />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">Your Side</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Your Side</label>
                 <div className="grid grid-cols-2 gap-3">
                   {["WHITE", "BLACK"].map((c) => (
                     <button
                       key={c}
                       type="button"
                       onClick={() => setColor(c)}
-                      className={`py-3 rounded-xl border text-xs font-bold tracking-widest transition-all cursor-pointer
-                        ${color === c 
+                      className={`py-3 rounded-xl border text-xs font-bold tracking-widest transition-all cursor-pointer ${color === c 
                           ? "bg-indigo-600 text-white border-transparent scale-105 shadow-lg" 
-                          : "bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 hover:border-zinc-350"
-                        }
-                      `}
+                          : "bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 text-muted-foreground hover:border-zinc-350"
+                        }`}
                     >
                       {c}
                     </button>
@@ -520,7 +518,7 @@ export default function ChessOnlinePage() {
                 <button
                   type="button"
                   onClick={() => setActionType("select")}
-                  className="flex-1 bg-zinc-850 hover:bg-zinc-750 text-white font-bold rounded-xl py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-zinc-700"
+                  className="flex-1 bg-zinc-850 hover:bg-zinc-750 text-heading font-bold rounded-xl py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-border"
                 >
                   <ArrowLeft className="w-4 h-4" /> Back
                 </button>
@@ -537,7 +535,7 @@ export default function ChessOnlinePage() {
           {actionType === "join" && (
             <form onSubmit={joinLobby} className="space-y-6">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">Room Code / Game ID</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Room Code / Game ID</label>
                 <input
                   type="text"
                   required
@@ -549,7 +547,7 @@ export default function ChessOnlinePage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">Username</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Username</label>
                 <div className="relative">
                   <input
                     type="text"
@@ -559,24 +557,22 @@ export default function ChessOnlinePage() {
                     onChange={(e) => setUsername(e.target.value)}
                     className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-250 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 pl-10 text-zinc-900 dark:text-zinc-100 transition-colors duration-300"
                   />
-                  <User className="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-3.5 top-3.5" />
+                  <User className="w-4 h-4 text-muted-foreground dark:text-zinc-500 absolute left-3.5 top-3.5" />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">Side to Join As</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Side to Join As</label>
                 <div className="grid grid-cols-2 gap-3">
                   {["WHITE", "BLACK"].map((c) => (
                     <button
                       key={c}
                       type="button"
                       onClick={() => setColor(c)}
-                      className={`py-3 rounded-xl border text-xs font-bold tracking-widest transition-all cursor-pointer
-                        ${color === c 
+                      className={`py-3 rounded-xl border text-xs font-bold tracking-widest transition-all cursor-pointer ${color === c 
                           ? "bg-indigo-600 text-white border-transparent scale-105 shadow-lg" 
-                          : "bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 hover:border-zinc-350"
-                        }
-                      `}
+                          : "bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 text-muted-foreground hover:border-zinc-350"
+                        }`}
                     >
                       {c}
                     </button>
@@ -588,7 +584,7 @@ export default function ChessOnlinePage() {
                 <button
                   type="button"
                   onClick={() => setActionType("select")}
-                  className="flex-1 bg-zinc-850 hover:bg-zinc-750 text-white font-bold rounded-xl py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-zinc-700"
+                  className="flex-1 bg-zinc-850 hover:bg-zinc-750 text-heading font-bold rounded-xl py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-border"
                 >
                   <ArrowLeft className="w-4 h-4" /> Back
                 </button>
@@ -605,10 +601,10 @@ export default function ChessOnlinePage() {
       ) : (
         <div className="w-full max-w-6xl relative z-10">
           {game?.status === "waiting" ? (
-            <div className="w-full max-w-xl mx-auto bg-white dark:bg-zinc-900/80 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 shadow-xl text-center space-y-8">
+            <div className="w-full max-w-xl mx-auto bg-card/85 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 shadow-xl text-center space-y-8">
               <div>
-                <h1 className="text-3xl font-extrabold text-zinc-900 dark:text-white mb-2">Waiting Lobby</h1>
-                <p className="text-sm text-zinc-500 dark:text-zinc-400">Share the code below with your opponent to play</p>
+                <h1 className="text-3xl font-extrabold text-heading mb-2">Waiting Lobby</h1>
+                <p className="text-sm text-muted-foreground">Share the code below with your opponent to play</p>
               </div>
 
               <div className="bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 p-4 rounded-2xl flex items-center justify-between gap-4">
@@ -623,21 +619,21 @@ export default function ChessOnlinePage() {
               </div>
 
               <div className="space-y-4">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-2 justify-center">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2 justify-center">
                   <Users className="w-4 h-4 text-indigo-500" /> Players Joined ({game.players.length}/2)
                 </h3>
                 <div className="grid grid-cols-2 gap-4">
                   {game.players.map((p, idx) => (
                     <div key={idx} className="bg-zinc-50 dark:bg-zinc-950 border border-zinc-250 dark:border-zinc-850 p-4 rounded-2xl flex items-center gap-3">
-                      <span className={`w-3.5 h-3.5 rounded-full ${p.color === "WHITE" ? "bg-white border border-zinc-400" : "bg-zinc-900"}`} />
+                      <span className={`w-3.5 h-3.5 rounded-full ${p.color === "WHITE" ? "bg-white border border-zinc-400" : "bg-card"}`} />
                       <div className="text-left">
-                        <p className="text-sm font-bold text-zinc-900 dark:text-white leading-none">{p.username}</p>
-                        <p className="text-[10px] text-zinc-500 dark:text-zinc-400 capitalize mt-1">{p.color.toLowerCase()}</p>
+                        <p className="text-sm font-bold text-heading leading-none">{p.username}</p>
+                        <p className="text-[10px] text-muted-foreground capitalize mt-1">{p.color.toLowerCase()}</p>
                       </div>
                     </div>
                   ))}
                   {game.players.length < 2 && (
-                    <div className="bg-zinc-50/40 dark:bg-zinc-950/20 border border-dashed border-zinc-300 dark:border-zinc-800 p-4 rounded-2xl flex items-center justify-center text-zinc-400 text-sm">
+                    <div className="bg-zinc-50/40 dark:bg-zinc-950/20 border border-dashed border-zinc-300 dark:border-zinc-800 p-4 rounded-2xl flex items-center justify-center text-muted-foreground text-sm">
                       Waiting for opponent...
                     </div>
                   )}
@@ -654,7 +650,7 @@ export default function ChessOnlinePage() {
               <div className="flex gap-4">
                 <button 
                   onClick={handleLeaveGame}
-                  className="flex-1 bg-zinc-850 hover:bg-zinc-750 text-white font-bold rounded-xl py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-zinc-700"
+                  className="flex-1 bg-zinc-850 hover:bg-zinc-750 text-heading font-bold rounded-xl py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-border"
                 >
                   Leave Lobby
                 </button>
@@ -675,7 +671,7 @@ export default function ChessOnlinePage() {
               <div className="flex flex-col items-center justify-center gap-2.5">
                 
                 {/* Top Player Details / Captured Pieces */}
-                <div className="w-full max-w-[min(516px,calc(100vh-204px))] bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[5px] px-3.5 py-2 flex items-center justify-between text-sm text-zinc-500 dark:text-zinc-400 surface-3d">
+                <div className="w-full max-w-[min(516px,calc(100vh-204px))] bg-card/95 border border-border rounded-[5px] px-3.5 py-2 flex items-center justify-between text-sm text-muted-foreground surface-3d">
                   <div className="flex items-center gap-2">
                     <span className={`w-3.5 h-3.5 rounded-full ${perspective === "WHITE" ? "bg-zinc-800 dark:bg-zinc-900 border border-zinc-600" : "bg-zinc-100 border border-zinc-400"}`} />
                     <span className="font-semibold text-zinc-800 dark:text-zinc-200 truncate">
@@ -688,7 +684,7 @@ export default function ChessOnlinePage() {
                   
                   <div className="flex items-center gap-1.5 h-6">
                     {(perspective === "WHITE" ? capturedPieces.WHITE : capturedPieces.BLACK).map((type, idx) => (
-                      <span key={idx} className="text-lg text-zinc-400 dark:text-zinc-500 filter drop-shadow select-none">
+                      <span key={idx} className="text-lg text-muted-foreground dark:text-zinc-500 filter drop-shadow select-none">
                         {PIECE_SYMBOLS[type]}
                       </span>
                     ))}
@@ -696,12 +692,12 @@ export default function ChessOnlinePage() {
                 </div>
 
                 {/* Chessboard Grid */}
-                <div className="relative w-full max-w-[min(516px,calc(100vh-204px))] aspect-square bg-white/95 dark:bg-[#081122]/95 backdrop-blur-md rounded-[6px] p-2.5 border border-slate-300 dark:border-cyan-500/30 surface-3d overflow-hidden">
+                <div className="relative w-full max-w-[min(516px,calc(100vh-204px))] aspect-square bg-card/95 backdrop-blur-md rounded-[6px] p-2.5 border border-border surface-3d overflow-hidden">
                   {promotionTarget && (
-                    <div className="absolute inset-0 bg-zinc-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-6 rounded-2xl">
-                      <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl shadow-xl max-w-xs text-center space-y-4">
-                        <h3 className="font-extrabold text-white text-lg">Pawn Promotion</h3>
-                        <p className="text-xs text-zinc-400">Choose which piece you want to promote your pawn to:</p>
+                    <div className="absolute inset-0 bg-surface-subtle backdrop-blur-sm z-50 flex items-center justify-center p-6 rounded-2xl">
+                      <div className="bg-card border border-border p-6 rounded-2xl shadow-xl max-w-xs text-center space-y-4">
+                        <h3 className="font-extrabold text-heading text-lg">Pawn Promotion</h3>
+                        <p className="text-xs text-muted-foreground">Choose which piece you want to promote your pawn to:</p>
                         <div className="grid grid-cols-4 gap-2">
                           {[
                             { type: "q", name: "Queen" },
@@ -794,7 +790,7 @@ export default function ChessOnlinePage() {
                 </div>
 
                 {/* Bottom Player Details / Captured Pieces */}
-                <div className="w-full max-w-[min(516px,calc(100vh-204px))] bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[5px] px-3.5 py-2 flex items-center justify-between text-sm text-zinc-500 dark:text-zinc-400 surface-3d">
+                <div className="w-full max-w-[min(516px,calc(100vh-204px))] bg-card/95 border border-border rounded-[5px] px-3.5 py-2 flex items-center justify-between text-sm text-muted-foreground surface-3d">
                   <div className="flex items-center gap-2">
                     <span className={`w-3.5 h-3.5 rounded-full ${perspective === "WHITE" ? "bg-zinc-100 border border-zinc-400" : "bg-zinc-800 dark:bg-zinc-900 border border-zinc-600"}`} />
                     <span className="font-semibold text-zinc-800 dark:text-zinc-200 truncate">
@@ -807,7 +803,7 @@ export default function ChessOnlinePage() {
                   
                   <div className="flex items-center gap-1.5 h-6">
                     {(perspective === "WHITE" ? capturedPieces.BLACK : capturedPieces.WHITE).map((type, idx) => (
-                      <span key={idx} className="text-lg text-zinc-400 dark:text-zinc-500 filter drop-shadow select-none">
+                      <span key={idx} className="text-lg text-muted-foreground dark:text-zinc-500 filter drop-shadow select-none">
                         {PIECE_SYMBOLS[type]}
                       </span>
                     ))}
@@ -817,7 +813,7 @@ export default function ChessOnlinePage() {
 
               {/* Right Desktop Command Deck */}
               <div className="flex flex-col gap-4 lg:h-[min(608px,calc(100vh-100px))]">
-                <div className="bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d backdrop-blur-xl shrink-0">
+                <div className="bg-card/95 border border-border rounded-[6px] p-5 surface-3d backdrop-blur-xl shrink-0">
                   <div className="flex justify-between items-center pb-3 mb-4 border-b border-slate-200 dark:border-cyan-500/20">
                     <h2 className="text-base font-black tracking-tight text-slate-900 dark:text-cyan-50 flex items-center gap-2">
                       <Award className="w-4 h-4 text-indigo-500" /> Online Chess
@@ -839,20 +835,18 @@ export default function ChessOnlinePage() {
                         return (
                           <div
                             key={p.color}
-                            className={`flex items-center justify-between px-3 py-2.5 rounded-[4px] border transition-all
-                              ${isTurn
+                            className={`flex items-center justify-between px-3 py-2.5 rounded-[4px] border transition-all ${isTurn
                                 ? "border-indigo-500/70 bg-indigo-500/10 ring-1 ring-indigo-500/40"
                                 : "bg-slate-50 dark:bg-[#040914] border-slate-200 dark:border-slate-800"
-                              }
-                            `}
+                              }`}
                           >
                             <div className="flex items-center gap-2 min-w-0">
-                              <span className={`w-3 h-3 rounded-full shrink-0 border border-slate-400 dark:border-slate-600 ${p.color === "WHITE" ? "bg-white" : "bg-zinc-900"}`} />
+                              <span className={`w-3 h-3 rounded-full shrink-0 border border-slate-400 dark:border-slate-600 ${p.color === "WHITE" ? "bg-white" : "bg-card"}`} />
                               <div className="min-w-0">
                                 <p className={`text-xs truncate ${isMe ? "text-slate-900 dark:text-cyan-50 font-bold" : "text-slate-700 dark:text-slate-300 font-medium"}`}>
                                   {p.username} {isMe && "(You)"}
                                 </p>
-                                <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400 uppercase">
+                                <p className="font-mono text-[10px] text-muted-foreground uppercase">
                                   {p.color}
                                 </p>
                               </div>
@@ -868,7 +862,7 @@ export default function ChessOnlinePage() {
                     </div>
 
                     {/* Match Metadata Strip */}
-                    <div className="flex items-center justify-between bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/20 px-3.5 py-2.5 rounded-[4px] surface-3d-inset font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                    <div className="flex items-center justify-between bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/20 px-3.5 py-2.5 rounded-[4px] surface-3d-inset font-mono text-[11px] text-muted-foreground">
                       <span>
                         ID: <strong className="text-slate-900 dark:text-cyan-200 select-all">{game?.id}</strong>
                       </span>
@@ -890,7 +884,7 @@ export default function ChessOnlinePage() {
                 </div>
 
                 {/* Tabbed Move Log & Chat Panel */}
-                <div className="bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d backdrop-blur-xl flex-1 flex flex-col min-h-[260px] lg:min-h-0 overflow-hidden">
+                <div className="bg-card/95 border border-border rounded-[6px] p-5 surface-3d backdrop-blur-xl flex-1 flex flex-col min-h-[260px] lg:min-h-0 overflow-hidden">
                   <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-200 dark:border-cyan-500/20 shrink-0">
                     <div className="grid grid-cols-2 gap-1.5 w-full bg-slate-100 dark:bg-[#040914] p-1 rounded-[4px] border border-slate-200 dark:border-slate-800">
                       <button
@@ -899,7 +893,7 @@ export default function ChessOnlinePage() {
                         className={`py-1.5 px-2.5 rounded-[3px] font-mono text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                           activeTab === "log"
                             ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-cyan-300 shadow-sm"
-                            : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                            : "text-muted-foreground hover:text-slate-700 dark:hover:text-slate-200"
                         }`}
                       >
                         <Sparkles className="w-3.5 h-3.5" /> Move Log ({moveLogs.length})
@@ -910,7 +904,7 @@ export default function ChessOnlinePage() {
                         className={`py-1.5 px-2.5 rounded-[3px] font-mono text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                           activeTab === "chat"
                             ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-cyan-300 shadow-sm"
-                            : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                            : "text-muted-foreground hover:text-slate-700 dark:hover:text-slate-200"
                         }`}
                       >
                         <MessageSquare className="w-3.5 h-3.5" /> Chat ({chatOnlyMessages.length})
@@ -921,7 +915,7 @@ export default function ChessOnlinePage() {
                   {activeTab === "log" ? (
                     <div
                       ref={logContainerRef}
-                      className="flex-1 overflow-y-auto space-y-2 pr-1.5 border border-slate-300 dark:border-cyan-500/20 rounded-[4px] p-3 bg-slate-100 dark:bg-[#040914] surface-3d-inset text-xs font-mono text-slate-600 dark:text-slate-300"
+                      className="flex-1 overflow-y-auto space-y-2 pr-1.5 border border-slate-300 dark:border-cyan-500/20 rounded-[4px] p-3 bg-slate-100 dark:bg-[#040914] surface-3d-inset text-xs font-mono text-muted-foreground"
                     >
                       {moveLogs.length === 0 ? (
                         <div className="text-slate-500 text-center py-8">Game started. Good luck!</div>
@@ -948,7 +942,7 @@ export default function ChessOnlinePage() {
                                 <span className={`w-2 h-2 rounded-full border border-slate-400 ${chat.color === "WHITE" ? "bg-zinc-200" : "bg-violet-500"}`} />
                                 <span className="font-bold text-slate-700 dark:text-slate-300">{chat.username}</span>
                               </div>
-                              <p className="bg-white dark:bg-slate-900/90 p-2 rounded-[4px] border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 font-sans">
+                              <p className="bg-card/90 p-2 rounded-[4px] border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 font-sans">
                                 {chat.message}
                               </p>
                             </div>
@@ -961,7 +955,7 @@ export default function ChessOnlinePage() {
                           placeholder="Type message..."
                           value={chatInput}
                           onChange={(e) => setChatInput(e.target.value)}
-                          className="flex-1 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500/50"
+                          className="flex-1 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500/50"
                         />
                         <button type="submit" className="p-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-[4px] cursor-pointer active:scale-95">
                           <Send className="w-3.5 h-3.5" />

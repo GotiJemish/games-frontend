@@ -670,7 +670,7 @@ export default function MonopolyLocalPage() {
       {/* Header bar */}
       <header className="w-full max-w-7xl z-10 flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-4 mb-6">
         <div className="flex items-center gap-3">
-          <Link href="/monopoly" className="p-2.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-2xl shadow-sm text-zinc-600 dark:text-zinc-300 cursor-pointer">
+          <Link href="/monopoly" className="p-2.5 bg-card border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-2xl shadow-sm text-zinc-600 dark:text-zinc-300 cursor-pointer">
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <h1 className="text-xl md:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-amber-500 dark:from-amber-400 via-orange-500 to-red-500 bg-clip-text text-transparent">
@@ -690,11 +690,11 @@ export default function MonopolyLocalPage() {
 
       {phase === "setup" ? (
         // PLAYER SETUP SCREEN
-        <div className="w-full max-w-md bg-white dark:bg-zinc-900/60 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 z-10 shadow-xl space-y-8 mt-6 animate-fade-in">
+        <div className="w-full max-w-md bg-card/60 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 z-10 shadow-xl space-y-8 mt-6 animate-fade-in">
           <div className="text-center space-y-2">
             <Users className="w-10 h-10 mx-auto text-amber-500 animate-pulse" />
             <h2 className="text-2xl font-extrabold">Pass & Play Setup</h2>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">Configure local players on this device</p>
+            <p className="text-sm text-muted-foreground">Configure local players on this device</p>
           </div>
 
           <div className="space-y-4">
@@ -758,15 +758,15 @@ export default function MonopolyLocalPage() {
           
           {/* Left panel: Board (columns 1 to 7) */}
           <div className="lg:col-span-7 flex justify-center items-center">
-            <div className="w-full max-w-[650px] aspect-square bg-zinc-200 dark:bg-zinc-900 border-4 border-zinc-800 rounded-3xl p-1 relative shadow-2xl overflow-hidden grid grid-cols-11 grid-rows-11 gap-[2px]">
+            <div className="w-full max-w-[650px] aspect-square bg-zinc-200 dark:bg-zinc-900 border-4 border-border rounded-3xl p-1 relative shadow-2xl overflow-hidden grid grid-cols-11 grid-rows-11 gap-[2px]">
               
               {/* Center Overlay / Game Center Panel */}
               <div className="col-start-2 col-end-11 row-start-2 row-end-11 bg-white dark:bg-zinc-950 flex flex-col justify-between p-4 md:p-6 rounded-2xl m-0.5 relative border border-zinc-200 dark:border-zinc-800 shadow-inner overflow-hidden select-none">
                 
                 {/* Center Header */}
                 <div className="text-center space-y-1">
-                  <div className="text-xs uppercase tracking-widest text-zinc-400 font-extrabold">MONOPOLY</div>
-                  <div className="text-[10px] text-zinc-400 font-bold dark:text-zinc-500">PASS & PLAY MULTIPLAYER</div>
+                  <div className="text-xs uppercase tracking-widest text-muted-foreground font-extrabold">MONOPOLY</div>
+                  <div className="text-[10px] text-muted-foreground font-bold dark:text-zinc-500">PASS & PLAY MULTIPLAYER</div>
                 </div>
 
                 {/* Main central display: Dice, card details, or phase results */}
@@ -975,7 +975,7 @@ export default function MonopolyLocalPage() {
           <div className="lg:col-span-5 space-y-6">
             
             {/* Players Panel */}
-            <div className="bg-white dark:bg-zinc-900/60 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-md space-y-4">
+            <div className="bg-card/60 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-md space-y-4">
               <h2 className="text-lg font-extrabold flex items-center gap-2">
                 <Coins className="w-5 h-5 text-amber-500 animate-bounce" />
                 <span>Players Assets</span>
@@ -988,7 +988,7 @@ export default function MonopolyLocalPage() {
                     className={`flex items-center justify-between p-3.5 rounded-2xl border ${
                       currentTurn === idx && phase !== "finished"
                         ? `${PLAYER_COLORS_BORDER[p.color]} bg-zinc-50 dark:bg-zinc-800/50 shadow-sm border-2`
-                        : "border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/20"
+                        : "border-zinc-200 dark:border-zinc-800 bg-card/20"
                     } ${p.bankrupt ? "opacity-45" : ""}`}
                   >
                     <div className="flex items-center gap-3">
@@ -996,18 +996,18 @@ export default function MonopolyLocalPage() {
                         {p.name.substring(0, 1)}
                       </span>
                       <div>
-                        <div className="text-sm font-bold flex items-center gap-1.5 text-zinc-900 dark:text-white">
+                        <div className="text-sm font-bold flex items-center gap-1.5 text-heading">
                           <span>{p.name}</span>
                           {p.bankrupt && <span className="text-[10px] text-red-500 font-black px-1.5 py-0.5 bg-red-500/10 rounded-full">Bankrupt</span>}
                         </div>
-                        <div className="text-xs text-zinc-400 dark:text-zinc-400">
+                        <div className="text-xs text-muted-foreground dark:text-zinc-400">
                           Color: {p.color} • Pos: {p.position} ({SPACES[p.position].name})
                         </div>
                       </div>
                     </div>
 
                     <div className="text-right">
-                      <div className="text-sm font-black text-zinc-900 dark:text-white">
+                      <div className="text-sm font-black text-heading">
                         ${p.money}
                       </div>
                       {currentTurn === idx && phase !== "finished" && (
@@ -1022,7 +1022,7 @@ export default function MonopolyLocalPage() {
             </div>
 
             {/* Game Logs Panel */}
-            <div className="bg-white dark:bg-zinc-900/60 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-md space-y-4">
+            <div className="bg-card/60 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-md space-y-4">
               <h2 className="text-lg font-extrabold flex items-center gap-2">
                 <HelpCircle className="w-5 h-5 text-blue-500" />
                 <span>Match Log</span>
@@ -1046,7 +1046,7 @@ export default function MonopolyLocalPage() {
       {/* PROPERTY VIEWER & MANAGEMENT MODAL */}
       {selectedSpaceIdx !== null && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 select-none">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 max-w-sm w-full space-y-6 shadow-2xl relative animate-scale-up">
+          <div className="bg-card border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 max-w-sm w-full space-y-6 shadow-2xl relative animate-scale-up">
             
             {/* Header Color Group banner */}
             <div className={`p-4 rounded-2xl text-center space-y-1 relative ${
@@ -1086,16 +1086,16 @@ export default function MonopolyLocalPage() {
                 </div>
               )}
               <div className="pt-2 text-xs border-t border-zinc-200 dark:border-zinc-800 mt-2 space-y-1">
-                <div>Owner Color: <span className="font-bold text-zinc-900 dark:text-white">{properties[selectedSpaceIdx.toString()]?.owner || "Bank"}</span></div>
-                <div>Mortgaged: <span className="font-bold text-zinc-900 dark:text-white">{properties[selectedSpaceIdx.toString()]?.mortgaged ? "Yes" : "No"}</span></div>
-                <div>Houses/Hotels: <span className="font-bold text-zinc-900 dark:text-white">{properties[selectedSpaceIdx.toString()]?.houses || 0}</span></div>
+                <div>Owner Color: <span className="font-bold text-heading">{properties[selectedSpaceIdx.toString()]?.owner || "Bank"}</span></div>
+                <div>Mortgaged: <span className="font-bold text-heading">{properties[selectedSpaceIdx.toString()]?.mortgaged ? "Yes" : "No"}</span></div>
+                <div>Houses/Hotels: <span className="font-bold text-heading">{properties[selectedSpaceIdx.toString()]?.houses || 0}</span></div>
               </div>
             </div>
 
             {/* Management Buttons for current turn owner */}
             {properties[selectedSpaceIdx.toString()]?.owner === players[currentTurn]?.color && !players[currentTurn]?.bankrupt && phase !== "finished" && (
               <div className="space-y-2">
-                <div className="text-xs font-bold text-zinc-400 dark:text-zinc-500">Asset Manager:</div>
+                <div className="text-xs font-bold text-muted-foreground dark:text-zinc-500">Asset Manager:</div>
                 <div className="grid grid-cols-2 gap-2">
                   {/* Buy houses */}
                   {SPACES[selectedSpaceIdx].type === "property" && (
@@ -1143,7 +1143,7 @@ export default function MonopolyLocalPage() {
       {/* CARD DRAW DIALOG */}
       {drawnCard !== null && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 select-none">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 max-w-sm w-full space-y-6 text-center shadow-2xl relative animate-scale-up">
+          <div className="bg-card border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 max-w-sm w-full space-y-6 text-center shadow-2xl relative animate-scale-up">
             <div className={`text-xs uppercase font-extrabold tracking-widest ${
               drawnCard.deck === "Chance" ? "text-orange-500" : "text-blue-500"
             }`}>

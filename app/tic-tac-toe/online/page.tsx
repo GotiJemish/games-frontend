@@ -350,7 +350,7 @@ export default function TicTacToeOnline() {
 
       {!isJoined ? (
         <div className="w-full max-w-2xl space-y-4 relative z-10">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-6 sm:p-7 surface-3d">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-6 sm:p-7 surface-3d">
             {/* Create Room Box */}
             <div className="space-y-4 pr-0 md:pr-6 border-b md:border-b-0 md:border-r border-slate-200 dark:border-cyan-500/20 pb-6 md:pb-0">
               <div className="text-center md:text-left space-y-1 mb-3">
@@ -359,18 +359,18 @@ export default function TicTacToeOnline() {
               </div>
               <form onSubmit={createLobby} className="space-y-4">
                 <div>
-                  <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1.5">Username</label>
+                  <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">Username</label>
                   <input
                     type="text"
                     required
                     placeholder="Host Username"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] text-sm font-mono outline-none focus:ring-2 focus:ring-violet-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
+                    className="w-full px-3.5 py-2.5 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] text-sm font-mono outline-none focus:ring-2 focus:ring-violet-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
                   />
                 </div>
                 <div>
-                  <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1.5">Choose Mark</label>
+                  <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">Choose Mark</label>
                   <div className="grid grid-cols-2 gap-2.5">
                     <button
                       type="button"
@@ -378,7 +378,7 @@ export default function TicTacToeOnline() {
                       className={`py-2.5 rounded-[4px] border font-mono text-xs font-bold active:scale-95 transition-all cursor-pointer ${
                         color === "X" 
                           ? "bg-violet-600 text-white border-white/40 btn-3d" 
-                          : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-slate-600 dark:text-slate-400 hover:border-violet-500/50"
+                          : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-muted-foreground hover:border-violet-500/50"
                       }`}
                     >
                       X
@@ -389,7 +389,7 @@ export default function TicTacToeOnline() {
                       className={`py-2.5 rounded-[4px] border font-mono text-xs font-bold active:scale-95 transition-all cursor-pointer ${
                         color === "O" 
                           ? "bg-purple-600 text-white border-white/40 btn-3d" 
-                          : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-slate-600 dark:text-slate-400 hover:border-purple-500/50"
+                          : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-muted-foreground hover:border-purple-500/50"
                       }`}
                     >
                       O
@@ -414,18 +414,18 @@ export default function TicTacToeOnline() {
               </div>
               <form onSubmit={joinLobby} className="space-y-4">
                 <div>
-                  <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1.5">Username</label>
+                  <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">Username</label>
                   <input
                     type="text"
                     required
                     placeholder="Guest Username"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] text-sm font-mono outline-none focus:ring-2 focus:ring-purple-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
+                    className="w-full px-3.5 py-2.5 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] text-sm font-mono outline-none focus:ring-2 focus:ring-purple-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
                   />
                 </div>
                 <div>
-                  <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1.5">Room Code (8 Chars)</label>
+                  <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">Room Code (8 Chars)</label>
                   <input
                     type="text"
                     required
@@ -433,7 +433,7 @@ export default function TicTacToeOnline() {
                     placeholder="e.g. a1b2c3d4"
                     value={roomCodeInput}
                     onChange={(e) => setRoomCodeInput(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] text-sm font-mono font-bold tracking-widest outline-none focus:ring-2 focus:ring-purple-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset placeholder:tracking-normal placeholder:font-normal"
+                    className="w-full px-3.5 py-2.5 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] text-sm font-mono font-bold tracking-widest outline-none focus:ring-2 focus:ring-purple-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset placeholder:tracking-normal placeholder:font-normal"
                   />
                 </div>
                 <button
@@ -458,7 +458,7 @@ export default function TicTacToeOnline() {
           {/* Left Column: Waiting Lobby OR Active Board */}
           <div className="flex flex-col items-center justify-center gap-3">
             {onlineGame?.status === "waiting" ? (
-              <div className="w-full max-w-md bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-6 sm:p-7 text-center surface-3d space-y-5">
+              <div className="w-full max-w-md bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-6 sm:p-7 text-center surface-3d space-y-5">
                 <div className="space-y-1.5">
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-violet-500/15 border border-violet-500/30 text-violet-600 dark:text-violet-300 font-mono text-[10px] font-bold rounded-[3px] uppercase tracking-widest">
                     Lobby Waiting
@@ -466,14 +466,14 @@ export default function TicTacToeOnline() {
                   <h2 className="text-2xl font-black text-slate-900 dark:text-cyan-50">Room Lobby</h2>
                 </div>
 
-                <div className="p-4 bg-slate-100 dark:bg-[#040914] rounded-[4px] border border-slate-300 dark:border-cyan-500/25 surface-3d-inset flex flex-col items-center gap-2">
-                  <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-widest">Share Room Code</p>
+                <div className="p-4 bg-slate-100 dark:bg-[#040914] rounded-[4px] border border-border surface-3d-inset flex flex-col items-center gap-2">
+                  <p className="font-mono text-[10px] text-muted-foreground font-bold uppercase tracking-widest">Share Room Code</p>
                   <div className="flex items-center gap-3">
                     <span className="font-mono text-2xl font-black tracking-widest text-violet-600 dark:text-violet-400 select-all">{gameId}</span>
                     <button
                       type="button"
                       onClick={copyRoomCode}
-                      className="p-2 bg-white dark:bg-[#081122] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] active:scale-90 transition-all cursor-pointer"
+                      className="p-2 bg-card border border-border rounded-[4px] active:scale-90 transition-all cursor-pointer"
                     >
                       {copiedText ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
                     </button>
@@ -482,7 +482,7 @@ export default function TicTacToeOnline() {
                 </div>
 
                 <div className="space-y-2.5">
-                  <h4 className="font-mono text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 tracking-wider text-left flex items-center gap-1.5">
+                  <h4 className="font-mono text-[11px] font-bold uppercase text-muted-foreground tracking-wider text-left flex items-center gap-1.5">
                     <Users className="w-3.5 h-3.5 text-violet-500" /> Players ({onlineGame.players.length}/2)
                   </h4>
                   <div className="space-y-2">
@@ -503,7 +503,7 @@ export default function TicTacToeOnline() {
                   <button
                     type="button"
                     onClick={handleLeaveGame}
-                    className="flex-1 bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-zinc-700"
+                    className="flex-1 bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-border"
                   >
                     Leave
                   </button>
@@ -518,13 +518,13 @@ export default function TicTacToeOnline() {
                   )}
                 </div>
                 {!isLobbyCreator && (
-                  <p className="text-xs font-mono text-slate-500 dark:text-slate-400 italic">Waiting for host to start the match...</p>
+                  <p className="text-xs font-mono text-muted-foreground italic">Waiting for host to start the match...</p>
                 )}
               </div>
             ) : (
               <>
                 {/* Compact Top HUD */}
-                <div className="w-full max-w-[min(460px,calc(100vh-190px))] bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[5px] px-4 py-2.5 flex items-center justify-between gap-3 surface-3d backdrop-blur-xl">
+                <div className="w-full max-w-[min(460px,calc(100vh-190px))] bg-card/95 border border-border rounded-[5px] px-4 py-2.5 flex items-center justify-between gap-3 surface-3d backdrop-blur-xl">
                   <span className="px-2 py-0.5 rounded-[3px] bg-violet-500/15 border border-violet-500/30 font-mono text-[10px] font-bold uppercase tracking-widest text-violet-700 dark:text-violet-300">
                     TTT // {gameId}
                   </span>
@@ -553,7 +553,7 @@ export default function TicTacToeOnline() {
                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-slate-400 opacity-75" />
                             <span className="relative inline-flex rounded-full h-2 w-2 bg-slate-500" />
                           </span>
-                          <span className="text-slate-500 dark:text-slate-400">OPPONENT TURN</span>
+                          <span className="text-muted-foreground">OPPONENT TURN</span>
                         </>
                       )}
                     </div>
@@ -561,7 +561,7 @@ export default function TicTacToeOnline() {
                 </div>
 
                 {/* Board Grid */}
-                <div className="relative w-full max-w-[min(460px,calc(100vh-190px))] aspect-square bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-4 surface-3d backdrop-blur-xl flex items-center justify-center">
+                <div className="relative w-full max-w-[min(460px,calc(100vh-190px))] aspect-square bg-card/95 border border-border rounded-[6px] p-4 surface-3d backdrop-blur-xl flex items-center justify-center">
                   <div className="w-full h-full grid grid-cols-3 grid-rows-3 gap-3">
                     {onlineGame?.board_state.board.map((cell, idx) => {
                       const isMyTurn = onlineGame.status === "playing" && onlineGame.current_turn === myPlayer?.color;
@@ -571,12 +571,7 @@ export default function TicTacToeOnline() {
                           key={idx}
                           onClick={() => handleCellClick(idx)}
                           disabled={!!cell || onlineGame.status === "finished" || !isMyTurn}
-                          className={`w-full h-full rounded-[5px] border transition-all relative flex items-center justify-center text-4xl font-extrabold focus:outline-none cursor-pointer active:scale-95
-                            ${cell === null ? "bg-slate-100/80 dark:bg-[#040914] border-slate-300 dark:border-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-900/80" : ""}
-                            ${cell === "X" ? "border-violet-500/30 text-violet-500 bg-violet-500/10" : ""}
-                            ${cell === "O" ? "border-purple-500/30 text-purple-500 bg-purple-500/10" : ""}
-                            ${isWinning ? "ring-4 ring-amber-500 border-amber-500 shadow-lg shadow-amber-500/25" : ""}
-                          `}
+                          className={`w-full h-full rounded-[5px] border transition-all relative flex items-center justify-center text-4xl font-extrabold focus:outline-none cursor-pointer active:scale-95 ${cell === null ? "bg-slate-100/80 dark:bg-[#040914] border-slate-300 dark:border-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-900/80" : ""} ${cell === "X" ? "border-violet-500/30 text-violet-500 bg-violet-500/10" : ""} ${cell === "O" ? "border-purple-500/30 text-purple-500 bg-purple-500/10" : ""} ${isWinning ? "ring-4 ring-amber-500 border-amber-500 shadow-lg shadow-amber-500/25" : ""}`}
                         >
                           {cell === "X" && (
                             <svg className="w-14 h-14 animate-draw" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
@@ -614,7 +609,7 @@ export default function TicTacToeOnline() {
 
           {/* Right Desktop Command Deck */}
           <div className="flex flex-col gap-4 lg:h-[min(524px,calc(100vh-110px))]">
-            <div className="bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d backdrop-blur-xl shrink-0 space-y-3">
+            <div className="bg-card/95 border border-border rounded-[6px] p-5 surface-3d backdrop-blur-xl shrink-0 space-y-3">
               <div className="flex justify-between items-center pb-2.5 border-b border-slate-200 dark:border-cyan-500/20">
                 <span className="font-mono text-xs font-bold uppercase tracking-widest text-slate-600 dark:text-cyan-300">Players</span>
                 <button
@@ -645,7 +640,7 @@ export default function TicTacToeOnline() {
             </div>
 
             {/* Room Feed and Chat */}
-            <div className="bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d backdrop-blur-xl flex-1 flex flex-col min-h-[240px] lg:min-h-0 overflow-hidden">
+            <div className="bg-card/95 border border-border rounded-[6px] p-5 surface-3d backdrop-blur-xl flex-1 flex flex-col min-h-[240px] lg:min-h-0 overflow-hidden">
               <h3 className="font-mono text-xs font-bold tracking-widest uppercase text-slate-600 dark:text-cyan-300 pb-2.5 mb-3 border-b border-slate-200 dark:border-cyan-500/20 flex items-center gap-2 shrink-0">
                 <Globe className="w-4 h-4 text-violet-500" /> Room Feed &amp; Chat
               </h3>
@@ -660,7 +655,7 @@ export default function TicTacToeOnline() {
                         msg.type === "move" 
                           ? "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/20" 
                           : msg.type === "system" 
-                            ? "bg-white dark:bg-[#081122] border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400"
+                            ? "bg-card border-slate-200 dark:border-slate-800 text-muted-foreground"
                             : "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/20"
                       }`}
                     >
@@ -678,7 +673,7 @@ export default function TicTacToeOnline() {
                   placeholder="Send a chat message..."
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
-                  className="flex-1 px-3 py-2 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] text-xs font-semibold outline-none focus:ring-1 focus:ring-violet-500 transition-all text-slate-900 dark:text-cyan-50"
+                  className="flex-1 px-3 py-2 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] text-xs font-semibold outline-none focus:ring-1 focus:ring-violet-500 transition-all text-slate-900 dark:text-cyan-50"
                 />
                 <button type="submit" className="p-2 bg-violet-600 hover:bg-violet-700 text-white rounded-[4px] active:scale-95 transition-all cursor-pointer">
                   <Send className="w-4 h-4" />

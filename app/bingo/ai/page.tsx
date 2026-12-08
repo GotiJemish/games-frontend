@@ -248,12 +248,10 @@ export default function BingoAI() {
           return (
             <span
               key={i}
-              className={`w-8 h-8 rounded-[4px] flex items-center justify-center font-mono text-xs font-black transition-all border duration-300
-                ${isActive 
+              className={`w-8 h-8 rounded-[4px] flex items-center justify-center font-mono text-xs font-black transition-all border duration-300 ${isActive 
                   ? "bg-amber-500 border-amber-300 text-slate-950 shadow-[0_3px_0_#b45309,0_8px_16px_-4px_rgba(245,158,11,0.45)] scale-105" 
-                  : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-slate-400 dark:text-slate-600 surface-3d-inset"
-                }
-              `}
+                  : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-muted-foreground dark:text-slate-600 surface-3d-inset"
+                }`}
             >
               {l}
             </span>
@@ -277,13 +275,13 @@ export default function BingoAI() {
 
       {!isJoined ? (
         /* Lobby Configuration Form */
-        <div className="w-full max-w-md bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-6 sm:p-7 surface-3d relative z-10">
+        <div className="w-full max-w-md bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-6 sm:p-7 surface-3d relative z-10">
           <div className="text-center space-y-2 mb-5">
             <div className="inline-flex items-center justify-center w-14 h-14 rounded-[5px] bg-gradient-to-b from-blue-500 to-indigo-700 text-white border border-blue-300/40 shadow-[0_4px_0_#1e3a8a,0_12px_24px_-4px_rgba(59,130,246,0.4)] mb-2">
               <Shield className="w-7 h-7" />
             </div>
             <h2 className="text-2xl font-black text-slate-900 dark:text-cyan-50">Play vs. Computer</h2>
-            <p className="text-slate-500 dark:text-zinc-400 text-xs font-mono uppercase tracking-wider">Single Player // AI Bingo</p>
+            <p className="text-muted-foreground text-xs font-mono uppercase tracking-wider">Single Player // AI Bingo</p>
           </div>
 
           <form onSubmit={handlePlayVsComputer} className="space-y-4">
@@ -296,7 +294,7 @@ export default function BingoAI() {
                   placeholder="Enter your username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] text-sm font-mono outline-none focus:ring-2 focus:ring-blue-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
+                  className="w-full pl-10 pr-4 py-3 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] text-sm font-mono outline-none focus:ring-2 focus:ring-blue-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
                 />
               </div>
             </div>
@@ -310,7 +308,7 @@ export default function BingoAI() {
                   className={`py-3 rounded-[4px] border font-mono text-xs font-bold uppercase tracking-wider active:scale-95 transition-all cursor-pointer ${
                     color === "BLUE" 
                       ? "bg-gradient-to-b from-blue-500 to-blue-700 text-white border-blue-300/40 btn-3d" 
-                      : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-slate-600 dark:text-slate-300 hover:border-blue-500/50"
+                      : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-muted-foreground hover:border-blue-500/50"
                   }`}
                 >
                   Blue (First)
@@ -321,7 +319,7 @@ export default function BingoAI() {
                   className={`py-3 rounded-[4px] border font-mono text-xs font-bold uppercase tracking-wider active:scale-95 transition-all cursor-pointer ${
                     color === "RED" 
                       ? "bg-gradient-to-b from-rose-500 to-red-700 text-white border-rose-300/40 btn-3d" 
-                      : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-slate-600 dark:text-slate-300 hover:border-red-500/50"
+                      : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-muted-foreground hover:border-red-500/50"
                   }`}
                 >
                   Red (Bot First)
@@ -340,7 +338,7 @@ export default function BingoAI() {
                     className={`py-2.5 rounded-[4px] border font-mono text-xs font-bold uppercase tracking-wider active:scale-95 transition-all cursor-pointer ${
                       difficulty === diff 
                         ? "bg-gradient-to-r from-blue-600 to-indigo-600 border-white/40 text-white btn-3d" 
-                        : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-slate-600 dark:text-slate-300 hover:border-blue-500/50"
+                        : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-muted-foreground hover:border-blue-500/50"
                     }`}
                   >
                     {diff}
@@ -353,7 +351,7 @@ export default function BingoAI() {
               <Link href="/bingo" className="flex-1">
                 <button
                   type="button"
-                  className="w-full bg-gradient-to-b from-white to-slate-100 dark:from-slate-800 dark:to-slate-900 text-slate-800 dark:text-cyan-100 font-bold font-mono text-xs uppercase tracking-wider rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-slate-300 dark:border-cyan-500/30 btn-3d"
+                  className="w-full bg-gradient-to-b from-white to-slate-100 dark:from-slate-800 dark:to-slate-900 text-slate-800 dark:text-cyan-100 font-bold font-mono text-xs uppercase tracking-wider rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-border btn-3d"
                 >
                   <ArrowLeft className="w-4 h-4" /> Back
                 </button>
@@ -372,7 +370,7 @@ export default function BingoAI() {
         /* Main Gameplay Panel */
         <div className="w-full max-w-6xl mx-auto z-10 flex flex-col xl:flex-row gap-6 items-stretch justify-center">
           {/* Left: Player Board */}
-          <div className="flex-1 bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 sm:p-6 surface-3d flex flex-col justify-between items-center text-center">
+          <div className="flex-1 bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-5 sm:p-6 surface-3d flex flex-col justify-between items-center text-center">
             <div>
               <span className="inline-block font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-cyan-400/80 mb-1">
                 Your Board
@@ -393,16 +391,14 @@ export default function BingoAI() {
                     key={idx}
                     onClick={() => handleNumberSelect(num)}
                     disabled={isCrossed || onlineGame.status === "finished" || !isMyTurn}
-                    className={`w-full aspect-square rounded-[4px] border flex items-center justify-center font-mono text-base font-extrabold transition-all duration-200 active:scale-95
-                      ${isCrossed 
+                    className={`w-full aspect-square rounded-[4px] border flex items-center justify-center font-mono text-base font-extrabold transition-all duration-200 active:scale-95 ${isCrossed 
                         ? myPlayer?.color === "BLUE" 
                           ? "bg-blue-500/15 border-blue-500/50 text-blue-600 dark:text-blue-400 line-through decoration-blue-500 decoration-2" 
                           : "bg-red-500/15 border-red-500/50 text-red-600 dark:text-red-400 line-through decoration-red-500 decoration-2"
                         : isMyTurn 
-                          ? "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/25 hover:border-blue-500 hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-cyan-300 cursor-pointer surface-3d-inset" 
+                          ? "bg-slate-100 dark:bg-[#040914] border-border hover:border-blue-500 hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-cyan-300 cursor-pointer surface-3d-inset" 
                           : "bg-slate-100/60 dark:bg-[#040914]/50 border-slate-200 dark:border-cyan-500/15 opacity-70 cursor-not-allowed"
-                      }
-                    `}
+                      }`}
                   >
                     {num}
                   </button>
@@ -410,14 +406,14 @@ export default function BingoAI() {
               })}
             </div>
 
-            <div className="font-mono text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            <div className="font-mono text-xs text-muted-foreground uppercase tracking-wider">
               Completed Lines: <strong className={myPlayer?.color === "BLUE" ? "text-blue-600 dark:text-blue-400" : "text-red-600 dark:text-red-400"}>{myLines}</strong> / 5
             </div>
           </div>
 
           {/* Middle Column: Status and Logs */}
           <div className="w-full xl:w-72 flex flex-col gap-5 justify-between items-center">
-            <div className="w-full bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-4 surface-3d text-center space-y-3">
+            <div className="w-full bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-4 surface-3d text-center space-y-3">
               <span className="inline-block px-2.5 py-0.5 rounded-[3px] bg-blue-500/15 border border-blue-500/30 font-mono text-[10px] font-bold uppercase tracking-widest text-blue-700 dark:text-cyan-300">
                 BINGO // AI ({difficulty})
               </span>
@@ -430,7 +426,7 @@ export default function BingoAI() {
                   </span>
                 </div>
               ) : (
-                <div className="font-mono text-xs font-bold flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] surface-3d-inset">
+                <div className="font-mono text-xs font-bold flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] surface-3d-inset">
                   {onlineGame.current_turn === botPlayer?.color ? (
                     <>
                       <span className="relative flex h-2 w-2">
@@ -453,21 +449,19 @@ export default function BingoAI() {
             </div>
 
             {/* Feed logs */}
-            <div className="w-full flex-1 min-h-56 max-h-80 bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-4 surface-3d flex flex-col justify-between">
+            <div className="w-full flex-1 min-h-56 max-h-80 bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-4 surface-3d flex flex-col justify-between">
               <h4 className="font-mono text-[10px] font-black uppercase text-slate-500 dark:text-cyan-400/80 tracking-widest border-b border-slate-200 dark:border-cyan-500/20 pb-2">Match Feed</h4>
               <div ref={feedContainerRef} className="flex-1 overflow-y-auto mt-2.5 space-y-1.5 text-[11px] font-semibold pr-1">
                 {chatMessages.length === 0 ? (
-                  <p className="text-slate-400 dark:text-slate-500 italic">Game has started.</p>
+                  <p className="text-muted-foreground dark:text-slate-500 italic">Game has started.</p>
                 ) : (
                   chatMessages.map((msg, i) => (
                     <div 
                       key={i} 
-                      className={`p-2 rounded-[4px] border break-words
-                        ${msg.type === "move" 
+                      className={`p-2 rounded-[4px] border break-words ${msg.type === "move" 
                           ? "bg-blue-500/10 text-blue-700 dark:text-cyan-200 border-blue-500/20" 
-                          : "bg-slate-100 dark:bg-[#040914] border-slate-200 dark:border-cyan-500/20 text-slate-600 dark:text-slate-300"
-                        }
-                      `}
+                          : "bg-slate-100 dark:bg-[#040914] border-slate-200 dark:border-cyan-500/20 text-muted-foreground"
+                        }`}
                     >
                       {msg.message}
                     </div>
@@ -478,7 +472,7 @@ export default function BingoAI() {
           </div>
 
           {/* Right: Computer Board */}
-          <div className="flex-1 bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 sm:p-6 surface-3d flex flex-col justify-between items-center text-center">
+          <div className="flex-1 bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-5 sm:p-6 surface-3d flex flex-col justify-between items-center text-center">
             <div>
               <span className="inline-block font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-cyan-400/80 mb-1">
                 Bot Board
@@ -496,14 +490,12 @@ export default function BingoAI() {
                 return (
                   <div
                     key={idx}
-                    className={`w-full aspect-square rounded-[4px] border flex items-center justify-center font-mono text-xs font-bold select-none
-                      ${isCrossed 
+                    className={`w-full aspect-square rounded-[4px] border flex items-center justify-center font-mono text-xs font-bold select-none ${isCrossed 
                         ? botPlayer?.color === "BLUE" 
                           ? "bg-blue-500/15 border-blue-500/35 text-blue-600/80 dark:text-blue-400/80 line-through decoration-blue-500/60" 
                           : "bg-red-500/15 border-red-500/35 text-red-600/80 dark:text-red-400/80 line-through decoration-red-500/60"
-                        : "bg-slate-100/70 dark:bg-[#040914]/70 border-slate-200 dark:border-cyan-500/15 text-slate-400 dark:text-slate-600"
-                      }
-                    `}
+                        : "bg-slate-100/70 dark:bg-[#040914]/70 border-slate-200 dark:border-cyan-500/15 text-muted-foreground dark:text-slate-600"
+                      }`}
                   >
                     {num}
                   </div>
@@ -511,7 +503,7 @@ export default function BingoAI() {
               })}
             </div>
 
-            <div className="font-mono text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            <div className="font-mono text-xs text-muted-foreground uppercase tracking-wider">
               Completed Lines: <strong className={botPlayer?.color === "BLUE" ? "text-blue-600 dark:text-blue-400" : "text-red-600 dark:text-red-400"}>{botLines}</strong> / 5
             </div>
           </div>

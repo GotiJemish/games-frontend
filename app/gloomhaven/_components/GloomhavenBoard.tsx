@@ -221,13 +221,13 @@ export function GloomhavenBoard({
     <div className="space-y-4">
       {/* Top Scenario Banner + Elements */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        <div className="lg:col-span-6 rounded-2xl bg-[#0b1325]/95 border border-orange-500/30 p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="lg:col-span-6 rounded-2xl bg-card/95 border border-orange-500/30 p-3.5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="text-xs font-extrabold uppercase tracking-wider text-orange-400 flex items-center gap-1.5">
               <Swords className="w-4 h-4" />
               {boardState.scenario_name} • Round {boardState.round}
             </div>
-            <div className="text-xs text-slate-300 mt-1">
+            <div className="text-xs text-muted-foreground mt-1">
               {boardState.phase === "finished"
                 ? boardState.outcome === "victory"
                   ? "🏆 Black Barrow Cleared — Victory!"
@@ -239,15 +239,15 @@ export function GloomhavenBoard({
                 : `Waiting for ${playerNames?.[activeColor] ?? activeColor}...`}
             </div>
           </div>
-          <div className="text-xs text-slate-300 flex gap-3">
-            <span>Rooms: <strong className="text-amber-300">{boardState.revealed_rooms.length}/3</strong></span>
+          <div className="text-xs text-muted-foreground flex gap-3">
+            <span>Rooms: <strong className="text-amber-600 dark:text-amber-300">{boardState.revealed_rooms.length}/3</strong></span>
             <span>Enemies: <strong className="text-rose-300">{aliveMons.length}</strong></span>
           </div>
         </div>
 
         {/* Elements Infusion Strip */}
-        <div className="lg:col-span-6 rounded-2xl bg-[#0b1325]/95 border border-slate-800 p-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Elements:</span>
+        <div className="lg:col-span-6 rounded-2xl bg-card/95 border border-border p-3 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Elements:</span>
           <div className="flex flex-wrap gap-1.5">
             {ELEMENTS.map((el) => {
               const lvl = boardState.elements[el] ?? 0;
@@ -282,10 +282,10 @@ export function GloomhavenBoard({
               key={c}
               className={`rounded-xl p-3 border ${
                 m.exhausted
-                  ? "bg-slate-950/80 border-slate-800 opacity-55"
+                  ? "bg-surface-subtle border-border opacity-55"
                   : isTurn
                   ? "bg-[#111b33] border-orange-400 ring-1 ring-orange-400/50"
-                  : "bg-[#0b1325]/95 border-slate-800"
+                  : "bg-card/95 border-border"
               }`}
             >
               <div className="flex items-center justify-between gap-1">
@@ -296,22 +296,22 @@ export function GloomhavenBoard({
                   {meta.short}
                 </span>
               </div>
-              <div className="text-[11px] text-slate-400">{m.class_name}</div>
-              <div className="mt-2 flex items-center justify-between text-xs text-slate-200">
+              <div className="text-[11px] text-muted-foreground">{m.class_name}</div>
+              <div className="mt-2 flex items-center justify-between text-xs text-foreground">
                 <span className="flex items-center gap-1">
-                  <Heart className="w-3.5 h-3.5 text-rose-400" />
+                  <Heart className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
                   <strong>{m.hp}</strong>/{m.max_hp}
                 </span>
                 {m.shield > 0 && (
-                  <span className="flex items-center gap-0.5 text-sky-300 font-bold">
+                  <span className="flex items-center gap-0.5 text-sky-700 dark:text-sky-300 font-bold">
                     <Shield className="w-3 h-3" /> {m.shield}
                   </span>
                 )}
-                <span className="flex items-center gap-1 text-amber-300">
+                <span className="flex items-center gap-1 text-amber-600 dark:text-amber-300">
                   <Coins className="w-3 h-3" /> {m.gold}g
                 </span>
               </div>
-              <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-400">
+              <div className="mt-1.5 flex items-center justify-between text-[10px] text-muted-foreground">
                 <span>Hand: <strong className="text-white">{m.hand.length}</strong></span>
                 <span>Disc: <strong>{m.discard.length}</strong></span>
                 <span>Lost: <strong className="text-rose-300">{m.lost.length}</strong></span>
@@ -323,11 +323,11 @@ export function GloomhavenBoard({
 
       {/* Main Split: Dungeon Hex Grid + Active Monster Cards / Combat Log */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div className="lg:col-span-8 rounded-2xl bg-[#070d19] border border-orange-500/25 p-3 sm:p-4 space-y-3">
+        <div className="lg:col-span-8 rounded-2xl bg-card border border-orange-500/25 p-3 sm:p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-bold text-white flex items-center gap-2">
+            <span className="font-bold text-heading flex items-center gap-2">
               {pendingAction ? (
-                <span className="text-amber-300 animate-pulse">
+                <span className="text-amber-600 dark:text-amber-300 animate-pulse">
                   Click a highlighted hex to {pendingAction.kind.toUpperCase()} ({pendingAction.value})
                 </span>
               ) : (
@@ -338,14 +338,14 @@ export function GloomhavenBoard({
               <button
                 type="button"
                 onClick={() => setPendingAction(null)}
-                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold"
+                className="px-2.5 py-1 rounded-lg bg-surface-subtle hover:bg-surface-hover text-foreground text-xs font-bold"
               >
                 Cancel Aim
               </button>
             )}
           </div>
 
-          <div className="w-full rounded-xl bg-gradient-to-b from-slate-950 to-[#0c111e] border border-slate-800 overflow-hidden">
+          <div className="w-full rounded-xl bg-gradient-to-b from-slate-950 to-[#0c111e] border border-border overflow-hidden">
             <svg viewBox={viewBox} className="w-full h-[330px] sm:h-[400px] select-none" preserveAspectRatio="xMidYMid meet">
               {hexList.map(({ key, q, r, cx, cy, tile }) => {
                 const verts = hexVertices(cx, cy, HEX_R - 1);
@@ -435,7 +435,7 @@ export function GloomhavenBoard({
             </svg>
           </div>
 
-          <div className="flex flex-wrap gap-3 text-[11px] text-slate-400">
+          <div className="flex flex-wrap gap-3 text-[11px] text-muted-foreground">
             <span>🚪 Door (Step onto to reveal next room)</span>
             <span>🪨 Pillar (Jump only)</span>
             <span>⚠ Spike Trap (-3 HP unless Jump)</span>
@@ -446,8 +446,8 @@ export function GloomhavenBoard({
         {/* Right: Initiative Order + Monster Actions + Log */}
         <div className="lg:col-span-4 space-y-3">
           {boardState.initiative_order.length > 0 && (
-            <div className="rounded-2xl bg-[#0b1325]/95 border border-slate-800 p-3 space-y-2">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="rounded-2xl bg-card/95 border border-border p-3 space-y-2">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 Round {boardState.round} Initiative Order
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -461,10 +461,10 @@ export function GloomhavenBoard({
                         isCur
                           ? "bg-orange-500/25 border-orange-400 text-orange-200"
                           : done
-                          ? "bg-slate-900 border-slate-800 text-slate-500 line-through"
+                          ? "bg-card border-border text-slate-500 line-through"
                           : actor.type === "MONSTER"
                           ? "bg-rose-950/60 border-rose-500/40 text-rose-300"
-                          : "bg-slate-900 border-slate-700 text-slate-200"
+                          : "bg-card border-border text-foreground"
                       }`}
                     >
                       {String(actor.init).padStart(2, "0")} • {actor.id.replace("_", " ")}
@@ -476,12 +476,12 @@ export function GloomhavenBoard({
           )}
 
           {Object.keys(boardState.monster_actions).length > 0 && (
-            <div className="rounded-2xl bg-[#0b1325]/95 border border-rose-500/30 p-3 space-y-1.5">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
+            <div className="rounded-2xl bg-card/95 border border-rose-500/30 p-3 space-y-1.5">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
                 <Skull className="w-3.5 h-3.5" /> Monster Action Cards
               </div>
               {Object.entries(boardState.monster_actions).map(([kind, act]) => (
-                <div key={kind} className="text-xs text-slate-200 bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                <div key={kind} className="text-xs text-foreground bg-card/90 border border-border rounded-lg px-2.5 py-1.5">
                   <span className="font-bold text-rose-300">[{act.init}] {kind.replace("_", " ")}:</span>{" "}
                   <span>{act.desc}</span>
                 </div>
@@ -489,11 +489,11 @@ export function GloomhavenBoard({
             </div>
           )}
 
-          <div className="rounded-2xl bg-[#0b1325]/95 border border-slate-800 p-3 space-y-1.5">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="rounded-2xl bg-card/95 border border-border p-3 space-y-1.5">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               Dungeon Combat Log
             </div>
-            <div className="max-h-48 overflow-y-auto space-y-1 text-xs text-slate-300">
+            <div className="max-h-48 overflow-y-auto space-y-1 text-xs text-muted-foreground">
               {[...boardState.combat_log].reverse().map((line, i) => (
                 <div key={i} className="border-b border-slate-800/50 pb-1">
                   {line}
@@ -506,13 +506,13 @@ export function GloomhavenBoard({
 
       {/* Bottom Interactive Hand / Active Action Panel */}
       {isMyTurn && activeMerc && boardState.phase === "select_cards" && (
-        <div className="rounded-2xl bg-[#0b1325]/95 border border-emerald-500/35 p-4 space-y-3">
+        <div className="rounded-2xl bg-card/95 border border-emerald-500/35 p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-extrabold text-white">
+              <h3 className="text-sm font-extrabold text-heading">
                 {playerNames?.[activeColor] ?? activeMerc.class_name} — Select 2 Ability Cards
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-muted-foreground">
                 Click 2 cards from your Hand ({pickedCards.length}/2 selected). Click Initiative # on either card to lead!
               </p>
             </div>
@@ -522,7 +522,7 @@ export function GloomhavenBoard({
                   <button
                     type="button"
                     onClick={() => onAction("short_rest", {})}
-                    className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold"
+                    className="px-3 py-2 rounded-xl bg-surface-subtle hover:bg-surface-hover border border-border text-foreground text-xs font-bold"
                   >
                     Short Rest (Lose 1 Rand)
                   </button>
@@ -559,7 +559,7 @@ export function GloomhavenBoard({
                   className={`rounded-xl p-3 border cursor-pointer transition-all space-y-1.5 ${
                     isPicked
                       ? "bg-orange-500/15 border-orange-400 shadow-lg shadow-orange-500/10"
-                      : "bg-slate-900/90 border-slate-800 hover:border-slate-600"
+                      : "bg-card/90 border-border hover:border-slate-600"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
@@ -573,17 +573,17 @@ export function GloomhavenBoard({
                       className={`px-2 py-0.5 rounded-full text-[10px] font-black border ${
                         isLead && isPicked
                           ? "bg-amber-500 text-slate-950 border-amber-300"
-                          : "bg-slate-800 text-slate-300 border-slate-700"
+                          : "bg-pill-bg text-muted-foreground border-pill-border"
                       }`}
                     >
                       Init {card.init}
                     </button>
                   </div>
-                  <div className="text-[11px] bg-slate-950/80 border border-slate-800 rounded-lg px-2 py-1 text-slate-200">
-                    <span className="text-rose-400 font-bold">TOP:</span> {card.top.desc}
+                  <div className="text-[11px] bg-surface-subtle border border-border rounded-lg px-2 py-1 text-foreground">
+                    <span className="text-rose-600 dark:text-rose-400 font-bold">TOP:</span> {card.top.desc}
                   </div>
-                  <div className="text-[11px] bg-slate-950/80 border border-slate-800 rounded-lg px-2 py-1 text-slate-200">
-                    <span className="text-emerald-400 font-bold">BOT:</span> {card.bottom.desc}
+                  <div className="text-[11px] bg-surface-subtle border border-border rounded-lg px-2 py-1 text-foreground">
+                    <span className="text-emerald-600 dark:text-emerald-400 font-bold">BOT:</span> {card.bottom.desc}
                   </div>
                 </div>
               );
@@ -594,9 +594,9 @@ export function GloomhavenBoard({
 
       {/* Active Turn 2-Card Top + Bottom Execution Panel */}
       {isMyTurn && activeMerc && boardState.phase === "play_turn" && (
-        <div className="rounded-2xl bg-[#0b1325]/95 border border-orange-500/40 p-4 space-y-3">
+        <div className="rounded-2xl bg-card/95 border border-orange-500/40 p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-extrabold text-white">
+            <h3 className="text-sm font-extrabold text-heading">
               {playerNames?.[activeColor] ?? activeMerc.class_name} — Active Turn (1 Top + 1 Bottom)
             </h3>
             <div className="flex items-center gap-3 text-xs">
@@ -612,7 +612,7 @@ export function GloomhavenBoard({
                   setPendingAction(null);
                   onAction("end_turn", {});
                 }}
-                className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold flex items-center gap-1"
+                className="px-3 py-1.5 rounded-xl bg-surface-subtle hover:bg-surface-hover border border-border text-foreground font-bold flex items-center gap-1"
               >
                 <SkipForward className="w-3.5 h-3.5" /> End Turn
               </button>
@@ -628,12 +628,12 @@ export function GloomhavenBoard({
                 <div
                   key={cid}
                   className={`rounded-xl p-3 border space-y-2 ${
-                    used ? "bg-slate-950/60 border-slate-800 opacity-50" : "bg-slate-900/90 border-slate-700"
+                    used ? "bg-surface-subtle border-border opacity-50" : "bg-card/90 border-border"
                   }`}
                 >
                   <div className="flex items-center justify-between text-xs font-extrabold text-white">
                     <span>{card.name}</span>
-                    <span className="text-amber-300">Init {card.init}</span>
+                    <span className="text-amber-600 dark:text-amber-300">Init {card.init}</span>
                   </div>
 
                   <div className="flex gap-2">
@@ -651,7 +651,7 @@ export function GloomhavenBoard({
                       type="button"
                       disabled={used || activeMerc.top_used}
                       onClick={() => handleClickHalf(cid, "top", "basic")}
-                      className="px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-35 border border-slate-700 text-[11px] font-bold text-slate-200"
+                      className="px-2.5 rounded-lg bg-surface-subtle hover:bg-surface-hover disabled:opacity-35 border border-border text-foreground text-[11px] font-bold text-slate-200"
                     >
                       Atk 2
                     </button>
@@ -664,7 +664,7 @@ export function GloomhavenBoard({
                       onClick={() => handleClickHalf(cid, "bottom", "card")}
                       className="flex-1 text-left rounded-lg p-2 bg-emerald-500/15 hover:bg-emerald-500/25 disabled:opacity-35 border border-emerald-500/40 text-xs text-emerald-100"
                     >
-                      <div className="font-bold flex items-center gap-1 text-emerald-300">
+                      <div className="font-bold flex items-center gap-1 text-emerald-700 dark:text-emerald-300">
                         <Footprints className="w-3 h-3" /> BOT: {card.bottom.desc}
                       </div>
                     </button>
@@ -672,7 +672,7 @@ export function GloomhavenBoard({
                       type="button"
                       disabled={used || activeMerc.bottom_used}
                       onClick={() => handleClickHalf(cid, "bottom", "basic")}
-                      className="px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-35 border border-slate-700 text-[11px] font-bold text-slate-200"
+                      className="px-2.5 rounded-lg bg-surface-subtle hover:bg-surface-hover disabled:opacity-35 border border-border text-foreground text-[11px] font-bold text-slate-200"
                     >
                       Move 2
                     </button>

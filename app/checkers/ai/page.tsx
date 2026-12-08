@@ -245,10 +245,10 @@ export default function CheckersAI() {
 
       <div className="w-full max-w-6xl z-10 flex flex-col lg:flex-row gap-8 items-center justify-center mt-12">
         {!isJoined ? (
-          <div className="w-full max-w-md bg-white dark:bg-zinc-900/60 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 shadow-xl">
+          <div className="w-full max-w-md bg-card/60 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 shadow-xl">
             <div className="text-center space-y-2 mb-6">
               <h2 className="text-2xl font-black">Play vs. Computer</h2>
-              <p className="text-zinc-500 dark:text-zinc-400 text-sm">Configure your color and difficulty.</p>
+              <p className="text-muted-foreground text-sm">Configure your color and difficulty.</p>
             </div>
             <form onSubmit={handlePlayVsComputer} className="space-y-5">
               <div>
@@ -295,7 +295,7 @@ export default function CheckersAI() {
           <>
             <div className="flex-1 flex flex-col items-center gap-6">
               {/* Players Status */}
-              <div className="w-full max-w-md bg-white dark:bg-zinc-900/60 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 text-center shadow-lg flex justify-between items-center px-6">
+              <div className="w-full max-w-md bg-card/60 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 text-center shadow-lg flex justify-between items-center px-6">
                 <div className="text-left">
                   <p className="text-xs text-zinc-450 dark:text-zinc-500 font-bold truncate max-w-32">{humanPlayer?.username}</p>
                   <p className={`text-sm font-extrabold mt-0.5 ${humanPlayer?.color === "RED" ? "text-red-500" : "text-zinc-700 dark:text-zinc-300"}`}>{humanPlayer?.color}</p>
@@ -355,12 +355,7 @@ export default function CheckersAI() {
 
                     return (
                       <button key={idx} onClick={() => handleCellClick(idx)}
-                        className={`relative flex items-center justify-center transition-all duration-150
-                          ${isDark ? "bg-amber-800/80 dark:bg-amber-900/90" : "bg-amber-200 dark:bg-amber-100/90"}
-                          ${isSelected ? "ring-3 ring-yellow-400 z-10" : ""}
-                          ${isTarget ? "ring-2 ring-green-400/70" : ""}
-                          ${isMyTurn && !onlineGame?.winner ? "cursor-pointer hover:brightness-110" : "cursor-default"}
-                        `}
+                        className={`relative flex items-center justify-center transition-all duration-150 ${isDark ? "bg-amber-800/80 dark:bg-amber-900/90" : "bg-amber-200 dark:bg-amber-100/90"} ${isSelected ? "ring-3 ring-yellow-400 z-10" : ""} ${isTarget ? "ring-2 ring-green-400/70" : ""} ${isMyTurn && !onlineGame?.winner ? "cursor-pointer hover:brightness-110" : "cursor-default"}`}
                         style={{ aspectRatio: "1/1" }}
                         disabled={onlineGame?.status === "finished"}
                       >
@@ -368,11 +363,8 @@ export default function CheckersAI() {
                           <div className="absolute w-4 h-4 rounded-full bg-green-400/50 animate-pulse" />
                         )}
                         {piece && (
-                          <div className={`w-[75%] h-[75%] rounded-full border-2 shadow-lg flex items-center justify-center transition-transform
-                            ${pieceColor === "red" ? "bg-gradient-to-br from-red-500 to-red-700 border-red-400 shadow-red-900/50" : "bg-gradient-to-br from-zinc-700 to-zinc-900 border-zinc-500 shadow-zinc-900/50"}
-                            ${isSelected ? "scale-110 shadow-xl" : "hover:scale-105"}
-                          `}>
-                            {isKing && <span className="text-amber-300 text-lg font-bold drop-shadow-lg select-none">♔</span>}
+                          <div className={`w-[75%] h-[75%] rounded-full border-2 shadow-lg flex items-center justify-center transition-transform ${pieceColor === "red" ? "bg-gradient-to-br from-red-500 to-red-700 border-red-400 shadow-red-900/50" : "bg-gradient-to-br from-zinc-700 to-zinc-900 border-zinc-500 shadow-zinc-900/50"} ${isSelected ? "scale-110 shadow-xl" : "hover:scale-105"}`}>
+                            {isKing && <span className="text-amber-600 dark:text-amber-300 text-lg font-bold drop-shadow-lg select-none">♔</span>}
                           </div>
                         )}
                       </button>
@@ -383,17 +375,16 @@ export default function CheckersAI() {
             </div>
 
             {/* Chat Panel */}
-            <div className="w-full lg:w-80 h-96 flex flex-col bg-white dark:bg-zinc-900/60 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-xl">
+            <div className="w-full lg:w-80 h-96 flex flex-col bg-card/60 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-xl">
               <h3 className="text-sm font-extrabold tracking-wide uppercase text-zinc-450 dark:text-zinc-500 border-b border-zinc-150 dark:border-zinc-800 pb-3 flex items-center gap-2">
                 <Shield className="w-4 h-4 text-red-500" /> Game Feed
               </h3>
               <div className="flex-1 overflow-y-auto mt-4 space-y-2 text-xs font-semibold scrollbar-thin scrollbar-thumb-zinc-300 dark:scrollbar-thumb-zinc-800 pr-1">
                 {chatMessages.length === 0 ? (
-                  <p className="text-zinc-400 italic">Game has started.</p>
+                  <p className="text-muted-foreground italic">Game has started.</p>
                 ) : (
                   chatMessages.map((msg, i) => (
-                    <div key={i} className={`p-2.5 rounded-xl border break-words
-                      ${msg.type === "move" ? "bg-red-500/5 text-red-700 dark:text-red-300 border-red-500/10" : msg.type === "system" ? "bg-zinc-100 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-850 text-zinc-500 dark:text-zinc-400" : "bg-amber-500/5 text-amber-700 dark:text-amber-300 border-amber-500/10"}`}>
+                    <div key={i} className={`p-2.5 rounded-xl border break-words ${msg.type === "move" ? "bg-red-500/5 text-red-700 dark:text-red-300 border-red-500/10" : msg.type === "system" ? "bg-zinc-100 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-850 text-muted-foreground" : "bg-amber-500/5 text-amber-700 dark:text-amber-300 border-amber-500/10"}`}>
                       {msg.type === "chat" && <strong>{msg.username}: </strong>}
                       {msg.message}
                     </div>

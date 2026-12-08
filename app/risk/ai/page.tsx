@@ -211,15 +211,15 @@ export default function RiskAI() {
         <BackgroundBlur />
 
         <div className="w-full max-w-md z-10 space-y-6">
-          <div className="bg-white/95 dark:bg-zinc-900/95 border border-zinc-300 dark:border-zinc-700/80 rounded-[6px] p-6 md:p-8 shadow-2xl space-y-6 surface-3d">
+          <div className="bg-card/95 border border-border rounded-[6px] p-6 md:p-8 shadow-2xl space-y-6 surface-3d">
             <div className="text-center space-y-2">
               <div className="w-12 h-12 rounded-[6px] bg-gradient-to-b from-rose-500 to-amber-700 text-white border border-rose-300/40 flex items-center justify-center mx-auto shadow-[0_4px_0_#9f1239]">
                 <Shield className="w-6 h-6" />
               </div>
-              <h1 className="text-2xl font-extrabold text-zinc-900 dark:text-white tracking-tight">
+              <h1 className="text-2xl font-extrabold text-heading tracking-tight">
                 Play vs. Computer
               </h1>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="text-xs text-muted-foreground">
                 Choose total commanders, your banner color, and AI aggression.
               </p>
             </div>
@@ -232,24 +232,24 @@ export default function RiskAI() {
 
             <form onSubmit={handlePlayVsComputer} className="space-y-4">
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block mb-1.5">
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block mb-1.5">
                   Commander Name
                 </label>
                 <div className="relative">
-                  <User className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3" />
+                  <User className="w-4 h-4 text-muted-foreground absolute left-3.5 top-3" />
                   <input
                     type="text"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="Enter commander name"
-                    className="w-full bg-slate-900/90 border border-slate-700 rounded-[4px] pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-400 outline-none focus:border-rose-500 transition-colors"
+                    className="w-full bg-card/90 border border-border rounded-[4px] pl-10 pr-4 py-2.5 text-sm text-heading placeholder:text-slate-400 outline-none focus:border-rose-500 transition-colors"
                     maxLength={15}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block mb-1.5">
                   Total Commanders
                 </label>
                 <div className="grid grid-cols-5 gap-1.5">
@@ -261,7 +261,7 @@ export default function RiskAI() {
                       className={`py-2 rounded-[4px] font-bold text-xs border transition-all ${
                         totalPlayers === cnt
                           ? "bg-gradient-to-r from-rose-600 to-amber-600 border-rose-300/40 text-white shadow-md btn-3d"
-                          : "bg-slate-900/90 border-slate-700 text-slate-300 hover:border-slate-500"
+                          : "bg-card/90 border-border text-muted-foreground hover:border-slate-500"
                       }`}
                     >
                       {cnt}P
@@ -271,7 +271,7 @@ export default function RiskAI() {
               </div>
 
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block mb-1.5">
                   Your Faction
                 </label>
                 <div className="grid grid-cols-3 gap-1.5">
@@ -283,7 +283,7 @@ export default function RiskAI() {
                       className={`py-2 rounded-[4px] font-bold text-[11px] border flex items-center justify-center gap-1.5 transition-all ${
                         color === c
                           ? "bg-gradient-to-r from-rose-600 to-amber-600 border-rose-300/40 text-white shadow-md btn-3d"
-                          : "bg-slate-900/90 border-slate-700 text-slate-300 hover:border-slate-500"
+                          : "bg-card/90 border-border text-muted-foreground hover:border-slate-500"
                       }`}
                     >
                       <span className={`w-2.5 h-2.5 rounded-full border border-white/50 ${COLOR_STYLES[c].dot}`} />
@@ -294,7 +294,7 @@ export default function RiskAI() {
               </div>
 
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block mb-1.5">
                   Difficulty
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -306,7 +306,7 @@ export default function RiskAI() {
                       className={`py-2 rounded-[4px] text-xs font-bold uppercase tracking-wider border transition-all ${
                         difficulty === level
                           ? "bg-gradient-to-r from-rose-600 to-amber-600 text-white border-rose-300/40 shadow-md btn-3d"
-                          : "bg-slate-900/90 border-slate-700 text-slate-300 hover:border-slate-500"
+                          : "bg-card/90 border-border text-muted-foreground hover:border-slate-500"
                       }`}
                     >
                       {level}
@@ -369,7 +369,7 @@ export default function RiskAI() {
             <div className="flex items-center gap-3">
               <Award className="w-7 h-7 text-amber-500 shrink-0" />
               <div>
-                <h2 className="text-lg font-black text-zinc-900 dark:text-white">
+                <h2 className="text-lg font-black text-heading">
                   {winnerPlayer?.username || onlineGame.winner} Conquered the World!
                 </h2>
                 <p className="text-xs text-zinc-600 dark:text-zinc-300">
@@ -400,9 +400,9 @@ export default function RiskAI() {
           </div>
 
           <div className="xl:col-span-3 flex flex-col gap-3">
-            <div className="bg-white/95 dark:bg-zinc-900/95 border border-zinc-300 dark:border-zinc-700/80 rounded-[6px] p-3.5 surface-3d space-y-2.5">
+            <div className="bg-card/95 border border-border rounded-[6px] p-3.5 surface-3d space-y-2.5">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                <h3 className="text-xs font-black uppercase tracking-wider text-muted-foreground">
                   Commanders
                 </h3>
                 <span className="text-[11px] font-bold uppercase text-rose-500">{difficulty} AI</span>
@@ -429,7 +429,7 @@ export default function RiskAI() {
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
                           <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${COLOR_STYLES[p.color].dot}`} />
-                          <span className="text-xs font-bold truncate text-zinc-900 dark:text-white">
+                          <span className="text-xs font-bold truncate text-heading">
                             {p.username} {p.color === myColor ? "(You)" : ""}
                           </span>
                         </div>
@@ -437,7 +437,7 @@ export default function RiskAI() {
                           {tCount} Terr
                         </span>
                       </div>
-                      <div className="flex items-center gap-3 mt-1 text-[10px] font-semibold text-zinc-500 dark:text-zinc-400">
+                      <div className="flex items-center gap-3 mt-1 text-[10px] font-semibold text-muted-foreground">
                         <span>{armyCount} Armies</span>
                         <span>{cardCount} Cards</span>
                         {eliminated && <span className="text-rose-500 font-bold">ELIMINATED</span>}
@@ -448,16 +448,16 @@ export default function RiskAI() {
               </div>
             </div>
 
-            <div className="bg-white/95 dark:bg-zinc-900/95 border border-zinc-300 dark:border-zinc-700/80 rounded-[6px] p-3.5 surface-3d flex flex-col h-72">
+            <div className="bg-card/95 border border-border rounded-[6px] p-3.5 surface-3d flex flex-col h-72">
               <div className="flex items-center gap-1.5 pb-2 border-b border-zinc-200 dark:border-zinc-800 mb-2">
                 <Swords className="w-3.5 h-3.5 text-rose-500" />
-                <h3 className="text-xs font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                <h3 className="text-xs font-black uppercase tracking-wider text-muted-foreground">
                   War Log
                 </h3>
               </div>
               <div ref={feedContainerRef} className="flex-1 overflow-y-auto space-y-1.5 pr-1 text-xs">
                 {chatMessages.length === 0 ? (
-                  <p className="text-zinc-400 text-[11px] italic">Reinforce territories and wage war...</p>
+                  <p className="text-muted-foreground text-[11px] italic">Reinforce territories and wage war...</p>
                 ) : (
                   chatMessages.map((msg, i) => (
                     <div key={i} className="text-[11px] leading-snug">
@@ -465,7 +465,7 @@ export default function RiskAI() {
                         <span className="text-amber-600 dark:text-amber-400 italic">{msg.message}</span>
                       ) : (
                         <span className="text-zinc-700 dark:text-zinc-300">
-                          <strong className="text-zinc-900 dark:text-white">{msg.username}: </strong>
+                          <strong className="text-heading">{msg.username}: </strong>
                           {msg.message}
                         </span>
                       )}

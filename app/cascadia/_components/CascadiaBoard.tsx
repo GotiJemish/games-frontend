@@ -437,9 +437,9 @@ export function CascadiaBoard({
     <div className="space-y-4">
       {/* Top Status & Player Score Strip */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        <div className="lg:col-span-5 rounded-2xl bg-[#0b1325]/95 border border-emerald-500/30 p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="lg:col-span-5 rounded-2xl bg-card/95 border border-emerald-500/30 p-3.5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-widest text-emerald-400 flex items-center gap-1.5">
+            <div className="text-[11px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
               <Trees className="w-3.5 h-3.5" />
               {boardState.phase === "finished"
                 ? "Final Ecosystem Scored"
@@ -449,7 +449,7 @@ export function CascadiaBoard({
                   : `Step 2: Place ${boardState.pending_wildlife ?? "Wildlife"} on Highlighted Hex`
                 : `Waiting for ${playerNames?.[activeColor] ?? activeColor}`}
             </div>
-            <div className="text-xs text-slate-300 mt-1 flex flex-wrap items-center gap-3">
+            <div className="text-xs text-muted-foreground mt-1 flex flex-wrap items-center gap-3">
               <span>
                 Deck: <strong className="text-white">{boardState.tile_deck.length}</strong>
               </span>
@@ -457,11 +457,11 @@ export function CascadiaBoard({
                 Bag: <strong className="text-white">{boardState.wildlife_bag.length}</strong>
               </span>
               <span>
-                Rounds left: <strong className="text-emerald-300">{roundsRemaining}</strong>
+                Rounds left: <strong className="text-emerald-700 dark:text-emerald-300">{roundsRemaining}</strong>
               </span>
               {isMyTurn && (
                 <span>
-                  Your 🌲 Tokens: <strong className="text-amber-300">{activeTokens}</strong>
+                  Your 🌲 Tokens: <strong className="text-amber-600 dark:text-amber-300">{activeTokens}</strong>
                 </span>
               )}
             </div>
@@ -470,9 +470,9 @@ export function CascadiaBoard({
           <button
             type="button"
             onClick={() => setShowScoringGuide((v) => !v)}
-            className="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 flex items-center gap-1.5"
+            className="px-3 py-1.5 rounded-xl bg-surface-subtle hover:bg-surface-hover text-foreground text-xs font-semibold border border-border flex items-center gap-1.5"
           >
-            <Compass className="w-3.5 h-3.5 text-emerald-400" />
+            <Compass className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             {showScoringGuide ? "Hide Guide" : "Scoring Guide"}
           </button>
         </div>
@@ -493,7 +493,7 @@ export function CascadiaBoard({
                 className={`rounded-xl p-2.5 text-left border transition-all ${
                   isViewing
                     ? `${meta.bg} ${meta.border} ring-2 ring-emerald-400/70`
-                    : "bg-[#0b1325]/90 border-slate-800 hover:border-slate-600"
+                    : "bg-card/90 border-border hover:border-border-strong"
                 }`}
               >
                 <div className="flex items-center justify-between gap-1">
@@ -504,14 +504,14 @@ export function CascadiaBoard({
                     <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
                   )}
                 </div>
-                <div className="mt-1 flex items-center justify-between text-[11px] text-slate-300">
+                <div className="mt-1 flex items-center justify-between text-[11px] text-muted-foreground">
                   <span>
                     Pts <strong className="text-white">{sc?.total ?? 0}</strong>
                   </span>
                   <span>
-                    🌲 <strong className="text-amber-300">{pb?.nature_tokens ?? 0}</strong>
+                    🌲 <strong className="text-amber-600 dark:text-amber-300">{pb?.nature_tokens ?? 0}</strong>
                   </span>
-                  <span className="text-slate-400">{Object.keys(pb?.grid ?? {}).length} hex</span>
+                  <span className="text-muted-foreground">{Object.keys(pb?.grid ?? {}).length} hex</span>
                 </div>
               </button>
             );
@@ -521,19 +521,19 @@ export function CascadiaBoard({
 
       {/* Finished Banner / Detailed Final Breakdown */}
       {boardState.phase === "finished" && boardState.final_scores && (
-        <div className="rounded-2xl bg-[#0b1325]/95 border border-amber-500/40 p-4 space-y-3">
+        <div className="rounded-2xl bg-card/95 border border-amber-500/40 p-4 space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <h3 className="text-lg font-extrabold text-amber-300">
+            <h3 className="text-lg font-extrabold text-amber-600 dark:text-amber-300">
               🏆 {playerNames?.[boardState.winner as CascColor] ?? boardState.winner} Wins Cascadia!
             </h3>
-            <span className="text-xs text-slate-300">
+            <span className="text-xs text-muted-foreground">
               Includes Wildlife Cards (A), Longest Habitat Corridors, Majority Bonuses & Nature Tokens
             </span>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left text-slate-200 border-collapse">
+            <table className="w-full text-xs text-left text-foreground border-collapse">
               <thead>
-                <tr className="border-b border-slate-700 text-slate-400">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="py-1.5 pr-3">Player</th>
                   <th className="py-1.5 px-2">🐻 Bear</th>
                   <th className="py-1.5 px-2">🦌 Elk</th>
@@ -543,7 +543,7 @@ export function CascadiaBoard({
                   <th className="py-1.5 px-2">Corridors</th>
                   <th className="py-1.5 px-2">Majority</th>
                   <th className="py-1.5 px-2">🌲 Tokens</th>
-                  <th className="py-1.5 pl-2 font-bold text-white">Total</th>
+                  <th className="py-1.5 pl-2 font-bold text-heading">Total</th>
                 </tr>
               </thead>
               <tbody>
@@ -566,8 +566,8 @@ export function CascadiaBoard({
                       <td className="py-2 px-2">{s.wildlife_breakdown.FOX}</td>
                       <td className="py-2 px-2">{s.habitats}</td>
                       <td className="py-2 px-2">{s.majority_bonus}</td>
-                      <td className="py-2 px-2 text-amber-300">{s.tokens}</td>
-                      <td className="py-2 pl-2 text-emerald-300 text-sm">{s.total}</td>
+                      <td className="py-2 px-2 text-amber-600 dark:text-amber-300">{s.tokens}</td>
+                      <td className="py-2 pl-2 text-emerald-700 dark:text-emerald-300 text-sm">{s.total}</td>
                     </tr>
                   );
                 })}
@@ -580,9 +580,9 @@ export function CascadiaBoard({
       {/* Main Layout: Market Sidebar + Hex Ecosystem */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* Left: Market & Drafting Controls */}
-        <div className="lg:col-span-4 rounded-2xl bg-[#0b1325]/95 border border-slate-800 p-4 space-y-4">
+        <div className="lg:col-span-4 rounded-2xl bg-card/95 border border-border p-4 space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-extrabold uppercase tracking-wider text-white">
+            <h3 className="text-sm font-extrabold uppercase tracking-wider text-heading">
               Cascadia Market
             </h3>
             {isMyTurn && boardState.phase === "place_tile" && activeTokens >= 1 && (
@@ -596,10 +596,10 @@ export function CascadiaBoard({
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border flex items-center gap-1 transition-all ${
                   mixWithToken
                     ? "bg-amber-500/20 border-amber-400 text-amber-200"
-                    : "bg-slate-800 border-slate-700 text-slate-300 hover:border-amber-400/60"
+                    : "bg-pill-bg border-pill-border text-muted-foreground hover:border-amber-400/60"
                 }`}
               >
-                <Sparkles className="w-3 h-3 text-amber-400" />
+                <Sparkles className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                 {mixWithToken ? "Mixing Slots (-1 🌲)" : "Mix Any Slot (1 🌲)"}
               </button>
             )}
@@ -617,12 +617,12 @@ export function CascadiaBoard({
                   className={`rounded-xl p-2 border transition-all cursor-pointer flex flex-col items-center gap-1.5 ${
                     isTileSelected
                       ? "bg-emerald-500/15 border-emerald-400 shadow-lg shadow-emerald-500/10"
-                      : "bg-slate-900/90 border-slate-800 hover:border-slate-600"
+                      : "bg-card/90 border-border hover:border-slate-600"
                   }`}
                 >
-                  <div className="w-full flex items-center justify-between text-[10px] font-bold text-slate-400">
+                  <div className="w-full flex items-center justify-between text-[10px] font-bold text-muted-foreground">
                     <span>Pair #{idx + 1}</span>
-                    {isTileSelected && <span className="text-emerald-300">TILE</span>}
+                    {isTileSelected && <span className="text-emerald-700 dark:text-emerald-300">TILE</span>}
                   </div>
 
                   {slot.tile ? (
@@ -655,7 +655,7 @@ export function CascadiaBoard({
                       className={`w-full rounded-lg py-1 px-2 border flex items-center justify-center gap-1.5 text-xs font-bold transition-all ${
                         isWildSelected
                           ? "bg-amber-500/20 border-amber-400 text-amber-100"
-                          : "bg-slate-950/80 border-slate-700 text-slate-200 hover:border-slate-500"
+                          : "bg-surface-subtle border-border text-foreground hover:border-slate-500"
                       }`}
                     >
                       <span>{WILDLIFE_STYLE[slot.wildlife].icon}</span>
@@ -671,23 +671,23 @@ export function CascadiaBoard({
 
           {/* Rotation + Token / Overpopulation Controls */}
           {isMyTurn && boardState.phase === "place_tile" && (
-            <div className="space-y-2.5 pt-1 border-t border-slate-800">
+            <div className="space-y-2.5 pt-1 border-t border-border">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-slate-300">
+                <span className="text-xs font-semibold text-muted-foreground">
                   Tile Rotation ({tileRot * 60}°):
                 </span>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => setTileRot((r) => (r + 5) % 6)}
-                    className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold border border-slate-700 flex items-center gap-1"
+                    className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold border border-border flex items-center gap-1"
                   >
                     <RotateCcw className="w-3.5 h-3.5" /> -60°
                   </button>
                   <button
                     type="button"
                     onClick={() => setTileRot((r) => (r + 1) % 6)}
-                    className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold border border-slate-700 flex items-center gap-1"
+                    className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold border border-border flex items-center gap-1"
                   >
                     <RotateCw className="w-3.5 h-3.5" /> +60°
                   </button>
@@ -695,14 +695,14 @@ export function CascadiaBoard({
               </div>
 
               {selectedTile && (
-                <div className="text-[11px] text-slate-300 bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                <div className="text-[11px] text-muted-foreground bg-card/90 border border-border rounded-lg px-2.5 py-1.5">
                   Selected:{" "}
                   <strong className="text-white">
                     {selectedTile.keystone ? "★ Keystone " : ""}
                     {selectedTile.habitats.map((h) => HABITAT_STYLE[h].label).join(" / ")}
                   </strong>{" "}
                   +{" "}
-                  <strong className="text-amber-300">
+                  <strong className="text-amber-600 dark:text-amber-300">
                     {boardState.market[effectiveWildIdx]?.wildlife ?? "—"}
                   </strong>
                   {mixWithToken && effectiveWildIdx !== selectedTileIdx && " (costs 1 🌲)"}
@@ -746,7 +746,7 @@ export function CascadiaBoard({
               <button
                 type="button"
                 onClick={() => onAction("skip_wildlife", {})}
-                className="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5"
+                className="w-full py-2 rounded-xl bg-card hover:bg-surface-hover border border-border text-foreground text-xs font-bold flex items-center justify-center gap-1.5"
               >
                 <SkipForward className="w-3.5 h-3.5" /> Return {WILDLIFE_STYLE[boardState.pending_wildlife].name} to Bag
               </button>
@@ -754,18 +754,18 @@ export function CascadiaBoard({
           )}
 
           {/* Habitat Corridor Summary for Viewed Player */}
-          <div className="rounded-xl bg-slate-900/80 border border-slate-800 p-3 space-y-1.5">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="rounded-xl bg-card/80 border border-border p-3 space-y-1.5">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               {playerNames?.[displayPlayer] ?? displayPlayer} Longest Corridors
             </div>
             <div className="grid grid-cols-5 gap-1 text-center">
               {HABITATS.map((h) => (
-                <div key={h} className="rounded-lg bg-slate-950/90 border border-slate-800 py-1.5 px-1">
+                <div key={h} className="rounded-lg bg-surface-subtle border border-border py-1.5 px-1">
                   <div
                     className="w-2.5 h-2.5 rounded-full mx-auto mb-1"
                     style={{ backgroundColor: HABITAT_STYLE[h].fill }}
                   />
-                  <div className="text-[10px] text-slate-400">{HABITAT_STYLE[h].short}</div>
+                  <div className="text-[10px] text-muted-foreground">{HABITAT_STYLE[h].short}</div>
                   <div className="text-xs font-extrabold text-white">
                     {liveScores[displayPlayer]?.habitat_lengths[h] ?? 0}
                   </div>
@@ -776,10 +776,10 @@ export function CascadiaBoard({
         </div>
 
         {/* Right: Interactive Hex Ecosystem */}
-        <div className="lg:col-span-8 rounded-2xl bg-[#07111e] border border-emerald-500/25 p-3 sm:p-4 space-y-3">
+        <div className="lg:col-span-8 rounded-2xl bg-card border border-emerald-500/25 p-3 sm:p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
+              <h3 className="text-sm font-extrabold text-heading flex items-center gap-2">
                 <span className={`px-2 py-0.5 rounded-full text-[11px] text-white ${CASC_COLOR_META[displayPlayer].pill}`}>
                   {playerNames?.[displayPlayer] ?? displayPlayer}
                 </span>
@@ -789,14 +789,14 @@ export function CascadiaBoard({
                 <button
                   type="button"
                   onClick={() => setViewedPlayer(activeColor)}
-                  className="text-xs text-emerald-400 hover:underline mt-0.5"
+                  className="text-xs text-emerald-600 dark:text-emerald-400 hover:underline mt-0.5"
                 >
                   Switch back to your active Ecosystem ({activeColor})
                 </button>
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 text-[10px] text-slate-300">
+            <div className="flex flex-wrap items-center gap-2 text-[10px] text-muted-foreground">
               {HABITATS.map((h) => (
                 <span key={h} className="flex items-center gap-1">
                   <span
@@ -871,17 +871,17 @@ export function CascadiaBoard({
                 return (
                   <div
                     key={w}
-                    className="rounded-xl bg-slate-900/90 border border-slate-800 p-2 text-[11px] leading-snug"
+                    className="rounded-xl bg-card/90 border border-border p-2 text-[11px] leading-snug"
                   >
-                    <div className="font-bold text-white flex items-center justify-between">
+                    <div className="font-bold text-heading flex items-center justify-between">
                       <span>
                         {st.icon} {st.name}
                       </span>
-                      <span className="text-emerald-300">
+                      <span className="text-emerald-700 dark:text-emerald-300">
                         {liveScores[displayPlayer]?.wildlife_breakdown[w] ?? 0}p
                       </span>
                     </div>
-                    <p className="text-slate-400 mt-0.5 text-[10px]">{st.rule}</p>
+                    <p className="text-muted-foreground mt-0.5 text-[10px]">{st.rule}</p>
                   </div>
                 );
               })}

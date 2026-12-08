@@ -123,12 +123,12 @@ export function BackgammonBoard({
   return (
     <div className="w-full flex flex-col gap-3.5 select-none">
       {/* Turn & Dice Control Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[5px] surface-3d-inset">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-slate-100 dark:bg-[#040914] border border-border rounded-[5px] surface-3d-inset">
         <div className="flex items-center gap-2.5">
           {currentTurn && (
             <span
               className={`w-3.5 h-3.5 rounded-full border ${
-                currentTurn === "WHITE" ? "bg-amber-50 border-amber-400" : "bg-slate-900 border-cyan-400"
+                currentTurn === "WHITE" ? "bg-amber-50 border-amber-400" : "bg-card border-cyan-400"
               }`}
             />
           )}
@@ -153,7 +153,7 @@ export function BackgammonBoard({
                   className={`w-8 h-8 rounded-[5px] border-2 font-mono text-sm font-black flex items-center justify-center transition-all ${
                     d.active
                       ? "bg-amber-400 text-slate-950 border-amber-200 shadow-md scale-105"
-                      : "bg-slate-800/60 text-slate-500 border-slate-700 opacity-45"
+                      : "bg-slate-800/60 text-slate-500 border-border opacity-45"
                   }`}
                 >
                   {d.val}
@@ -176,13 +176,13 @@ export function BackgammonBoard({
 
       {/* Pip Counter Ribbon */}
       <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-        <div className="px-3 py-2 rounded-[5px] bg-[#081122] border border-amber-500/30 flex items-center justify-between text-amber-100">
+        <div className="px-3 py-2 rounded-[5px] bg-card border border-amber-500/30 flex items-center justify-between text-amber-100">
           <span className="font-bold">WHITE (Moves Counter-Clockwise → Bottom Right)</span>
-          <span className="font-black text-amber-400">PIP {whitePips} • OFF {boardState.off.WHITE}/15</span>
+          <span className="font-black text-amber-600 dark:text-amber-400">PIP {whitePips} • OFF {boardState.off.WHITE}/15</span>
         </div>
-        <div className="px-3 py-2 rounded-[5px] bg-[#081122] border border-cyan-500/30 flex items-center justify-between text-cyan-100">
+        <div className="px-3 py-2 rounded-[5px] bg-card border border-cyan-500/30 flex items-center justify-between text-cyan-100">
           <span className="font-bold">BLACK (Moves Clockwise → Top Right)</span>
-          <span className="font-black text-cyan-400">PIP {blackPips} • OFF {boardState.off.BLACK}/15</span>
+          <span className="font-black text-cyan-600 dark:text-cyan-400">PIP {blackPips} • OFF {boardState.off.BLACK}/15</span>
         </div>
       </div>
 

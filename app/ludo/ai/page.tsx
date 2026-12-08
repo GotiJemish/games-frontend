@@ -396,9 +396,7 @@ export default function LudoAIPage() {
         }}
         disabled={!isInteractive}
         title={`${tokenColor} Token ${tokenIdx + 1}`}
-        className={`ludo-king-token ludo-king-token-${tokenColor.toLowerCase()}
-          ${isInteractive ? "ring-4 ring-indigo-500 animate-pulse scale-110 cursor-pointer" : "cursor-default"}
-        `}
+        className={`ludo-king-token ludo-king-token-${tokenColor.toLowerCase()} ${isInteractive ? "ring-4 ring-indigo-500 animate-pulse scale-110 cursor-pointer" : "cursor-default"}`}
       >
         <Star className="w-3.5 h-3.5 fill-current ludo-king-token-star" />
       </button>
@@ -409,13 +407,13 @@ export default function LudoAIPage() {
     const key = `${r}_${c}`;
     const cellTokens = tokensByCell[key] || [];
 
-    let cellBg = "bg-white dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400";
+    let cellBg = "bg-card/95 border border-slate-200 dark:border-slate-800 text-muted-foreground";
     let isStar = false;
     let label = "";
 
     if (SAFE_TRACK_INDICES.has(TRACK_COORDINATES.findIndex(coord => coord[0] === r && coord[1] === c))) {
       isStar = true;
-      cellBg = "bg-slate-100 dark:bg-slate-800/90 border border-slate-300 dark:border-cyan-500/30 text-slate-500 dark:text-cyan-300";
+      cellBg = "bg-slate-100 dark:bg-slate-800/90 border border-border text-slate-500 dark:text-cyan-300";
     }
 
     if (r === 6 && c === 1) {
@@ -449,7 +447,7 @@ export default function LudoAIPage() {
         style={{ gridRowStart: r + 1, gridColumnStart: c + 1 }}
         className={`w-full aspect-square flex items-center justify-center relative select-none transition-all ${cellBg}`}
       >
-        {isStar && !cellTokens.length && <Star className="w-5 h-5 text-zinc-400 dark:text-zinc-650" />}
+        {isStar && !cellTokens.length && <Star className="w-5 h-5 text-muted-foreground dark:text-zinc-650" />}
         {label && !cellTokens.length && <span className="text-sm font-black opacity-90">{label}</span>}
         
         {cellTokens.length > 0 && (
@@ -485,7 +483,7 @@ export default function LudoAIPage() {
           {isActiveTurn && <span className="w-1.5 h-1.5 rounded-full bg-current animate-ping" />}
         </div>
         
-        <div className="w-3/4 h-3/4 rounded-[4px] border border-slate-300 dark:border-slate-700/80 grid grid-cols-2 grid-rows-2 gap-2.5 md:gap-3 p-2.5 md:p-3 bg-white dark:bg-slate-900/95 surface-3d-inset">
+        <div className="w-3/4 h-3/4 rounded-[4px] border border-slate-300 dark:border-slate-700/80 grid grid-cols-2 grid-rows-2 gap-2.5 md:gap-3 p-2.5 md:p-3 bg-card/95 surface-3d-inset">
           {YARD_SEAT_OFFSETS.map((seatIdx) => {
             const hasToken = game?.board_state[yardColor]?.[seatIdx] === -1;
             return (
@@ -516,7 +514,7 @@ export default function LudoAIPage() {
       {/* Glow Orbs */}
       <BackgroundBlur/>
       {!isJoined ? (
-        <div className="w-full max-w-md bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-8 surface-3d relative z-10 transition-colors duration-300">
+        <div className="w-full max-w-md bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-8 surface-3d relative z-10 transition-colors duration-300">
           <div className="text-center mb-6">
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-[5px] bg-gradient-to-b from-rose-500 to-red-700 text-white border border-rose-300/40 shadow-[0_4px_0_#881337,0_12px_24px_-4px_rgba(225,29,72,0.4)] mb-4">
               <Shield className="w-8 h-8" />
@@ -524,7 +522,7 @@ export default function LudoAIPage() {
             <h1 className="text-3xl font-black tracking-tight bg-gradient-to-r from-rose-600 dark:from-rose-400 via-amber-500 dark:via-amber-300 to-cyan-600 dark:to-cyan-400 bg-clip-text text-transparent">
               Play vs. Computer
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 font-mono text-[11px] uppercase tracking-wider mt-1">Single Player // Ludo Bot Arena</p>
+            <p className="text-muted-foreground font-mono text-[11px] uppercase tracking-wider mt-1">Single Player // Ludo Bot Arena</p>
           </div>
 
           {errorMsg && (
@@ -544,9 +542,9 @@ export default function LudoAIPage() {
                   placeholder="Enter your name"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="w-full bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500/40 pl-10 text-slate-900 dark:text-cyan-50 surface-3d-inset transition-all"
+                  className="w-full bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500/40 pl-10 text-slate-900 dark:text-cyan-50 surface-3d-inset transition-all"
                 />
-                <User className="w-4 h-4 text-slate-400 dark:text-cyan-400/70 absolute left-3.5 top-3.5" />
+                <User className="w-4 h-4 text-muted-foreground dark:text-cyan-400/70 absolute left-3.5 top-3.5" />
               </div>
             </div>
 
@@ -561,7 +559,7 @@ export default function LudoAIPage() {
                     className={`py-3 rounded-[4px] border font-mono text-xs font-bold tracking-wider transition-all cursor-pointer
                       ${color === c 
                         ? `${COLOR_THEMES[c].bg} text-white border-white/40 btn-3d` 
-                        : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-slate-600 dark:text-slate-400 hover:border-cyan-500/50"
+                        : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-muted-foreground hover:border-cyan-500/50"
                       }
                     `}
                   >
@@ -575,7 +573,7 @@ export default function LudoAIPage() {
               <Link href="/ludo" className="flex-1">
                 <button
                   type="button"
-                  className="w-full bg-gradient-to-b from-white to-slate-100 dark:from-slate-800 dark:to-slate-900 text-slate-800 dark:text-cyan-100 font-bold rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-slate-300 dark:border-cyan-500/30 btn-3d"
+                  className="w-full bg-gradient-to-b from-white to-slate-100 dark:from-slate-800 dark:to-slate-900 text-slate-800 dark:text-cyan-100 font-bold rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-border btn-3d"
                 >
                   <ArrowLeft className="w-4 h-4" /> Back
                 </button>
@@ -595,7 +593,7 @@ export default function LudoAIPage() {
           {/* Left / Center Stage: HUD Bar + 3D Board */}
           <div className="flex flex-col items-center justify-center gap-2.5">
             {/* Board Top HUD Bar */}
-            <div className="w-full max-w-[min(610px,calc(100vh-152px))] bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[5px] px-4 py-2.5 flex items-center justify-between gap-3 surface-3d backdrop-blur-xl">
+            <div className="w-full max-w-[min(610px,calc(100vh-152px))] bg-card/95 border border-border rounded-[5px] px-4 py-2.5 flex items-center justify-between gap-3 surface-3d backdrop-blur-xl">
               <div className="flex items-center gap-2.5">
                 <span className="px-2 py-0.5 rounded-[3px] bg-cyan-500/15 border border-cyan-500/30 font-mono text-[10px] font-bold uppercase tracking-widest text-cyan-700 dark:text-cyan-300">
                   LUDO // AI
@@ -605,7 +603,7 @@ export default function LudoAIPage() {
                     SYNCING...
                   </span>
                 )}
-                <span className="font-mono text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">
+                <span className="font-mono text-xs text-muted-foreground hidden sm:inline">
                   ID: <strong className="text-slate-800 dark:text-cyan-100 select-all">{game?.id}</strong>
                 </span>
               </div>
@@ -618,7 +616,7 @@ export default function LudoAIPage() {
                 ) : (
                   <>
                     <span className={`w-2.5 h-2.5 rounded-full ${COLOR_THEMES[game?.current_turn || "RED"]?.bg} animate-pulse`} />
-                    <span className="text-slate-600 dark:text-slate-300 uppercase tracking-wider text-[11px]">
+                    <span className="text-muted-foreground uppercase tracking-wider text-[11px]">
                       TURN: <strong className={COLOR_THEMES[game?.current_turn || "RED"]?.text}>{game?.current_turn}</strong>
                     </span>
                   </>
@@ -627,7 +625,7 @@ export default function LudoAIPage() {
             </div>
 
             {/* 3D Board Slab */}
-            <div className="w-full max-w-[min(610px,calc(100vh-152px))] aspect-square bg-white/95 dark:bg-[#081122]/95 border border-slate-300 dark:border-cyan-500/35 rounded-[6px] p-3 md:p-4 surface-3d relative transition-all">
+            <div className="w-full max-w-[min(610px,calc(100vh-152px))] aspect-square bg-card/95 border border-slate-300 dark:border-cyan-500/35 rounded-[6px] p-3 md:p-4 surface-3d relative transition-all">
               <div 
                 className="grid w-full h-full gap-0.5 md:gap-1"
                 style={{ 
@@ -662,7 +660,7 @@ export default function LudoAIPage() {
                 {/* Center Home Triangle */}
                 <div 
                   style={{ gridColumn: "7 / span 3", gridRow: "7 / span 3" }}
-                  className="relative w-full h-full border border-slate-300 dark:border-cyan-500/30 overflow-hidden bg-slate-100 dark:bg-slate-900 rounded-[4px]"
+                  className="relative w-full h-full border border-border overflow-hidden bg-slate-100 dark:bg-slate-900 rounded-[4px]"
                 >
                   <div className="absolute inset-0 bg-red-600 dark:bg-red-500 border-r border-red-500/10" style={{ clipPath: "polygon(0% 0%, 50% 50%, 0% 100%)" }} />
                   <div className="absolute inset-0 bg-emerald-600 dark:bg-emerald-500 border-b border-emerald-500/10" style={{ clipPath: "polygon(0% 0%, 100% 0%, 50% 50%)" }} />
@@ -702,7 +700,7 @@ export default function LudoAIPage() {
           {/* Right Desktop Command Deck */}
           <div className="flex flex-col gap-4 lg:h-[min(662px,calc(100vh-100px))]">
             {/* Control & Dice Panel */}
-            <div className="bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d backdrop-blur-xl shrink-0">
+            <div className="bg-card/95 border border-border rounded-[6px] p-5 surface-3d backdrop-blur-xl shrink-0">
               <div className="flex justify-between items-center pb-3 mb-4 border-b border-slate-200 dark:border-cyan-500/20">
                 <h2 className="text-base font-black tracking-tight text-slate-900 dark:text-cyan-50 flex items-center gap-2">
                   <Shield className="w-4 h-4 text-rose-500" /> Command Deck
@@ -741,7 +739,7 @@ export default function LudoAIPage() {
                             <p className={`text-xs truncate ${isMe ? "text-slate-900 dark:text-cyan-50 font-bold" : "text-slate-700 dark:text-slate-300 font-medium"}`}>
                               {p.username} {isMe && "(You)"}
                             </p>
-                            <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
+                            <p className="font-mono text-[10px] text-muted-foreground">
                               Home: {homeCount}/4
                             </p>
                           </div>
@@ -757,9 +755,9 @@ export default function LudoAIPage() {
                 </div>
 
                 {/* Recessed Dice Dock */}
-                <div className="flex items-center justify-between bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 px-4 py-3 rounded-[5px] surface-3d-inset gap-4">
+                <div className="flex items-center justify-between bg-slate-100 dark:bg-[#040914] border border-border px-4 py-3 rounded-[5px] surface-3d-inset gap-4">
                   <div className="flex-1">
-                    <div className="font-mono text-[10px] uppercase tracking-widest text-slate-400 dark:text-cyan-400/70 mb-1">
+                    <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground dark:text-cyan-400/70 mb-1">
                       Dice Control
                     </div>
                     {game?.status === "finished" ? (
@@ -771,7 +769,7 @@ export default function LudoAIPage() {
                         {game?.has_rolled ? "Select a glowing token" : "Your Turn — Click Dice to Roll"}
                       </div>
                     ) : (
-                      <div className="text-slate-500 dark:text-slate-400 text-xs font-mono">
+                      <div className="text-muted-foreground text-xs font-mono">
                         Waiting for <span className="font-bold text-slate-800 dark:text-cyan-200">{game?.current_turn}</span>...
                       </div>
                     )}
@@ -815,11 +813,11 @@ export default function LudoAIPage() {
             </div>
 
             {/* Move Log */}
-            <div className="bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d backdrop-blur-xl flex-1 flex flex-col min-h-[200px] overflow-hidden">
+            <div className="bg-card/95 border border-border rounded-[6px] p-5 surface-3d backdrop-blur-xl flex-1 flex flex-col min-h-[200px] overflow-hidden">
               <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-slate-600 dark:text-cyan-300 mb-3 flex items-center gap-2 shrink-0">
                 <Sparkles className="w-4 h-4 text-cyan-500" /> Telemetry // Move Log
               </h2>
-              <div ref={logContainerRef} className="flex-1 overflow-y-auto space-y-2 pr-1.5 border border-slate-300 dark:border-cyan-500/20 rounded-[4px] p-3 bg-slate-100 dark:bg-[#040914] surface-3d-inset text-xs font-mono text-slate-600 dark:text-slate-300">
+              <div ref={logContainerRef} className="flex-1 overflow-y-auto space-y-2 pr-1.5 border border-slate-300 dark:border-cyan-500/20 rounded-[4px] p-3 bg-slate-100 dark:bg-[#040914] surface-3d-inset text-xs font-mono text-muted-foreground">
                 {chatMessages.filter(m => m.type === "roll" || m.type === "move" || m.type === "system").length === 0 ? (
                   <div className="text-slate-500 text-center py-8">Match initialized. Roll dice to begin.</div>
                 ) : (

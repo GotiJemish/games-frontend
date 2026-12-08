@@ -114,8 +114,7 @@ export function ChaturangaBoard({
                   key={idx}
                   type="button"
                   onClick={() => handleSquareClick(idx)}
-                  className={`relative border border-amber-900/35 dark:border-amber-500/20 flex items-center justify-center p-0.5 sm:p-1 transition-colors
-                    ${isCheckedKing
+                  className={`relative border border-amber-900/35 dark:border-amber-500/20 flex items-center justify-center p-0.5 sm:p-1 transition-colors ${isCheckedKing
                       ? "bg-red-500/35 ring-2 ring-inset ring-red-500 animate-pulse"
                       : isSelected
                         ? "bg-cyan-500/30 ring-2 ring-inset ring-cyan-400"
@@ -126,9 +125,7 @@ export function ChaturangaBoard({
                             : isDarkShade
                               ? "bg-amber-200/55 dark:bg-[#1a130b]"
                               : "bg-amber-50/60 dark:bg-[#271d12]"
-                    }
-                    ${!isTarget && owner === currentTurn && canInteract ? "hover:bg-amber-400/25 cursor-pointer" : ""}
-                  `}
+                    } ${!isTarget && owner === currentTurn && canInteract ? "hover:bg-amber-400/25 cursor-pointer" : ""}`}
                 >
                   {/* Ashtapada cross mark */}
                   {isMarked && (
@@ -151,12 +148,10 @@ export function ChaturangaBoard({
                   {piece && meta && (
                     <div
                       title={`${owner === "WHITE" ? "White" : "Black"} ${meta.english} (${meta.sanskrit}) — ${meta.moveHint}`}
-                      className={`relative z-10 w-full h-full rounded-[4px] border flex flex-col items-center justify-center leading-none shadow-sm transition-transform
-                        ${owner === "WHITE"
+                      className={`relative z-10 w-full h-full rounded-[4px] border flex flex-col items-center justify-center leading-none shadow-sm transition-transform ${owner === "WHITE"
                           ? "bg-gradient-to-b from-[#fffdf7] to-[#efe2c4] border-amber-700/45 text-slate-900"
                           : "bg-gradient-to-b from-slate-800 to-slate-950 border-amber-500/45 text-amber-100"
-                        }
-                      `}
+                        }`}
                     >
                       <span className="text-sm sm:text-lg leading-none">{meta.symbol}</span>
                       <span className="text-[7px] sm:text-[8px] font-extrabold tracking-tight opacity-85 truncate max-w-full px-0.5">

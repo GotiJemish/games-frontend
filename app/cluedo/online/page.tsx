@@ -261,13 +261,13 @@ export default function CluedoOnline() {
         <div className="absolute inset-0 arcade-3d-grid opacity-30 pointer-events-none" />
         <BackgroundBlur />
 
-        <div className="relative z-10 w-full max-w-2xl bg-[#081122] border border-violet-500/30 rounded-3xl p-7 shadow-2xl space-y-6 surface-3d">
+        <div className="relative z-10 w-full max-w-2xl bg-card border border-violet-500/30 rounded-3xl p-7 shadow-2xl space-y-6 surface-3d">
           <div className="text-center space-y-2">
             <div className="w-12 h-12 rounded-2xl bg-violet-500/20 border border-violet-500/40 flex items-center justify-center mx-auto">
-              <Globe className="w-6 h-6 text-violet-400" />
+              <Globe className="w-6 h-6 text-violet-600 dark:text-violet-400" />
             </div>
-            <h1 className="text-2xl font-extrabold text-white">Cluedo Online Multiplayer</h1>
-            <p className="text-xs text-slate-400">Host a 2–6 player Cluedo room or join with a Room ID.</p>
+            <h1 className="text-2xl font-extrabold text-heading">Cluedo Online Multiplayer</h1>
+            <p className="text-xs text-muted-foreground">Host a 2–6 player Cluedo room or join with a Room ID.</p>
           </div>
 
           {errorMsg && (
@@ -277,22 +277,22 @@ export default function CluedoOnline() {
           )}
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-              <User className="w-3.5 h-3.5 text-violet-400" /> Detective Name
+            <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+              <User className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" /> Detective Name
             </label>
             <input
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="Enter detective name"
-              className="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-violet-400"
+              className="w-full px-4 py-2.5 rounded-xl bg-card/90 border border-border text-heading text-sm focus:outline-none focus:border-violet-400"
             />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <form onSubmit={handleCreateRoom} className="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 space-y-3">
-              <h2 className="text-sm font-extrabold text-white flex items-center gap-1.5">
-                <Search className="w-4 h-4 text-violet-400" /> Create New Room
+            <form onSubmit={handleCreateRoom} className="rounded-2xl bg-card/70 border border-border p-4 space-y-3">
+              <h2 className="text-sm font-extrabold text-heading flex items-center gap-1.5">
+                <Search className="w-4 h-4 text-violet-600 dark:text-violet-400" /> Create New Room
               </h2>
               <div className="grid grid-cols-2 gap-1.5">
                 {CLUEDO_COLORS.map((c) => (
@@ -303,7 +303,7 @@ export default function CluedoOnline() {
                     className={`py-1.5 rounded-lg text-[11px] font-bold border ${
                       color === c
                         ? `${CLUEDO_COLOR_META[c].pill} text-white border-white/50`
-                        : "bg-slate-950 border-slate-700 text-slate-300"
+                        : "bg-pill-bg border-pill-border text-muted-foreground hover:border-border-strong"
                     }`}
                   >
                     {CLUEDO_COLOR_META[c].name}
@@ -319,16 +319,16 @@ export default function CluedoOnline() {
               </button>
             </form>
 
-            <form onSubmit={handleJoinRoom} className="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 space-y-3">
-              <h2 className="text-sm font-extrabold text-white flex items-center gap-1.5">
-                <Users className="w-4 h-4 text-cyan-400" /> Join Existing Room
+            <form onSubmit={handleJoinRoom} className="rounded-2xl bg-card/70 border border-border p-4 space-y-3">
+              <h2 className="text-sm font-extrabold text-heading flex items-center gap-1.5">
+                <Users className="w-4 h-4 text-cyan-600 dark:text-cyan-400" /> Join Existing Room
               </h2>
               <input
                 type="text"
                 value={roomCodeInput}
                 onChange={(e) => setRoomCodeInput(e.target.value)}
                 placeholder="Paste Room ID"
-                className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs"
+                className="w-full px-3 py-2 rounded-xl bg-surface-subtle border border-border text-heading text-xs"
               />
               <button
                 type="submit"
@@ -362,18 +362,18 @@ export default function CluedoOnline() {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 bg-[#0b1325]/95 border border-slate-800 rounded-2xl px-4 py-2.5 text-xs">
-          <div className="flex flex-wrap items-center gap-2 text-slate-300">
-            <span className={`px-2.5 py-1 rounded-full font-bold text-white ${CLUEDO_COLOR_META[myColor].pill}`}>
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-card/95 border border-border rounded-2xl px-4 py-2.5 text-xs">
+          <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
+            <span className={`px-2.5 py-1 rounded-full font-bold text-heading ${CLUEDO_COLOR_META[myColor].pill}`}>
               {username} ({CLUEDO_COLOR_META[myColor].name})
             </span>
             <button
               type="button"
               onClick={copyRoomCode}
-              className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center gap-1.5 font-mono"
+              className="px-2.5 py-1 rounded-lg bg-surface-subtle hover:bg-surface-hover border border-border text-foreground flex items-center gap-1.5 font-mono"
             >
               Room: {gameId}
-              {copiedText ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+              {copiedText ? <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3 h-3" />}
             </button>
           </div>
 
@@ -385,17 +385,17 @@ export default function CluedoOnline() {
         </div>
 
         {onlineGame.status === "waiting" ? (
-          <div className="rounded-2xl bg-[#0b1325]/95 border border-violet-500/30 p-6 max-w-xl mx-auto space-y-4">
-            <h2 className="text-lg font-extrabold text-white flex items-center gap-2">
-              <Shield className="w-5 h-5 text-violet-400" /> Tudor Close Waiting Lobby ({onlineGame.players.length}/6)
+          <div className="rounded-2xl bg-card/95 border border-violet-500/30 p-6 max-w-xl mx-auto space-y-4">
+            <h2 className="text-lg font-extrabold text-heading flex items-center gap-2">
+              <Shield className="w-5 h-5 text-violet-600 dark:text-violet-400" /> Tudor Close Waiting Lobby ({onlineGame.players.length}/6)
             </h2>
             <div className="space-y-2">
               {onlineGame.players.map((p) => (
                 <div
                   key={p.color}
-                  className="flex items-center justify-between rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2 text-sm"
+                  className="flex items-center justify-between rounded-xl bg-card/90 border border-border px-3 py-2 text-sm"
                 >
-                  <span className="font-bold text-white">{p.username}</span>
+                  <span className="font-bold text-heading">{p.username}</span>
                   <span className={`px-2 py-0.5 rounded-full text-xs text-white ${CLUEDO_COLOR_META[p.color].pill}`}>
                     {CLUEDO_COLOR_META[p.color].name}
                   </span>
@@ -409,9 +409,9 @@ export default function CluedoOnline() {
                   <button
                     type="button"
                     onClick={handleAddBot}
-                    className="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5"
+                    className="flex-1 py-2.5 rounded-xl bg-surface-subtle hover:bg-surface-hover border border-border text-foreground text-xs font-bold flex items-center justify-center gap-1.5"
                   >
-                    <Bot className="w-4 h-4 text-violet-400" /> Add AI Bot
+                    <Bot className="w-4 h-4 text-violet-600 dark:text-violet-400" /> Add AI Bot
                   </button>
                 )}
                 <button
@@ -436,14 +436,14 @@ export default function CluedoOnline() {
           />
         )}
 
-        <div className="rounded-2xl bg-[#0b1325]/95 border border-slate-800 p-3 space-y-2">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="rounded-2xl bg-card/95 border border-border p-3 space-y-2">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
             Room Chat &amp; Clues
           </div>
-          <div ref={feedContainerRef} className="max-h-32 overflow-y-auto space-y-1 text-xs text-slate-300">
+          <div ref={feedContainerRef} className="max-h-32 overflow-y-auto space-y-1 text-xs text-muted-foreground">
             {chatMessages.map((m, idx) => (
               <div key={idx}>
-                <span className="text-violet-400 font-semibold">{m.username ? `${m.username}: ` : ""}</span>
+                <span className="text-violet-600 dark:text-violet-400 font-semibold">{m.username ? `${m.username}: ` : ""}</span>
                 <span>{m.message}</span>
               </div>
             ))}
@@ -454,7 +454,7 @@ export default function CluedoOnline() {
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               placeholder="Discuss theories..."
-              className="flex-1 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs"
+              className="flex-1 px-3 py-1.5 rounded-xl bg-card border border-border text-heading text-xs"
             />
             <button
               type="submit"

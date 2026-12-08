@@ -184,13 +184,13 @@ export default function CluedoAI() {
         <div className="absolute inset-0 arcade-3d-grid opacity-30 pointer-events-none" />
         <BackgroundBlur />
 
-        <div className="relative z-10 w-full max-w-md bg-[#081122] border border-violet-500/30 rounded-3xl p-7 shadow-2xl space-y-5 surface-3d">
+        <div className="relative z-10 w-full max-w-md bg-card border border-violet-500/30 rounded-3xl p-7 shadow-2xl space-y-5 surface-3d">
           <div className="text-center space-y-2">
             <div className="w-12 h-12 rounded-2xl bg-violet-500/20 border border-violet-500/40 flex items-center justify-center mx-auto">
-              <Search className="w-6 h-6 text-violet-400" />
+              <Search className="w-6 h-6 text-violet-600 dark:text-violet-400" />
             </div>
-            <h1 className="text-2xl font-extrabold text-white">Cluedo vs. Computer</h1>
-            <p className="text-xs text-slate-400">Solve Dr. Black&apos;s murder before the AI suspects do.</p>
+            <h1 className="text-2xl font-extrabold text-heading">Cluedo vs. Computer</h1>
+            <p className="text-xs text-muted-foreground">Solve Dr. Black&apos;s murder before the AI suspects do.</p>
           </div>
 
           {errorMsg && (
@@ -201,20 +201,20 @@ export default function CluedoAI() {
 
           <form onSubmit={handleStartAI} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                <User className="w-3.5 h-3.5 text-violet-400" /> Detective Name
+              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <User className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" /> Detective Name
               </label>
               <input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Detective"
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-violet-400"
+                className="w-full px-4 py-2.5 rounded-xl bg-card/90 border border-border text-heading text-sm focus:outline-none focus:border-violet-400"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-300">
+              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Suspects
               </label>
               <div className="grid grid-cols-5 gap-1.5">
@@ -226,7 +226,7 @@ export default function CluedoAI() {
                     className={`py-2 rounded-xl text-xs font-bold border ${
                       totalPlayers === cnt
                         ? "bg-gradient-to-r from-violet-600 to-pink-600 text-white border-violet-400 btn-3d"
-                        : "bg-slate-900/90 border-slate-700 text-slate-300"
+                        : "bg-card/90 border-border text-muted-foreground"
                     }`}
                   >
                     {cnt}P
@@ -236,8 +236,8 @@ export default function CluedoAI() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                <Shield className="w-3.5 h-3.5 text-violet-400" /> AI Difficulty
+              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <Shield className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" /> AI Difficulty
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {(["easy", "medium", "hard"] as const).map((diff) => (
@@ -248,7 +248,7 @@ export default function CluedoAI() {
                     className={`py-2 rounded-xl text-xs font-bold uppercase border ${
                       difficulty === diff
                         ? "bg-gradient-to-r from-pink-600 to-violet-600 text-white border-pink-400 btn-3d"
-                        : "bg-slate-900/90 border-slate-700 text-slate-300"
+                        : "bg-card/90 border-border text-muted-foreground"
                     }`}
                   >
                     {diff}
@@ -258,7 +258,7 @@ export default function CluedoAI() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-300">
+              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Choose Suspect
               </label>
               <div className="grid grid-cols-2 gap-1.5">
@@ -270,7 +270,7 @@ export default function CluedoAI() {
                     className={`py-1.5 px-2 rounded-xl text-xs font-bold border ${
                       color === c
                         ? `${CLUEDO_COLOR_META[c].pill} text-white border-white/50 btn-3d`
-                        : "bg-slate-900/90 border-slate-700 text-slate-300"
+                        : "bg-pill-bg border-pill-border text-muted-foreground hover:border-border-strong"
                     }`}
                   >
                     {CLUEDO_COLOR_META[c].name}
@@ -291,7 +291,7 @@ export default function CluedoAI() {
 
           <Link
             href="/cluedo"
-            className="flex items-center justify-center gap-1.5 text-xs text-slate-400 hover:text-white pt-1"
+            className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-foreground pt-1"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Cluedo Modes
           </Link>
@@ -316,12 +316,12 @@ export default function CluedoAI() {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 bg-[#0b1325]/95 border border-slate-800 rounded-2xl px-4 py-2.5 text-xs">
-          <div className="flex items-center gap-2 text-slate-300">
-            <span className={`px-2.5 py-1 rounded-full font-bold text-white ${CLUEDO_COLOR_META[color].pill}`}>
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-card/95 border border-border rounded-2xl px-4 py-2.5 text-xs">
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <span className={`px-2.5 py-1 rounded-full font-bold text-heading ${CLUEDO_COLOR_META[color].pill}`}>
               You: {username} ({CLUEDO_COLOR_META[color].name})
             </span>
-            <span className="uppercase text-[11px] font-bold text-violet-400">
+            <span className="uppercase text-[11px] font-bold text-violet-600 dark:text-violet-400">
               AI: {difficulty}
             </span>
           </div>
@@ -341,14 +341,14 @@ export default function CluedoAI() {
           onAction={sendAction}
         />
 
-        <div className="rounded-2xl bg-[#0b1325]/95 border border-slate-800 p-3">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+        <div className="rounded-2xl bg-card/95 border border-border p-3">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
             Investigation Feed
           </div>
-          <div ref={feedContainerRef} className="max-h-32 overflow-y-auto space-y-1 text-xs text-slate-300">
+          <div ref={feedContainerRef} className="max-h-32 overflow-y-auto space-y-1 text-xs text-muted-foreground">
             {chatMessages.map((m, idx) => (
               <div key={idx}>
-                <span className="text-violet-400 font-semibold">{m.username ? `${m.username}: ` : ""}</span>
+                <span className="text-violet-600 dark:text-violet-400 font-semibold">{m.username ? `${m.username}: ` : ""}</span>
                 <span>{m.message}</span>
               </div>
             ))}

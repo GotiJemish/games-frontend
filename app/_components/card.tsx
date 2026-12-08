@@ -68,7 +68,7 @@ export function Card({
             : "rotateX(0deg) rotateY(0deg) translateY(0px)",
           transformStyle: "preserve-3d",
         }}
-        className={`relative h-full bg-gradient-to-b from-white/95 to-slate-100/95 dark:from-[#0a1428]/95 dark:to-[#040914]/95 backdrop-blur-xl border ${borderColor} rounded-[6px] p-7 transition-transform duration-200 ease-out flex flex-col justify-between surface-3d ${shadow} group overflow-hidden`}
+        className={`relative h-full bg-gradient-to-b from-card to-surface-elevated/95 backdrop-blur-xl border ${borderColor} rounded-[6px] p-7 transition-transform duration-200 ease-out flex flex-col justify-between surface-3d ${shadow} group overflow-hidden`}
       >
         {/* Top Holographic Conduit Bar */}
         <div
@@ -113,10 +113,10 @@ export function Card({
             )}
           </div>
 
-          <h2 className="text-xl font-black tracking-tight mb-2.5 text-slate-900 dark:text-cyan-50">
+          <h2 className="text-xl font-black tracking-tight mb-2.5 text-heading">
             {name}
           </h2>
-          <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-7">
+          <p className="text-muted-foreground text-sm leading-relaxed mb-7">
             {description}
           </p>
         </div>

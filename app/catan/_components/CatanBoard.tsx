@@ -135,7 +135,7 @@ export function CatanBoard({
   return (
     <div className="w-full flex flex-col gap-4 select-none">
       {/* Top Action Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[5px] surface-3d-inset">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-slate-100 dark:bg-[#040914] border border-border rounded-[5px] surface-3d-inset">
         <div className="flex items-center gap-2.5">
           {currentTurn && <span className={`w-3 h-3 rounded-full ${COLOR_STYLES[currentTurn].dot}`} />}
           <span className="font-mono text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-cyan-100">
@@ -157,7 +157,7 @@ export function CatanBoard({
 
         <div className="flex items-center gap-2">
           {boardState.last_dice && (
-            <span className="px-2.5 py-1 rounded-[4px] bg-white dark:bg-slate-900 border border-slate-300 dark:border-cyan-500/30 font-mono text-xs font-black text-amber-600 dark:text-amber-300">
+            <span className="px-2.5 py-1 rounded-[4px] bg-card border border-border font-mono text-xs font-black text-amber-600 dark:text-amber-300">
               🎲 {boardState.last_dice[0]} + {boardState.last_dice[1]} = {boardState.last_dice[0] + boardState.last_dice[1]}
             </span>
           )}
@@ -368,12 +368,12 @@ export function CatanBoard({
       {/* Player Resource Hand + Build & Trade Controls */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {/* Hand & Build Bar */}
-        <div className="bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[5px] p-3.5 space-y-3">
+        <div className="bg-slate-100 dark:bg-[#040914] border border-border rounded-[5px] p-3.5 space-y-3">
           <div className="flex items-center justify-between">
             <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-cyan-400/80">
               {playerNames[viewColor] || viewColor} Resources
             </span>
-            <span className="font-mono text-[10px] font-bold text-slate-500 dark:text-slate-400">
+            <span className="font-mono text-[10px] font-bold text-muted-foreground">
               Dev Deck: {boardState.dev_deck.length}
             </span>
           </div>
@@ -382,11 +382,11 @@ export function CatanBoard({
             {RESOURCES.map((r) => (
               <div
                 key={r}
-                className="p-2 rounded-[4px] bg-white dark:bg-[#081122] border border-slate-200 dark:border-cyan-500/20 text-center"
+                className="p-2 rounded-[4px] bg-card border border-slate-200 dark:border-cyan-500/20 text-center"
               >
                 <div className="text-base leading-none">{RESOURCE_META[r].emoji}</div>
                 <div className="font-mono text-sm font-black text-slate-900 dark:text-cyan-50 mt-1">{res[r]}</div>
-                <div className="font-mono text-[9px] uppercase text-slate-500 dark:text-slate-400">{RESOURCE_META[r].label}</div>
+                <div className="font-mono text-[9px] uppercase text-muted-foreground">{RESOURCE_META[r].label}</div>
               </div>
             ))}
           </div>
@@ -401,7 +401,7 @@ export function CatanBoard({
               className={`py-2 px-2 rounded-[4px] border font-mono text-[10px] font-bold uppercase cursor-pointer disabled:opacity-40 ${
                 effectiveMode === "road"
                   ? "bg-amber-500 text-slate-950 border-amber-300"
-                  : "bg-white dark:bg-[#081122] border-slate-300 dark:border-cyan-500/25 text-slate-700 dark:text-cyan-100"
+                  : "bg-card border-border text-slate-700 dark:text-cyan-100"
               }`}
             >
               Road (W+B)
@@ -414,7 +414,7 @@ export function CatanBoard({
               className={`py-2 px-2 rounded-[4px] border font-mono text-[10px] font-bold uppercase cursor-pointer disabled:opacity-40 ${
                 effectiveMode === "settlement"
                   ? "bg-amber-500 text-slate-950 border-amber-300"
-                  : "bg-white dark:bg-[#081122] border-slate-300 dark:border-cyan-500/25 text-slate-700 dark:text-cyan-100"
+                  : "bg-card border-border text-slate-700 dark:text-cyan-100"
               }`}
             >
               Settle (4)
@@ -427,7 +427,7 @@ export function CatanBoard({
               className={`py-2 px-2 rounded-[4px] border font-mono text-[10px] font-bold uppercase cursor-pointer disabled:opacity-40 ${
                 effectiveMode === "city"
                   ? "bg-amber-500 text-slate-950 border-amber-300"
-                  : "bg-white dark:bg-[#081122] border-slate-300 dark:border-cyan-500/25 text-slate-700 dark:text-cyan-100"
+                  : "bg-card border-border text-slate-700 dark:text-cyan-100"
               }`}
             >
               City (2W+3O)
@@ -437,7 +437,7 @@ export function CatanBoard({
               disabled={!canInteract || phase !== "main" || !canAffordDev}
               onClick={() => onAction("buy_dev_card")}
               title="1 Sheep + 1 Wheat + 1 Ore"
-              className="py-2 px-2 rounded-[4px] border bg-white dark:bg-[#081122] border-slate-300 dark:border-cyan-500/25 text-slate-700 dark:text-cyan-100 font-mono text-[10px] font-bold uppercase cursor-pointer disabled:opacity-40 hover:border-purple-500/60"
+              className="py-2 px-2 rounded-[4px] border bg-card border-border text-slate-700 dark:text-cyan-100 font-mono text-[10px] font-bold uppercase cursor-pointer disabled:opacity-40 hover:border-purple-500/60"
             >
               + Dev Card
             </button>
@@ -445,7 +445,7 @@ export function CatanBoard({
         </div>
 
         {/* Maritime Trade + Dev Cards */}
-        <div className="bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[5px] p-3.5 space-y-3">
+        <div className="bg-slate-100 dark:bg-[#040914] border border-border rounded-[5px] p-3.5 space-y-3">
           <div className="flex items-center justify-between">
             <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-cyan-400/80 flex items-center gap-1.5">
               <ArrowRightLeft className="w-3.5 h-3.5 text-cyan-500" /> Maritime Trade ({tradeRate}:1)
@@ -464,7 +464,7 @@ export function CatanBoard({
               <select
                 value={giveRes}
                 onChange={(e) => setGiveRes(e.target.value as ResourceType)}
-                className="flex-1 px-2.5 py-2 rounded-[4px] bg-white dark:bg-[#081122] border border-slate-300 dark:border-cyan-500/25 font-mono text-xs text-slate-900 dark:text-cyan-50"
+                className="flex-1 px-2.5 py-2 rounded-[4px] bg-card border border-border font-mono text-xs text-slate-900 dark:text-cyan-50"
               >
                 {RESOURCES.map((r) => (
                   <option key={r} value={r}>
@@ -476,7 +476,7 @@ export function CatanBoard({
               <select
                 value={getRes}
                 onChange={(e) => setGetRes(e.target.value as ResourceType)}
-                className="flex-1 px-2.5 py-2 rounded-[4px] bg-white dark:bg-[#081122] border border-slate-300 dark:border-cyan-500/25 font-mono text-xs text-slate-900 dark:text-cyan-50"
+                className="flex-1 px-2.5 py-2 rounded-[4px] bg-card border border-border font-mono text-xs text-slate-900 dark:text-cyan-50"
               >
                 {RESOURCES.map((r) => (
                   <option key={r} value={r}>
@@ -496,7 +496,7 @@ export function CatanBoard({
           ) : (
             <div className="space-y-2 text-xs">
               {myState?.dev_cards.length === 0 && myState?.new_dev_cards.length === 0 ? (
-                <p className="font-mono text-[11px] text-slate-400 italic">No development cards held yet.</p>
+                <p className="font-mono text-[11px] text-muted-foreground italic">No development cards held yet.</p>
               ) : (
                 <>
                   <div className="flex flex-wrap gap-1.5">
@@ -528,10 +528,10 @@ export function CatanBoard({
                   </div>
                   {myState?.dev_cards.includes("year_of_plenty") && (
                     <div className="flex items-center gap-1.5">
-                      <select value={yopR1} onChange={(e) => setYopR1(e.target.value as ResourceType)} className="px-2 py-1 rounded bg-white dark:bg-[#081122] border border-slate-300 dark:border-cyan-500/25 font-mono text-[10px]">
+                      <select value={yopR1} onChange={(e) => setYopR1(e.target.value as ResourceType)} className="px-2 py-1 rounded bg-card border border-border font-mono text-[10px]">
                         {RESOURCES.map((r) => <option key={r} value={r}>{r}</option>)}
                       </select>
-                      <select value={yopR2} onChange={(e) => setYopR2(e.target.value as ResourceType)} className="px-2 py-1 rounded bg-white dark:bg-[#081122] border border-slate-300 dark:border-cyan-500/25 font-mono text-[10px]">
+                      <select value={yopR2} onChange={(e) => setYopR2(e.target.value as ResourceType)} className="px-2 py-1 rounded bg-card border border-border font-mono text-[10px]">
                         {RESOURCES.map((r) => <option key={r} value={r}>{r}</option>)}
                       </select>
                       <button
@@ -546,7 +546,7 @@ export function CatanBoard({
                   )}
                   {myState?.dev_cards.includes("monopoly") && (
                     <div className="flex items-center gap-1.5">
-                      <select value={monoRes} onChange={(e) => setMonoRes(e.target.value as ResourceType)} className="px-2 py-1 rounded bg-white dark:bg-[#081122] border border-slate-300 dark:border-cyan-500/25 font-mono text-[10px]">
+                      <select value={monoRes} onChange={(e) => setMonoRes(e.target.value as ResourceType)} className="px-2 py-1 rounded bg-card border border-border font-mono text-[10px]">
                         {RESOURCES.map((r) => <option key={r} value={r}>{r}</option>)}
                       </select>
                       <button
@@ -560,7 +560,7 @@ export function CatanBoard({
                     </div>
                   )}
                   {myState && myState.new_dev_cards.length > 0 && (
-                    <p className="font-mono text-[10px] text-slate-400">
+                    <p className="font-mono text-[10px] text-muted-foreground">
                       Bought this turn (ready next turn): {myState.new_dev_cards.length}
                     </p>
                   )}

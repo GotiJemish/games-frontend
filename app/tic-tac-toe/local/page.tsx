@@ -101,13 +101,13 @@ export default function TicTacToeLocal() {
       <BackgroundBlur />
 
       {isSetup ? (
-        <div className="w-full max-w-md bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-6 sm:p-7 surface-3d relative z-10">
+        <div className="w-full max-w-md bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-6 sm:p-7 surface-3d relative z-10">
           <div className="text-center space-y-2 mb-5">
             <div className="inline-flex items-center justify-center w-14 h-14 rounded-[5px] bg-gradient-to-b from-cyan-500 to-teal-700 text-white border border-cyan-300/40 shadow-[0_4px_0_#155e75,0_12px_24px_-4px_rgba(6,182,212,0.4)] mb-2">
               <Monitor className="w-7 h-7" />
             </div>
             <h2 className="text-2xl font-black text-slate-900 dark:text-cyan-50">Local Pass &amp; Play</h2>
-            <p className="text-zinc-500 dark:text-zinc-400 text-xs font-mono uppercase tracking-wider">Offline 2P // Tic-Tac-Toe</p>
+            <p className="text-muted-foreground text-xs font-mono uppercase tracking-wider">Offline 2P // Tic-Tac-Toe</p>
           </div>
           <form onSubmit={handleStartGame} className="space-y-4">
             <div>
@@ -119,7 +119,7 @@ export default function TicTacToeLocal() {
                   required
                   value={p1Name}
                   onChange={(e) => setP1Name(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] text-sm font-mono text-slate-900 dark:text-cyan-50 surface-3d-inset outline-none focus:ring-2 focus:ring-fuchsia-500/40 transition-all"
+                  className="w-full pl-10 pr-4 py-3 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] text-sm font-mono text-slate-900 dark:text-cyan-50 surface-3d-inset outline-none focus:ring-2 focus:ring-fuchsia-500/40 transition-all"
                 />
               </div>
             </div>
@@ -132,7 +132,7 @@ export default function TicTacToeLocal() {
                   required
                   value={p2Name}
                   onChange={(e) => setP2Name(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] text-sm font-mono text-slate-900 dark:text-cyan-50 surface-3d-inset outline-none focus:ring-2 focus:ring-cyan-500/40 transition-all"
+                  className="w-full pl-10 pr-4 py-3 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] text-sm font-mono text-slate-900 dark:text-cyan-50 surface-3d-inset outline-none focus:ring-2 focus:ring-cyan-500/40 transition-all"
                 />
               </div>
             </div>
@@ -140,7 +140,7 @@ export default function TicTacToeLocal() {
               <Link href="/tic-tac-toe" className="flex-1">
                 <button
                   type="button"
-                  className="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-zinc-700"
+                  className="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-border"
                 >
                   <ArrowLeft className="w-4 h-4" /> Back
                 </button>
@@ -159,7 +159,7 @@ export default function TicTacToeLocal() {
           {/* Left Column: Board & Status */}
           <div className="flex flex-col items-center justify-center gap-3">
             {/* Compact Top HUD */}
-            <div className="w-full max-w-[min(460px,calc(100vh-190px))] bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[5px] px-4 py-2.5 flex items-center justify-between gap-3 surface-3d backdrop-blur-xl">
+            <div className="w-full max-w-[min(460px,calc(100vh-190px))] bg-card/95 border border-border rounded-[5px] px-4 py-2.5 flex items-center justify-between gap-3 surface-3d backdrop-blur-xl">
               <span className="px-2 py-0.5 rounded-[3px] bg-cyan-500/15 border border-cyan-500/30 font-mono text-[10px] font-bold uppercase tracking-widest text-cyan-700 dark:text-cyan-300">
                 TTT // LOCAL
               </span>
@@ -182,7 +182,7 @@ export default function TicTacToeLocal() {
             </div>
 
             {/* Tic Tac Toe Grid */}
-            <div className="relative w-full max-w-[min(460px,calc(100vh-190px))] aspect-square bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-4 surface-3d backdrop-blur-xl flex items-center justify-center">
+            <div className="relative w-full max-w-[min(460px,calc(100vh-190px))] aspect-square bg-card/95 border border-border rounded-[6px] p-4 surface-3d backdrop-blur-xl flex items-center justify-center">
               <div className="w-full h-full grid grid-cols-3 grid-rows-3 gap-3">
                 {board.map((cell, idx) => {
                   const isWinning = winningLine?.includes(idx);
@@ -191,12 +191,7 @@ export default function TicTacToeLocal() {
                       key={idx}
                       onClick={() => handleCellClick(idx)}
                       disabled={!!cell || !!winner}
-                      className={`w-full h-full rounded-[5px] border transition-all relative flex items-center justify-center text-4xl font-extrabold focus:outline-none cursor-pointer active:scale-95
-                        ${cell === null ? "bg-slate-100/80 dark:bg-[#040914] border-slate-300 dark:border-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-900/80" : ""}
-                        ${cell === "X" ? "border-fuchsia-500/30 text-fuchsia-500 bg-fuchsia-500/10" : ""}
-                        ${cell === "O" ? "border-cyan-500/30 text-cyan-500 bg-cyan-500/10" : ""}
-                        ${isWinning ? "ring-4 ring-amber-500 border-amber-500 shadow-lg shadow-amber-500/25" : ""}
-                      `}
+                      className={`w-full h-full rounded-[5px] border transition-all relative flex items-center justify-center text-4xl font-extrabold focus:outline-none cursor-pointer active:scale-95 ${cell === null ? "bg-slate-100/80 dark:bg-[#040914] border-slate-300 dark:border-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-900/80" : ""} ${cell === "X" ? "border-fuchsia-500/30 text-fuchsia-500 bg-fuchsia-500/10" : ""} ${cell === "O" ? "border-cyan-500/30 text-cyan-500 bg-cyan-500/10" : ""} ${isWinning ? "ring-4 ring-amber-500 border-amber-500 shadow-lg shadow-amber-500/25" : ""}`}
                     >
                       {cell === "X" && (
                         <svg className="w-14 h-14 animate-draw" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
@@ -232,19 +227,19 @@ export default function TicTacToeLocal() {
 
           {/* Right Desktop Command Deck */}
           <div className="flex flex-col gap-4 lg:h-[min(524px,calc(100vh-110px))]">
-            <div className="bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d backdrop-blur-xl shrink-0 space-y-4">
+            <div className="bg-card/95 border border-border rounded-[6px] p-5 surface-3d backdrop-blur-xl shrink-0 space-y-4">
               {/* Scoreboard */}
               <div className="grid grid-cols-3 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/20 rounded-[4px] p-3 text-center surface-3d-inset gap-2">
                 <div className="border-r border-slate-200 dark:border-slate-800 pr-1">
-                  <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400 font-bold truncate">{p1Name} (X)</p>
+                  <p className="font-mono text-[10px] text-muted-foreground font-bold truncate">{p1Name} (X)</p>
                   <p className="text-xl font-extrabold text-fuchsia-500 mt-0.5">{scores.X}</p>
                 </div>
                 <div className="border-r border-slate-200 dark:border-slate-800 px-1">
-                  <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400 font-bold">DRAWS</p>
-                  <p className="text-xl font-extrabold text-slate-600 dark:text-slate-300 mt-0.5">{scores.DRAWS}</p>
+                  <p className="font-mono text-[10px] text-muted-foreground font-bold">DRAWS</p>
+                  <p className="text-xl font-extrabold text-muted-foreground mt-0.5">{scores.DRAWS}</p>
                 </div>
                 <div className="pl-1">
-                  <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400 font-bold truncate">{p2Name} (O)</p>
+                  <p className="font-mono text-[10px] text-muted-foreground font-bold truncate">{p2Name} (O)</p>
                   <p className="text-xl font-extrabold text-cyan-500 mt-0.5">{scores.O}</p>
                 </div>
               </div>
@@ -252,7 +247,7 @@ export default function TicTacToeLocal() {
               <div className="grid grid-cols-2 gap-2.5">
                 <button
                   onClick={resetGame}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 font-mono text-xs font-bold rounded-[4px] text-slate-800 dark:text-cyan-100 hover:border-cyan-500/60 active:scale-95 transition-all cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-slate-100 dark:bg-[#040914] border border-border font-mono text-xs font-bold rounded-[4px] text-slate-800 dark:text-cyan-100 hover:border-cyan-500/60 active:scale-95 transition-all cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" /> Reset Board
                 </button>
@@ -266,7 +261,7 @@ export default function TicTacToeLocal() {
             </div>
 
             {/* Match Feed */}
-            <div className="bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d backdrop-blur-xl flex-1 flex flex-col min-h-[220px] lg:min-h-0 overflow-hidden">
+            <div className="bg-card/95 border border-border rounded-[6px] p-5 surface-3d backdrop-blur-xl flex-1 flex flex-col min-h-[220px] lg:min-h-0 overflow-hidden">
               <h3 className="font-mono text-xs font-bold tracking-widest uppercase text-slate-600 dark:text-cyan-300 pb-2.5 mb-3 border-b border-slate-200 dark:border-cyan-500/20 flex items-center gap-2 shrink-0">
                 <Sparkles className="w-4 h-4 text-cyan-500" /> Match Feed
               </h3>

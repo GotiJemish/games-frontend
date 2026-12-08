@@ -71,17 +71,17 @@ export default function BackgammonLobby() {
             <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-amber-600 dark:from-amber-400 via-orange-500 dark:via-orange-400 to-cyan-600 dark:to-cyan-400 bg-clip-text text-transparent">
               Royal Backgammon
             </h1>
-            <p className="text-slate-500 dark:text-zinc-400 text-base max-w-2xl mx-auto">
+            <p className="text-muted-foreground text-base max-w-2xl mx-auto">
               Roll doubles, anchor primes, hit lonely blots onto the bar, and bear off all 15 checkers for a Single, Gammon, or Backgammon win!
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
             {visibleModes.length === 0 ? (
-              <div className="md:col-span-3 text-center py-12 bg-white dark:bg-zinc-900/80 border border-zinc-300 dark:border-zinc-700/80 rounded-[6px] p-8 surface-3d">
+              <div className="md:col-span-3 text-center py-12 bg-card/85 border border-border rounded-[6px] p-8 surface-3d">
                 <AlertCircle className="w-10 h-10 text-amber-500 mx-auto mb-3" />
-                <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-1">No Modes Available</h3>
-                <p className="text-zinc-500 dark:text-zinc-400 text-xs">All play modes are currently offline. Please check back later.</p>
+                <h3 className="text-lg font-bold text-heading mb-1">No Modes Available</h3>
+                <p className="text-muted-foreground text-xs">All play modes are currently offline. Please check back later.</p>
               </div>
             ) : (
               visibleModes.map((mode) => (

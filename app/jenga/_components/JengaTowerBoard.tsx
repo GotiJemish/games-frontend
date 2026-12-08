@@ -507,12 +507,12 @@ export function JengaTowerBoard({
                 key={col}
                 className={`rounded-xl px-3 py-2 border transition-all ${
                   isWin
-                    ? "bg-emerald-500/20 border-emerald-400 shadow-lg shadow-emerald-500/20"
+                    ? "bg-emerald-500/15 border-emerald-500 shadow-lg shadow-emerald-500/20"
                     : isLose
                     ? "bg-rose-500/15 border-rose-500/50 opacity-80"
                     : isTurn
-                    ? "bg-white/10 border-amber-400 ring-2 ring-amber-400/50 shadow-md"
-                    : "bg-slate-900/70 border-white/10"
+                    ? "bg-card border-amber-500 ring-2 ring-amber-400/40 shadow-md"
+                    : "bg-card/80 border-border"
                 }`}
               >
                 <div className="flex items-center justify-between gap-1.5">
@@ -520,10 +520,10 @@ export function JengaTowerBoard({
                     {meta.label}
                   </span>
                   {myColor === col && (
-                    <span className="text-[10px] font-bold text-amber-300 uppercase">You</span>
+                    <span className="text-[10px] font-bold text-amber-600 dark:text-amber-300 uppercase">You</span>
                   )}
                 </div>
-                <p className="text-xs font-semibold text-white truncate mt-1" title={name}>
+                <p className="text-xs font-semibold text-heading truncate mt-1" title={name}>
                   {name}
                 </p>
               </div>
@@ -532,11 +532,11 @@ export function JengaTowerBoard({
         </div>
 
         {/* Turn Status & Camera Controls */}
-        <div className="rounded-2xl bg-slate-900/85 border border-white/10 p-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-2xl bg-card/90 border border-border p-3 flex flex-wrap items-center justify-between gap-3 surface-3d">
           <div className="flex items-center gap-2.5 min-w-0">
             {boardState.phase === "collapsed" ? (
-              <div className="flex items-center gap-2 text-amber-300 font-bold text-sm">
-                <Trophy className="w-5 h-5 text-amber-400 shrink-0" />
+              <div className="flex items-center gap-2 text-amber-600 dark:text-amber-300 font-bold text-sm">
+                <Trophy className="w-5 h-5 text-amber-500 shrink-0" />
                 <span>
                   {boardState.winner
                     ? `${playerNames[boardState.winner] || JENGA_COLOR_META[boardState.winner].label} Wins!`
@@ -548,7 +548,7 @@ export function JengaTowerBoard({
                 <span className={`px-2.5 py-1 rounded-lg text-xs font-bold ${turnMeta.badge}`}>
                   {playerNames[turnColor!] || turnMeta.label}
                 </span>
-                <span className="text-xs sm:text-sm text-slate-300 truncate">
+                <span className="text-xs sm:text-sm text-muted-foreground truncate">
                   {boardState.phase === "placing"
                     ? "Stack the pulled block onto a green top slot"
                     : canAct
@@ -563,7 +563,7 @@ export function JengaTowerBoard({
             <button
               type="button"
               onClick={() => setYawDeg((d) => d - 30)}
-              className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-semibold text-slate-200 flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg bg-surface-subtle hover:bg-surface-hover border border-border text-xs font-semibold text-foreground flex items-center gap-1 cursor-pointer"
               title="Rotate camera left"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -575,7 +575,7 @@ export function JengaTowerBoard({
                 setYawDeg(38);
                 setPitchDeg(21);
               }}
-              className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-semibold text-slate-200 flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg bg-surface-subtle hover:bg-surface-hover border border-border text-xs font-semibold text-foreground flex items-center gap-1 cursor-pointer"
               title="Reset view angle"
             >
               <Compass className="w-3.5 h-3.5" />
@@ -584,7 +584,7 @@ export function JengaTowerBoard({
             <button
               type="button"
               onClick={() => setYawDeg((d) => d + 30)}
-              className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-semibold text-slate-200 flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg bg-surface-subtle hover:bg-surface-hover border border-border text-xs font-semibold text-foreground flex items-center gap-1 cursor-pointer"
               title="Rotate camera right"
             >
               Rotate R
@@ -595,7 +595,7 @@ export function JengaTowerBoard({
 
         {/* 3D Isometric SVG Tower Canvas */}
         <div
-          className="relative rounded-2xl bg-gradient-to-b from-slate-950 via-slate-900 to-amber-950/30 border border-amber-500/20 overflow-hidden shadow-2xl select-none"
+          className="relative rounded-2xl bg-gradient-to-b from-board-canvas via-board-surface to-amber-500/10 border border-amber-500/25 overflow-hidden shadow-xl select-none"
           onPointerDown={(e) => {
             if ((e.target as HTMLElement).dataset.interactiveBlock === "true") return;
             isDraggingOrbitRef.current = true;
@@ -617,24 +617,24 @@ export function JengaTowerBoard({
         >
           {/* Floating Tower Stats Overlay */}
           <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none z-10">
-            <div className="px-3 py-1.5 rounded-xl bg-slate-950/80 border border-white/10 backdrop-blur-sm flex items-center gap-3 text-xs">
-              <span className="text-amber-300 font-bold">Height: {boardState.towerHeight} Stories</span>
-              <span className="text-slate-400">·</span>
-              <span className="text-slate-200">Blocks: {boardState.blocks.length}</span>
-              <span className="text-slate-400">·</span>
-              <span className="text-slate-200">Moves: {boardState.movesCompleted}</span>
+            <div className="px-3 py-1.5 rounded-xl bg-card/85 border border-border backdrop-blur-sm flex items-center gap-3 text-xs">
+              <span className="text-amber-600 dark:text-amber-300 font-bold">Height: {boardState.towerHeight} Stories</span>
+              <span className="text-subtle-foreground">·</span>
+              <span className="text-foreground">Blocks: {boardState.blocks.length}</span>
+              <span className="text-subtle-foreground">·</span>
+              <span className="text-foreground">Moves: {boardState.movesCompleted}</span>
             </div>
-            <div className="px-3 py-1.5 rounded-xl bg-slate-950/80 border border-white/10 backdrop-blur-sm flex items-center gap-2 text-xs">
+            <div className="px-3 py-1.5 rounded-xl bg-card/85 border border-border backdrop-blur-sm flex items-center gap-2 text-xs">
               <Gauge
                 className={`w-4 h-4 ${
                   stabilityScore >= 65
-                    ? "text-emerald-400"
+                    ? "text-emerald-500 dark:text-emerald-400"
                     : stabilityScore >= 35
-                    ? "text-amber-400"
-                    : "text-rose-400"
+                    ? "text-amber-500 dark:text-amber-400"
+                    : "text-rose-500 dark:text-rose-400"
                 }`}
               />
-              <span className="font-bold text-white">Stability {stabilityScore}%</span>
+              <span className="font-bold text-heading">Stability {stabilityScore}%</span>
             </div>
           </div>
 
@@ -746,7 +746,7 @@ export function JengaTowerBoard({
                   <AlertTriangle className="w-4 h-4 text-rose-400" />
                   TIMBER! {boardState.stability?.collapseReason || "The Jenga tower collapsed!"}
                 </p>
-                <p className="text-xs text-slate-300 mt-0.5">{boardState.lastAction?.summary}</p>
+                <p className="text-xs text-rose-700 dark:text-rose-200 mt-0.5">{boardState.lastAction?.summary}</p>
               </div>
               {onRestart && (
                 <button
@@ -765,9 +765,9 @@ export function JengaTowerBoard({
       {/* Right Control Panel: Extraction Controls, Structural Scope & Log */}
       <div className="lg:col-span-4 flex flex-col gap-4">
         {/* Extraction / Placement Action Box */}
-        <div className="rounded-2xl bg-slate-900/90 border border-white/10 p-4 flex flex-col gap-3">
+        <div className="rounded-2xl bg-card/95 border border-border p-4 flex flex-col gap-3 surface-3d">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-300 flex items-center gap-1.5">
               <Hand className="w-4 h-4" />
               {boardState.phase === "placing"
                 ? "Stack Block on Top"
@@ -776,7 +776,7 @@ export function JengaTowerBoard({
                 : "Extract a Wooden Block"}
             </h3>
             {boardState.phase !== "collapsed" && (
-              <span className="text-[11px] font-semibold text-slate-400">
+              <span className="text-[11px] font-semibold text-muted-foreground">
                 Top Safe Row: {Math.max(1, boardState.towerHeight - 1)}
               </span>
             )}
@@ -784,8 +784,8 @@ export function JengaTowerBoard({
 
           {boardState.phase === "placing" && boardState.heldBlock ? (
             <div className="flex flex-col gap-3">
-              <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-200 flex items-center gap-2">
-                <ArrowUpFromLine className="w-4 h-4 text-emerald-400 shrink-0" />
+              <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-700 dark:text-emerald-200 flex items-center gap-2">
+                <ArrowUpFromLine className="w-4 h-4 text-emerald-500 dark:text-emerald-400 shrink-0" />
                 <span>
                   Extracted smoothly from Layer {boardState.heldBlock.layer + 1}! Pick an open slot on Layer{" "}
                   <strong>{boardState.placementTarget.layer + 1}</strong>:
@@ -802,8 +802,8 @@ export function JengaTowerBoard({
                       onClick={() => onPlace(slot)}
                       className={`py-2.5 rounded-xl font-bold text-xs border transition-all ${
                         open && canAct
-                          ? "bg-emerald-500/20 hover:bg-emerald-500/35 border-emerald-400 text-emerald-100 cursor-pointer"
-                          : "bg-slate-800/40 border-white/5 text-slate-500 cursor-not-allowed"
+                          ? "bg-emerald-500/20 hover:bg-emerald-500/35 border-emerald-500 text-emerald-800 dark:text-emerald-100 cursor-pointer"
+                          : "bg-surface-subtle border-border-subtle text-subtle-foreground cursor-not-allowed"
                       }`}
                     >
                       Slot {slot + 1}
@@ -815,40 +815,40 @@ export function JengaTowerBoard({
           ) : selectedBlock && canAct && boardState.phase === "selecting" ? (
             <div className="flex flex-col gap-3">
               <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs">
-                <div className="flex items-center justify-between font-bold text-amber-200">
+                <div className="flex items-center justify-between font-bold text-amber-700 dark:text-amber-200">
                   <span>
                     Selected: Layer {selectedBlock.layer + 1} · Slot {selectedBlock.slot + 1}
                   </span>
                   <span
                     className={`px-2 py-0.5 rounded text-[10px] ${
                       selectedDiag?.grip === "Critical"
-                        ? "bg-rose-500/30 text-rose-200"
+                        ? "bg-rose-500/20 text-rose-700 dark:text-rose-200"
                         : selectedDiag?.grip === "Heavy"
-                        ? "bg-orange-500/30 text-orange-200"
+                        ? "bg-orange-500/20 text-orange-700 dark:text-orange-200"
                         : selectedDiag?.grip === "Snug"
-                        ? "bg-amber-500/30 text-amber-200"
-                        : "bg-emerald-500/30 text-emerald-200"
+                        ? "bg-amber-500/20 text-amber-800 dark:text-amber-200"
+                        : "bg-emerald-500/20 text-emerald-700 dark:text-emerald-200"
                     }`}
                   >
                     {selectedDiag?.grip || "Snug"} Grip
                   </span>
                 </div>
-                <p className="text-slate-300 mt-1">
+                <p className="text-muted-foreground mt-1">
                   Predicted stability after pull:{" "}
                   <strong>{selectedDiag?.safeAfterPull ? `${selectedDiag.postStability}%` : "LIKELY COLLAPSE!"}</strong>
                 </p>
               </div>
 
               {/* Interactive Skill Sweet-Spot Pull */}
-              <div className="p-3 rounded-xl bg-slate-950/70 border border-white/10">
-                <div className="flex items-center justify-between text-[11px] text-slate-300 mb-2">
+              <div className="p-3 rounded-xl bg-surface-subtle border border-border-subtle">
+                <div className="flex items-center justify-between text-[11px] text-muted-foreground mb-2">
                   <span>Steady Pull Timing</span>
-                  <span className="font-bold text-amber-300">Precision {Math.round(computedSkillPrecision * 100)}%</span>
+                  <span className="font-bold text-amber-600 dark:text-amber-300">Precision {Math.round(computedSkillPrecision * 100)}%</span>
                 </div>
-                <div className="relative h-5 rounded-full bg-slate-800 overflow-hidden border border-white/10">
-                  <div className="absolute inset-y-0 left-[35%] w-[30%] bg-emerald-500/30 border-x border-emerald-400/60" />
+                <div className="relative h-5 rounded-full bg-pill-bg overflow-hidden border border-border">
+                  <div className="absolute inset-y-0 left-[35%] w-[30%] bg-emerald-500/30 border-x border-emerald-500/60" />
                   <div
-                    className="absolute top-0.5 bottom-0.5 w-2 rounded-full bg-amber-400 shadow"
+                    className="absolute top-0.5 bottom-0.5 w-2 rounded-full bg-amber-500 shadow"
                     style={{ left: `calc(${Math.max(2, Math.min(96, sweetSpotCursor))}% - 4px)` }}
                   />
                 </div>
@@ -863,8 +863,8 @@ export function JengaTowerBoard({
               </div>
 
               {/* Manual Slide-Out Extraction Slider */}
-              <div className="p-3 rounded-xl bg-slate-950/70 border border-white/10">
-                <div className="flex items-center justify-between text-[11px] text-slate-300 mb-1.5">
+              <div className="p-3 rounded-xl bg-surface-subtle border border-border-subtle">
+                <div className="flex items-center justify-between text-[11px] text-muted-foreground mb-1.5">
                   <span className="flex items-center gap-1">
                     <SlidersHorizontal className="w-3.5 h-3.5" />
                     Slide Out Preview ({pullProgress}%)
@@ -872,7 +872,7 @@ export function JengaTowerBoard({
                   <button
                     type="button"
                     onClick={() => setPullDirectionSign((s) => (s === 1 ? -1 : 1))}
-                    className="text-amber-300 underline cursor-pointer"
+                    className="text-amber-600 dark:text-amber-300 underline cursor-pointer"
                   >
                     Flip End
                   </button>
@@ -889,9 +889,9 @@ export function JengaTowerBoard({
                   }}
                   onMouseUp={handleSliderRelease}
                   onTouchEnd={handleSliderRelease}
-                  className="w-full accent-amber-400 cursor-pointer"
+                  className="w-full accent-amber-500 cursor-pointer"
                 />
-                <p className="text-[10px] text-slate-400 mt-1">
+                <p className="text-[10px] text-subtle-foreground mt-1">
                   Drag past 75% and release to extract straight from the row.
                 </p>
               </div>
@@ -902,22 +902,22 @@ export function JengaTowerBoard({
                   setSelectedBlockId(null);
                   setPullProgress(0);
                 }}
-                className="text-xs text-slate-400 hover:text-white underline self-center cursor-pointer"
+                className="text-xs text-muted-foreground hover:text-foreground underline self-center cursor-pointer"
               >
                 Cancel & Inspect Another Block
               </button>
             </div>
           ) : (
-            <div className="p-3 rounded-xl bg-slate-950/60 border border-white/10 text-xs text-slate-300 leading-relaxed">
+            <div className="p-3 rounded-xl bg-surface-subtle border border-border-subtle text-xs text-muted-foreground leading-relaxed">
               {inspectedBlock && inspectedDiag ? (
                 <div className="flex flex-col gap-1">
-                  <div className="flex items-center justify-between font-bold text-white">
+                  <div className="flex items-center justify-between font-bold text-heading">
                     <span>
                       Hover: Layer {inspectedBlock.layer + 1} · Slot {inspectedBlock.slot + 1}
                     </span>
-                    <span className="text-amber-300">{inspectedDiag.grip}</span>
+                    <span className="text-amber-600 dark:text-amber-300">{inspectedDiag.grip}</span>
                   </div>
-                  <span className="text-slate-400">
+                  <span className="text-muted-foreground">
                     Post-pull tower balance:{" "}
                     {inspectedDiag.safeAfterPull ? `${inspectedDiag.postStability}%` : "Danger — will tip!"}
                   </span>
@@ -932,26 +932,26 @@ export function JengaTowerBoard({
         </div>
 
         {/* Center of Mass & Stability Meter */}
-        <div className="rounded-2xl bg-slate-900/90 border border-white/10 p-4 flex items-center justify-between gap-4">
+        <div className="rounded-2xl bg-card/95 border border-border p-4 flex items-center justify-between gap-4 surface-3d">
           <div className="flex-1">
-            <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-300">
+            <h4 className="text-xs font-extrabold uppercase tracking-wider text-heading">
               Center of Mass Scope
             </h4>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               Keep the golden plumb-bob inside the safe emerald zone.
             </p>
             <div className="mt-2.5 flex items-center gap-2 text-xs">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span className="font-semibold text-white">
+              <CheckCircle2 className="w-4 h-4 text-emerald-500 dark:text-emerald-400 shrink-0" />
+              <span className="font-semibold text-foreground">
                 Offset X: {boardState.stability?.comX?.toFixed(2) ?? "0.00"} · Z:{" "}
                 {boardState.stability?.comZ?.toFixed(2) ?? "0.00"}
               </span>
             </div>
           </div>
-          <div className="relative w-20 h-20 rounded-full bg-slate-950 border border-white/15 shrink-0 flex items-center justify-center">
-            <div className="w-11 h-11 rounded-full border border-emerald-400/50 bg-emerald-500/10" />
-            <div className="absolute inset-x-2 top-1/2 h-px bg-white/10" />
-            <div className="absolute inset-y-2 left-1/2 w-px bg-white/10" />
+          <div className="relative w-20 h-20 rounded-full bg-surface-subtle border border-border shrink-0 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-full border border-emerald-500/50 bg-emerald-500/10" />
+            <div className="absolute inset-x-2 top-1/2 h-px bg-border" />
+            <div className="absolute inset-y-2 left-1/2 w-px bg-border" />
             <div
               className="absolute w-3 h-3 rounded-full bg-amber-400 border border-white shadow"
               style={{
@@ -963,8 +963,8 @@ export function JengaTowerBoard({
         </div>
 
         {/* Tower Action Log */}
-        <div className="rounded-2xl bg-slate-900/90 border border-white/10 p-4">
-          <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">
+        <div className="rounded-2xl bg-card/95 border border-border p-4 surface-3d">
+          <h4 className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground mb-2">
             Tower Log
           </h4>
           <div className="max-h-40 overflow-y-auto flex flex-col gap-1.5 text-xs">
@@ -972,7 +972,9 @@ export function JengaTowerBoard({
               <div
                 key={idx}
                 className={`p-2 rounded-lg ${
-                  idx === 0 ? "bg-amber-500/10 text-amber-200 border border-amber-500/20" : "text-slate-400 bg-white/5"
+                  idx === 0
+                    ? "bg-amber-500/10 text-amber-700 dark:text-amber-200 border border-amber-500/25"
+                    : "text-muted-foreground bg-surface-subtle"
                 }`}
               >
                 {entry}

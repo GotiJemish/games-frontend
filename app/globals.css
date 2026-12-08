@@ -2,33 +2,87 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #e7eff8;
-  --foreground: #09111e;
+  /* Core Canvas & Typography */
+  --background: #eaf1f8;
+  --foreground: #0f172a;
+  --heading: #09111e;
 
-  --card: #f8fbff;
+  /* Centralized Surfaces */
+  --card: #ffffff;
   --card-foreground: #0f172a;
+  --surface: #ffffff;
+  --surface-elevated: #f8fbff;
+  --surface-subtle: #eff4fa;
+  --surface-hover: #e2eaf4;
+  --navbar-bg: rgba(248, 251, 255, 0.88);
 
+  /* Inputs & Controls */
+  --input-bg: #f1f5f9;
+  --input-border: #cbd5e1;
+  --pill-bg: #f1f5f9;
+  --pill-border: #cbd5e1;
+
+  /* Typography Hierarchy */
   --muted: #51647d;
-  --border: #b6cbe3;
+  --muted-foreground: #475569;
+  --subtle-foreground: #64748b;
 
+  /* Borders */
+  --border: #cbd5e1;
+  --border-subtle: #e2e8f0;
+  --border-strong: #94a3b8;
+
+  /* Accents & Semantic States */
   --accent: #0284c7;
+  --accent-hover: #0369a1;
+  --accent-foreground: #ffffff;
+  --accent-soft: rgba(2, 132, 199, 0.12);
+  --accent-border: rgba(2, 132, 199, 0.35);
 
-  --surface-highlight: rgba(255, 255, 255, 0.95);
+  /* Game Stage & Tabletops */
+  --board-canvas: #dbe6f3;
+  --board-surface: #e8f0f9;
+
+  /* 3D Elevation & HUD Depth */
+  --surface-highlight: rgba(255, 255, 255, 0.96);
   --surface-edge: #9fb7d3;
-  --surface-shadow: rgba(8, 35, 68, 0.18);
-  --hud-glow: rgba(6, 182, 212, 0.22);
+  --surface-shadow: rgba(15, 23, 42, 0.14);
+  --hud-glow: rgba(2, 132, 199, 0.18);
+  --grid-line-a: rgba(2, 132, 199, 0.09);
+  --grid-line-b: rgba(79, 70, 229, 0.08);
+  --grid-glow: rgba(56, 189, 248, 0.14);
 
   color-scheme: light;
 }
 
-@theme inline {
+@theme {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-heading: var(--heading);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-hover: var(--surface-hover);
+  --color-navbar-bg: var(--navbar-bg);
+  --color-input-bg: var(--input-bg);
+  --color-input-border: var(--input-border);
+  --color-pill-bg: var(--pill-bg);
+  --color-pill-border: var(--pill-border);
   --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
   --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-border: var(--accent-border);
+  --color-board-canvas: var(--board-canvas);
+  --color-board-surface: var(--board-surface);
 
   --color-zinc-150: #eceef1;
   --color-zinc-250: #dcdde2;
@@ -53,27 +107,63 @@
   --color-red-650: #c81e1e;
   --color-amber-550: #e58a08;
   --color-cyan-550: #0ea5c6;
+}
 
+@theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 .dark {
+  /* Core Canvas & Typography */
   --background: #030712;
-  --foreground: #ecfeff;
+  --foreground: #f1f5f9;
+  --heading: #ffffff;
 
-  --card: #081122;
-  --card-foreground: #e2e8f0;
+  /* Centralized Surfaces */
+  --card: #091122;
+  --card-foreground: #f1f5f9;
+  --surface: #0b1325;
+  --surface-elevated: #111c33;
+  --surface-subtle: #050a16;
+  --surface-hover: #16223b;
+  --navbar-bg: rgba(4, 9, 20, 0.86);
 
+  /* Inputs & Controls */
+  --input-bg: #040914;
+  --input-border: rgba(56, 189, 248, 0.25);
+  --pill-bg: #0f172a;
+  --pill-border: #334155;
+
+  /* Typography Hierarchy */
   --muted: #7dd3fc;
-  --border: #172b4d;
+  --muted-foreground: #94a3b8;
+  --subtle-foreground: #64748b;
 
+  /* Borders */
+  --border: rgba(56, 189, 248, 0.2);
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(56, 189, 248, 0.4);
+
+  /* Accents & Semantic States */
   --accent: #06b6d4;
+  --accent-hover: #22d3ee;
+  --accent-foreground: #020617;
+  --accent-soft: rgba(6, 182, 212, 0.15);
+  --accent-border: rgba(34, 211, 238, 0.35);
 
+  /* Game Stage & Tabletops */
+  --board-canvas: #040a18;
+  --board-surface: #081122;
+
+  /* 3D Elevation & HUD Depth */
   --surface-highlight: rgba(34, 211, 238, 0.14);
   --surface-edge: #02050d;
   --surface-shadow: rgba(0, 0, 0, 0.72);
   --hud-glow: rgba(6, 182, 212, 0.28);
+  --grid-line-a: rgba(34, 211, 238, 0.13);
+  --grid-line-b: rgba(99, 102, 241, 0.13);
+  --grid-glow: rgba(6, 182, 212, 0.2);
 
   color-scheme: dark;
 }
@@ -153,25 +243,18 @@ body {
 /* Futuristic 3D Perspective Grid & Cyber HUD Utilities */
 .arcade-3d-grid {
   background-image:
-    linear-gradient(to right, rgba(6, 182, 212, 0.11) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(6, 182, 212, 0.11) 1px, transparent 1px),
-    radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.14), transparent 60%);
+    linear-gradient(to right, var(--grid-line-a) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line-b) 1px, transparent 1px),
+    radial-gradient(circle at 50% 0%, var(--grid-glow), transparent 60%);
   background-size: 40px 40px, 40px 40px, 100% 100%;
   mask-image: radial-gradient(ellipse 85% 70% at 50% 35%, #000 40%, transparent 100%);
-}
-
-.dark .arcade-3d-grid {
-  background-image:
-    linear-gradient(to right, rgba(34, 211, 238, 0.13) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(99, 102, 241, 0.13) 1px, transparent 1px),
-    radial-gradient(circle at 50% 0%, rgba(6, 182, 212, 0.2), transparent 60%);
 }
 
 .hud-scanlines {
   background-image: repeating-linear-gradient(
     to bottom,
-    rgba(6, 182, 212, 0.03) 0px,
-    rgba(6, 182, 212, 0.03) 1px,
+    rgba(6, 182, 212, 0.025) 0px,
+    rgba(6, 182, 212, 0.025) 1px,
     transparent 1px,
     transparent 4px
   );

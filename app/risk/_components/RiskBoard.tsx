@@ -154,7 +154,7 @@ export function RiskBoard({
   return (
     <div className="w-full flex flex-col gap-3.5 select-none">
       {/* Phase & Command Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[5px] surface-3d-inset">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-slate-100 dark:bg-[#040914] border border-border rounded-[5px] surface-3d-inset">
         <div className="flex items-center gap-2.5">
           {currentTurn && <span className={`w-3 h-3 rounded-full ${COLOR_STYLES[currentTurn].dot}`} />}
           <span className="font-mono text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-cyan-100">
@@ -181,7 +181,7 @@ export function RiskBoard({
                   className={`px-2.5 py-1 rounded-[4px] border font-mono text-[10px] font-bold uppercase cursor-pointer ${
                     deployStep === step
                       ? "bg-amber-500 text-slate-950 border-amber-300"
-                      : "bg-white dark:bg-[#081122] border-slate-300 dark:border-cyan-500/25 text-slate-700 dark:text-cyan-100"
+                      : "bg-card border-border text-slate-700 dark:text-cyan-100"
                   }`}
                 >
                   {step === -1 ? "All" : `+${step}`}
@@ -202,7 +202,7 @@ export function RiskBoard({
                     className={`w-6 h-6 rounded-[3px] border font-mono text-[11px] font-bold cursor-pointer ${
                       attackDice === d
                         ? "bg-rose-600 text-white border-rose-400"
-                        : "bg-white dark:bg-[#081122] border-slate-300 dark:border-cyan-500/25 text-slate-700 dark:text-slate-300"
+                        : "bg-card border-border text-slate-700 dark:text-slate-300"
                     }`}
                   >
                     {d}
@@ -251,7 +251,7 @@ export function RiskBoard({
       </div>
 
       {/* Interactive SVG World Map with Country Boundaries */}
-      <div className="relative w-full bg-[#041122] border-2 border-cyan-500/35 rounded-[6px] p-1.5 sm:p-2 shadow-xl overflow-hidden">
+      <div className="relative w-full bg-card border-2 border-cyan-500/35 rounded-[6px] p-1.5 sm:p-2 shadow-xl overflow-hidden">
         <svg viewBox="0 0 1000 540" className="w-full h-auto block rounded-[4px]">
           <defs>
             <radialGradient id="riskOceanGrad" cx="50%" cy="45%" r="65%">
@@ -431,8 +431,8 @@ export function RiskBoard({
 
         {/* Occupy Conquest Modal */}
         {canInteract && phase === "occupy" && pendingOcc && (
-          <div className="absolute inset-0 bg-slate-950/75 backdrop-blur-sm z-20 flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-[#081122] border border-slate-300 dark:border-cyan-500/40 rounded-[6px] p-5 max-w-sm w-full space-y-4 surface-3d text-center">
+          <div className="absolute inset-0 bg-surface-subtle backdrop-blur-sm z-20 flex items-center justify-center p-4">
+            <div className="bg-card border border-slate-300 dark:border-cyan-500/40 rounded-[6px] p-5 max-w-sm w-full space-y-4 surface-3d text-center">
               <div>
                 <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
                   Territory Captured!
@@ -440,7 +440,7 @@ export function RiskBoard({
                 <h3 className="text-lg font-black text-slate-900 dark:text-cyan-50">
                   Advance into {TERRITORIES[pendingOcc.to_id].name}
                 </h3>
-                <p className="font-mono text-xs text-slate-500 dark:text-slate-400 mt-1">
+                <p className="font-mono text-xs text-muted-foreground mt-1">
                   Move between {pendingOcc.min_troops} and {pendingOcc.max_troops} troops
                 </p>
               </div>
@@ -463,7 +463,7 @@ export function RiskBoard({
                 <button
                   type="button"
                   onClick={() => onAction("occupy", { amount: pendingOcc.min_troops })}
-                  className="py-2 rounded-[4px] border border-slate-300 dark:border-cyan-500/30 font-mono text-xs font-bold cursor-pointer"
+                  className="py-2 rounded-[4px] border border-border font-mono text-xs font-bold cursor-pointer"
                 >
                   Min ({pendingOcc.min_troops})
                 </button>
@@ -477,7 +477,7 @@ export function RiskBoard({
                 <button
                   type="button"
                   onClick={() => onAction("occupy", { amount: pendingOcc.max_troops })}
-                  className="py-2 rounded-[4px] border border-slate-300 dark:border-cyan-500/30 font-mono text-xs font-bold cursor-pointer"
+                  className="py-2 rounded-[4px] border border-border font-mono text-xs font-bold cursor-pointer"
                 >
                   Max ({pendingOcc.max_troops})
                 </button>
@@ -490,7 +490,7 @@ export function RiskBoard({
       {/* Bottom Strip: Fortify Transfer / Battle Report / Risk Cards / Continents */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {/* Left: Fortify Slider or Last Battle */}
-        <div className="bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[5px] p-3.5 space-y-2.5">
+        <div className="bg-slate-100 dark:bg-[#040914] border border-border rounded-[5px] p-3.5 space-y-2.5">
           {canInteract && phase === "fortify" && safeSrc !== null && safeDst !== null ? (
             <div className="space-y-2">
               <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
@@ -536,7 +536,7 @@ export function RiskBoard({
                   </p>
                 </div>
               ) : (
-                <p className="font-mono text-[11px] text-slate-400 italic">
+                <p className="font-mono text-[11px] text-muted-foreground italic">
                   {phase === "reinforce"
                     ? "Click your territories to deploy reinforcement troops."
                     : phase === "attack"
@@ -552,7 +552,7 @@ export function RiskBoard({
             {Object.values(CONTINENTS).map((c) => (
               <span
                 key={c.id}
-                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] bg-white dark:bg-[#081122] border border-slate-200 dark:border-cyan-500/20 font-mono text-[9px] font-bold text-slate-600 dark:text-slate-300"
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] bg-card border border-slate-200 dark:border-cyan-500/20 font-mono text-[9px] font-bold text-muted-foreground"
               >
                 <span className="w-2 h-2 rounded-full" style={{ backgroundColor: c.ring }} />
                 {c.name} +{c.bonus}
@@ -562,7 +562,7 @@ export function RiskBoard({
         </div>
 
         {/* Right: Risk Territory Cards */}
-        <div className="bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[5px] p-3.5 space-y-2.5">
+        <div className="bg-slate-100 dark:bg-[#040914] border border-border rounded-[5px] p-3.5 space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-cyan-400/80 flex items-center gap-1.5">
               <Layers className="w-3.5 h-3.5 text-amber-500" /> Risk Cards ({myCards.length})
@@ -580,12 +580,12 @@ export function RiskBoard({
 
           <div className="flex flex-wrap gap-1.5 min-h-[34px]">
             {myCards.length === 0 ? (
-              <span className="font-mono text-[11px] text-slate-400 italic">Conquer a territory to draw a Risk card at turn end.</span>
+              <span className="font-mono text-[11px] text-muted-foreground italic">Conquer a territory to draw a Risk card at turn end.</span>
             ) : (
               myCards.map((c, idx) => (
                 <span
                   key={idx}
-                  className="px-2 py-1 rounded-[4px] bg-white dark:bg-[#081122] border border-slate-300 dark:border-cyan-500/25 font-mono text-[10px] font-bold uppercase text-slate-700 dark:text-cyan-100 flex items-center gap-1"
+                  className="px-2 py-1 rounded-[4px] bg-card border border-border font-mono text-[10px] font-bold uppercase text-slate-700 dark:text-cyan-100 flex items-center gap-1"
                 >
                   <Shield className="w-3 h-3 text-amber-500" />
                   {c.type}

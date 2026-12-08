@@ -97,19 +97,19 @@ export default function JengaLocal() {
       <BackgroundBlur />
       <div className="max-w-6xl mx-auto relative z-10">
         {!started ? (
-          <div className="max-w-md mx-auto rounded-2xl bg-slate-900/90 border border-white/10 p-6 shadow-2xl mt-8">
+          <div className="max-w-md mx-auto rounded-2xl bg-card/95 border border-border p-6 surface-3d mt-8">
             <div className="flex flex-col items-center text-center mb-6">
-              <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 mb-3">
+              <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-300 mb-3">
                 <Layers className="w-6 h-6" />
               </div>
-              <h1 className="text-2xl font-black text-white">Jenga — Pass & Play</h1>
-              <p className="text-xs text-slate-400 mt-1">
+              <h1 className="text-2xl font-black text-heading">Jenga — Pass & Play</h1>
+              <p className="text-xs text-muted-foreground mt-1">
                 Pick 2–6 builders to take turns extracting blocks on one screen.
               </p>
             </div>
 
             <div className="mb-5">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 mb-2">
+              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 mb-2">
                 <Users className="w-3.5 h-3.5" />
                 Players ({playerCount})
               </label>
@@ -122,7 +122,7 @@ export default function JengaLocal() {
                     className={`py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                       playerCount === cnt
                         ? "bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 border-amber-400"
-                        : "bg-slate-950/60 text-slate-300 border-white/10 hover:border-white/30"
+                        : "bg-pill-bg text-muted-foreground border-pill-border hover:border-border-strong"
                     }`}
                   >
                     {cnt}P
@@ -145,7 +145,7 @@ export default function JengaLocal() {
                       next[idx] = e.target.value;
                       setPlayerNamesInput(next);
                     }}
-                    className="flex-1 rounded-lg bg-slate-950/70 border border-white/10 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400"
+                    className="flex-1 rounded-lg bg-input-bg border border-input-border px-3 py-1.5 text-xs text-foreground focus:outline-none focus:border-amber-500"
                     placeholder={`Player ${idx + 1}`}
                   />
                 </div>
@@ -161,7 +161,7 @@ export default function JengaLocal() {
             </button>
 
             <div className="mt-4 text-center">
-              <Link href="/jenga" className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-white">
+              <Link href="/jenga" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
                 <ArrowLeft className="w-3.5 h-3.5" /> Back to Jenga Modes
               </Link>
             </div>
@@ -169,18 +169,18 @@ export default function JengaLocal() {
         ) : boardState ? (
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between">
-              <h1 className="text-xl font-black text-white">Jenga — Pass & Play</h1>
+              <h1 className="text-xl font-black text-heading">Jenga — Pass & Play</h1>
               <button
                 type="button"
                 onClick={startGame}
-                className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-card hover:bg-surface-hover border border-border text-xs font-bold text-foreground flex items-center gap-1.5 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" /> Restart Tower
               </button>
             </div>
 
             {errorMsg && (
-              <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-200 font-semibold">
+              <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-600 dark:text-rose-200 font-semibold">
                 {errorMsg}
               </div>
             )}

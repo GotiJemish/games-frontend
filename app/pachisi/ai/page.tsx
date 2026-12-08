@@ -184,13 +184,13 @@ export default function PachisiAI() {
         <div className="absolute inset-0 arcade-3d-grid opacity-30 pointer-events-none" />
         <BackgroundBlur />
 
-        <div className="relative z-10 w-full max-w-md bg-[#081122] border border-amber-500/30 rounded-3xl p-7 shadow-2xl space-y-5 surface-3d">
+        <div className="relative z-10 w-full max-w-md bg-card border border-amber-500/30 rounded-3xl p-7 shadow-2xl space-y-5 surface-3d">
           <div className="text-center space-y-2">
             <div className="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center mx-auto">
-              <Sparkles className="w-6 h-6 text-amber-400" />
+              <Sparkles className="w-6 h-6 text-amber-600 dark:text-amber-400" />
             </div>
-            <h1 className="text-2xl font-extrabold text-white">Pachisi vs. Computer</h1>
-            <p className="text-xs text-slate-400">Cast cowrie shells against royal Chaupar AI bots.</p>
+            <h1 className="text-2xl font-extrabold text-heading">Pachisi vs. Computer</h1>
+            <p className="text-xs text-muted-foreground">Cast cowrie shells against royal Chaupar AI bots.</p>
           </div>
 
           {errorMsg && (
@@ -201,20 +201,20 @@ export default function PachisiAI() {
 
           <form onSubmit={handleStartAI} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                <User className="w-3.5 h-3.5 text-amber-400" /> Your Name
+              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <User className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" /> Your Name
               </label>
               <input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Raja"
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-400"
+                className="w-full px-4 py-2.5 rounded-xl bg-card/90 border border-border text-heading text-sm focus:outline-none focus:border-amber-400"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-300">
+              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Players
               </label>
               <div className="grid grid-cols-3 gap-2">
@@ -226,7 +226,7 @@ export default function PachisiAI() {
                     className={`py-2 rounded-xl text-xs font-bold border ${
                       totalPlayers === cnt
                         ? "bg-gradient-to-r from-amber-500 to-rose-600 text-white border-amber-400 btn-3d"
-                        : "bg-slate-900/90 border-slate-700 text-slate-300"
+                        : "bg-card/90 border-border text-muted-foreground"
                     }`}
                   >
                     {cnt}P ({cnt - 1} AI)
@@ -236,8 +236,8 @@ export default function PachisiAI() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                <Shield className="w-3.5 h-3.5 text-amber-400" /> Bot Difficulty
+              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <Shield className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" /> Bot Difficulty
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {(["easy", "medium", "hard"] as const).map((diff) => (
@@ -248,7 +248,7 @@ export default function PachisiAI() {
                     className={`py-2 rounded-xl text-xs font-bold uppercase border ${
                       difficulty === diff
                         ? "bg-gradient-to-r from-rose-500 to-amber-600 text-white border-amber-400 btn-3d"
-                        : "bg-slate-900/90 border-slate-700 text-slate-300"
+                        : "bg-card/90 border-border text-muted-foreground"
                     }`}
                   >
                     {diff}
@@ -258,7 +258,7 @@ export default function PachisiAI() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-300">
+              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Piece Color
               </label>
               <div className="grid grid-cols-4 gap-2">
@@ -270,7 +270,7 @@ export default function PachisiAI() {
                     className={`py-2 rounded-xl text-xs font-bold border ${
                       color === c
                         ? `${PACHISI_COLOR_META[c].pill} text-white border-white/50 btn-3d`
-                        : "bg-slate-900/90 border-slate-700 text-slate-300"
+                        : "bg-pill-bg border-pill-border text-muted-foreground hover:border-border-strong"
                     }`}
                   >
                     {c}
@@ -291,7 +291,7 @@ export default function PachisiAI() {
 
           <Link
             href="/pachisi"
-            className="flex items-center justify-center gap-1.5 text-xs text-slate-400 hover:text-white pt-1"
+            className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-foreground pt-1"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Pachisi Modes
           </Link>
@@ -316,12 +316,12 @@ export default function PachisiAI() {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 bg-[#0b1325]/95 border border-slate-800 rounded-2xl px-4 py-2.5 text-xs">
-          <div className="flex items-center gap-2 text-slate-300">
-            <span className={`px-2.5 py-1 rounded-full font-bold text-white ${PACHISI_COLOR_META[color].pill}`}>
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-card/95 border border-border rounded-2xl px-4 py-2.5 text-xs">
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <span className={`px-2.5 py-1 rounded-full font-bold text-heading ${PACHISI_COLOR_META[color].pill}`}>
               You: {username} ({color})
             </span>
-            <span className="uppercase text-[11px] font-bold text-amber-400">
+            <span className="uppercase text-[11px] font-bold text-amber-600 dark:text-amber-400">
               AI: {difficulty}
             </span>
           </div>
@@ -341,14 +341,14 @@ export default function PachisiAI() {
           onAction={sendAction}
         />
 
-        <div className="rounded-2xl bg-[#0b1325]/95 border border-slate-800 p-3">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+        <div className="rounded-2xl bg-card/95 border border-border p-3">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
             Match Feed
           </div>
-          <div ref={feedContainerRef} className="max-h-32 overflow-y-auto space-y-1 text-xs text-slate-300">
+          <div ref={feedContainerRef} className="max-h-32 overflow-y-auto space-y-1 text-xs text-muted-foreground">
             {chatMessages.map((m, idx) => (
               <div key={idx}>
-                <span className="text-amber-400 font-semibold">{m.username ? `${m.username}: ` : ""}</span>
+                <span className="text-amber-600 dark:text-amber-400 font-semibold">{m.username ? `${m.username}: ` : ""}</span>
                 <span>{m.message}</span>
               </div>
             ))}

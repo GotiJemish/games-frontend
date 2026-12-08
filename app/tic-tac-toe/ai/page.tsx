@@ -280,13 +280,13 @@ export default function TicTacToeAI() {
       )}
 
       {!isJoined ? (
-        <div className="w-full max-w-md bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-6 sm:p-7 surface-3d relative z-10">
+        <div className="w-full max-w-md bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-6 sm:p-7 surface-3d relative z-10">
           <div className="text-center space-y-2 mb-5">
             <div className="inline-flex items-center justify-center w-14 h-14 rounded-[5px] bg-gradient-to-b from-indigo-500 to-fuchsia-700 text-white border border-indigo-300/40 shadow-[0_4px_0_#312e81,0_12px_24px_-4px_rgba(99,102,241,0.4)] mb-2">
               <Shield className="w-7 h-7" />
             </div>
             <h2 className="text-2xl font-black text-slate-900 dark:text-cyan-50">Play vs. Computer</h2>
-            <p className="text-zinc-500 dark:text-zinc-400 text-xs font-mono uppercase tracking-wider">Single Player // AI Tic-Tac-Toe</p>
+            <p className="text-muted-foreground text-xs font-mono uppercase tracking-wider">Single Player // AI Tic-Tac-Toe</p>
           </div>
 
           <form onSubmit={handlePlayVsComputer} className="space-y-4">
@@ -299,7 +299,7 @@ export default function TicTacToeAI() {
                   placeholder="Enter your username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] text-sm font-mono outline-none focus:ring-2 focus:ring-indigo-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
+                  className="w-full pl-10 pr-4 py-3 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] text-sm font-mono outline-none focus:ring-2 focus:ring-indigo-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
                 />
               </div>
             </div>
@@ -313,7 +313,7 @@ export default function TicTacToeAI() {
                   className={`py-3 rounded-[4px] border font-mono text-xs font-bold active:scale-95 transition-all cursor-pointer ${
                     color === "X" 
                       ? "bg-indigo-600 text-white border-white/40 btn-3d" 
-                      : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-slate-600 dark:text-slate-400 hover:border-indigo-500/50"
+                      : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-muted-foreground hover:border-indigo-500/50"
                   }`}
                 >
                   X (Plays First)
@@ -324,7 +324,7 @@ export default function TicTacToeAI() {
                   className={`py-3 rounded-[4px] border font-mono text-xs font-bold active:scale-95 transition-all cursor-pointer ${
                     color === "O" 
                       ? "bg-fuchsia-600 text-white border-white/40 btn-3d" 
-                      : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-slate-600 dark:text-slate-400 hover:border-fuchsia-500/50"
+                      : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-muted-foreground hover:border-fuchsia-500/50"
                   }`}
                 >
                   O (Bot First)
@@ -343,7 +343,7 @@ export default function TicTacToeAI() {
                     className={`py-2.5 rounded-[4px] border font-mono text-xs font-bold uppercase tracking-wider active:scale-95 transition-all cursor-pointer ${
                       difficulty === diff 
                         ? "bg-gradient-to-r from-indigo-600 to-fuchsia-600 border-white/40 text-white btn-3d" 
-                        : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-slate-600 dark:text-slate-400 hover:border-indigo-500/50"
+                        : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-muted-foreground hover:border-indigo-500/50"
                     }`}
                   >
                     {diff}
@@ -356,7 +356,7 @@ export default function TicTacToeAI() {
               <Link href="/tic-tac-toe" className="flex-1">
                 <button
                   type="button"
-                  className="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-zinc-700"
+                  className="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-border"
                 >
                   <ArrowLeft className="w-4 h-4" /> Back
                 </button>
@@ -376,7 +376,7 @@ export default function TicTacToeAI() {
           {/* Left Column: Board & Status */}
           <div className="flex flex-col items-center justify-center gap-3">
             {/* Compact Top HUD */}
-            <div className="w-full max-w-[min(460px,calc(100vh-190px))] bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[5px] px-4 py-2.5 flex items-center justify-between gap-3 surface-3d backdrop-blur-xl">
+            <div className="w-full max-w-[min(460px,calc(100vh-190px))] bg-card/95 border border-border rounded-[5px] px-4 py-2.5 flex items-center justify-between gap-3 surface-3d backdrop-blur-xl">
               <span className="px-2 py-0.5 rounded-[3px] bg-indigo-500/15 border border-indigo-500/30 font-mono text-[10px] font-bold uppercase tracking-widest text-indigo-700 dark:text-indigo-300">
                 TTT // AI ({difficulty})
               </span>
@@ -413,7 +413,7 @@ export default function TicTacToeAI() {
             </div>
 
             {/* Tic Tac Toe Grid */}
-            <div className="relative w-full max-w-[min(460px,calc(100vh-190px))] aspect-square bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-4 surface-3d backdrop-blur-xl flex items-center justify-center">
+            <div className="relative w-full max-w-[min(460px,calc(100vh-190px))] aspect-square bg-card/95 border border-border rounded-[6px] p-4 surface-3d backdrop-blur-xl flex items-center justify-center">
               <div className="w-full h-full grid grid-cols-3 grid-rows-3 gap-3">
                 {onlineGame?.board_state.board.map((cell, idx) => {
                   const isMyTurn = onlineGame.status === "playing" && onlineGame.current_turn === humanPlayer?.color;
@@ -423,12 +423,7 @@ export default function TicTacToeAI() {
                       key={idx}
                       onClick={() => handleCellClick(idx)}
                       disabled={!!cell || onlineGame.status === "finished" || !isMyTurn}
-                      className={`w-full h-full rounded-[5px] border transition-all relative flex items-center justify-center text-4xl font-extrabold focus:outline-none cursor-pointer active:scale-95
-                        ${cell === null ? "bg-slate-100/80 dark:bg-[#040914] border-slate-300 dark:border-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-900/80" : ""}
-                        ${cell === "X" ? "border-indigo-500/30 text-indigo-500 bg-indigo-500/10" : ""}
-                        ${cell === "O" ? "border-fuchsia-500/30 text-fuchsia-500 bg-fuchsia-500/10" : ""}
-                        ${isWinning ? "ring-4 ring-amber-500 border-amber-500 shadow-lg shadow-amber-500/25" : ""}
-                      `}
+                      className={`w-full h-full rounded-[5px] border transition-all relative flex items-center justify-center text-4xl font-extrabold focus:outline-none cursor-pointer active:scale-95 ${cell === null ? "bg-slate-100/80 dark:bg-[#040914] border-slate-300 dark:border-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-900/80" : ""} ${cell === "X" ? "border-indigo-500/30 text-indigo-500 bg-indigo-500/10" : ""} ${cell === "O" ? "border-fuchsia-500/30 text-fuchsia-500 bg-fuchsia-500/10" : ""} ${isWinning ? "ring-4 ring-amber-500 border-amber-500 shadow-lg shadow-amber-500/25" : ""}`}
                     >
                       {cell === "X" && (
                         <svg className="w-14 h-14 animate-draw" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
@@ -464,7 +459,7 @@ export default function TicTacToeAI() {
 
           {/* Right Desktop Command Deck */}
           <div className="flex flex-col gap-4 lg:h-[min(524px,calc(100vh-110px))]">
-            <div className="bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d backdrop-blur-xl shrink-0 space-y-3.5">
+            <div className="bg-card/95 border border-border rounded-[6px] p-5 surface-3d backdrop-blur-xl shrink-0 space-y-3.5">
               <div className="flex justify-between items-center pb-2.5 border-b border-slate-200 dark:border-cyan-500/20">
                 <span className="font-mono text-xs font-bold uppercase tracking-widest text-slate-600 dark:text-cyan-300">Match Roster</span>
                 <button
@@ -506,7 +501,7 @@ export default function TicTacToeAI() {
             </div>
 
             {/* Game Feed & Chat */}
-            <div className="bg-white/95 dark:bg-[#081122]/90 border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d backdrop-blur-xl flex-1 flex flex-col min-h-[240px] lg:min-h-0 overflow-hidden">
+            <div className="bg-card/95 border border-border rounded-[6px] p-5 surface-3d backdrop-blur-xl flex-1 flex flex-col min-h-[240px] lg:min-h-0 overflow-hidden">
               <h3 className="font-mono text-xs font-bold tracking-widest uppercase text-slate-600 dark:text-cyan-300 pb-2.5 mb-3 border-b border-slate-200 dark:border-cyan-500/20 flex items-center gap-2 shrink-0">
                 <Shield className="w-4 h-4 text-indigo-500" /> Game Feed
               </h3>
@@ -521,7 +516,7 @@ export default function TicTacToeAI() {
                         msg.type === "move" 
                           ? "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/20" 
                           : msg.type === "system" 
-                            ? "bg-white dark:bg-[#081122] border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400"
+                            ? "bg-card border-slate-200 dark:border-slate-800 text-muted-foreground"
                             : "bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-300 border-fuchsia-500/20"
                       }`}
                     >
@@ -539,7 +534,7 @@ export default function TicTacToeAI() {
                   placeholder="Send a note..."
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
-                  className="flex-1 px-3 py-2 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] text-xs font-semibold outline-none focus:ring-1 focus:ring-indigo-500 transition-all text-slate-900 dark:text-cyan-50"
+                  className="flex-1 px-3 py-2 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] text-xs font-semibold outline-none focus:ring-1 focus:ring-indigo-500 transition-all text-slate-900 dark:text-cyan-50"
                 />
                 <button type="submit" className="p-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-[4px] active:scale-95 transition-all cursor-pointer">
                   <Send className="w-4 h-4" />

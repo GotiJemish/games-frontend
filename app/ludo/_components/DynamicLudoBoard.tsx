@@ -304,7 +304,7 @@ export function DynamicLudoBoard({
   }, [numPlayers, numPawns, activeColors, boardState, currentTurn, isDark]);
 
   return (
-    <div className="w-full max-w-3xl aspect-square bg-white dark:bg-zinc-900 rounded-3xl shadow-2xl p-2 flex items-center justify-center relative overflow-hidden">
+    <div className="w-full max-w-3xl aspect-square bg-card rounded-3xl shadow-2xl p-2 flex items-center justify-center relative overflow-hidden">
        {/* Pixi Canvas injects here */}
        <div 
          ref={containerRef} 

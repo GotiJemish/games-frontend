@@ -165,7 +165,7 @@ export function ScrabbleBoard({
             <div
               key={c}
               className={`rounded-xl p-3 border ${
-                isTurn ? "bg-[#141f35] border-amber-400 ring-1 ring-amber-400/50" : "bg-[#0b1325]/95 border-slate-800"
+                isTurn ? "bg-[#141f35] border-amber-400 ring-1 ring-amber-400/50" : "bg-card/95 border-border"
               }`}
             >
               <div className="flex items-center justify-between gap-1">
@@ -174,18 +174,18 @@ export function ScrabbleBoard({
                   {boardState.scores[c] ?? 0} pts
                 </span>
               </div>
-              <div className="text-[11px] text-slate-400 mt-1">
+              <div className="text-[11px] text-muted-foreground mt-1">
                 Rack: {(boardState.racks[c] ?? []).length} tiles
               </div>
             </div>
           );
         })}
 
-        <div className="rounded-xl p-3 border bg-[#0b1325]/95 border-slate-800 flex flex-col justify-center">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Tile Bag</div>
-          <div className="text-sm font-extrabold text-amber-300">{boardState.bag.length} left</div>
+        <div className="rounded-xl p-3 border bg-card/95 border-border flex flex-col justify-center">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Tile Bag</div>
+          <div className="text-sm font-extrabold text-amber-600 dark:text-amber-300">{boardState.bag.length} left</div>
           {boardState.winner && (
-            <div className="text-xs font-bold text-emerald-300 flex items-center gap-1 mt-0.5">
+            <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1 mt-0.5">
               <Trophy className="w-3.5 h-3.5" /> {playerNames?.[boardState.winner] ?? boardState.winner} Wins
             </div>
           )}
@@ -255,12 +255,12 @@ export function ScrabbleBoard({
 
         {/* Right: Rack, Preview & Actions */}
         <div className="lg:col-span-4 space-y-3">
-          <div className="rounded-2xl bg-[#0b1325]/95 border border-emerald-500/30 p-4 space-y-3">
+          <div className="rounded-2xl bg-card/95 border border-emerald-500/30 p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-extrabold uppercase tracking-wider text-emerald-300">
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                 {playerNames?.[viewerColor] ?? viewerColor}&apos;s Tile Rack
               </h3>
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-muted-foreground">
                 {swapMode ? "Pick tiles to swap" : "Select tile then board cell"}
               </span>
             </div>
@@ -276,7 +276,7 @@ export function ScrabbleBoard({
                     onClick={() => handleRackClick(idx)}
                     className={`relative aspect-square rounded-lg flex items-center justify-center font-black text-base transition-all border ${
                       isUsed
-                        ? "opacity-25 bg-slate-800 border-slate-700 text-slate-500"
+                        ? "opacity-25 bg-slate-800 border-border text-slate-500"
                         : isSel
                         ? "bg-gradient-to-br from-emerald-100 to-emerald-300 text-slate-950 border-emerald-400 -translate-y-1 shadow-md"
                         : "bg-gradient-to-br from-[#fef7e0] to-[#e3c68f] text-stone-900 border-amber-900/60 hover:-translate-y-0.5"
@@ -318,7 +318,7 @@ export function ScrabbleBoard({
                     <button
                       type="button"
                       onClick={() => { setSwapMode(false); setSwapIndices([]); }}
-                      className="px-3 py-2.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold"
+                      className="px-3 py-2.5 rounded-xl bg-surface-subtle border border-border text-foreground text-xs font-bold"
                     >
                       Cancel
                     </button>
@@ -339,7 +339,7 @@ export function ScrabbleBoard({
                       <button
                         type="button"
                         onClick={handleShuffleDraft}
-                        className="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold flex items-center justify-center gap-1"
+                        className="py-2 rounded-xl bg-surface-subtle hover:bg-surface-hover border border-border text-foreground text-xs font-bold flex items-center justify-center gap-1"
                       >
                         {drafts.length > 0 ? <RotateCcw className="w-3.5 h-3.5" /> : <Shuffle className="w-3.5 h-3.5" />}
                         {drafts.length > 0 ? "Recall" : "Clear"}
@@ -348,14 +348,14 @@ export function ScrabbleBoard({
                         type="button"
                         disabled={boardState.bag.length === 0}
                         onClick={() => { setDrafts([]); setSwapMode(true); setSwapIndices([]); }}
-                        className="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 text-amber-300 text-xs font-bold flex items-center justify-center gap-1"
+                        className="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-border text-amber-300 text-xs font-bold flex items-center justify-center gap-1"
                       >
                         <ArrowLeftRight className="w-3.5 h-3.5" /> Swap
                       </button>
                       <button
                         type="button"
                         onClick={() => { setDrafts([]); onAction("pass", {}); }}
-                        className="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-rose-300 text-xs font-bold flex items-center justify-center gap-1"
+                        className="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-border text-rose-300 text-xs font-bold flex items-center justify-center gap-1"
                       >
                         <SkipForward className="w-3.5 h-3.5" /> Pass
                       </button>
@@ -366,9 +366,9 @@ export function ScrabbleBoard({
             )}
           </div>
 
-          <div className="rounded-2xl bg-[#0b1325]/95 border border-slate-800 p-3 space-y-1.5">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Word Ledger</div>
-            <div className="max-h-44 overflow-y-auto space-y-1 text-xs text-slate-300">
+          <div className="rounded-2xl bg-card/95 border border-border p-3 space-y-1.5">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Word Ledger</div>
+            <div className="max-h-44 overflow-y-auto space-y-1 text-xs text-muted-foreground">
               {[...boardState.log].reverse().map((line, i) => (
                 <div key={i} className="border-b border-slate-800/50 pb-1">{line}</div>
               ))}
@@ -380,15 +380,15 @@ export function ScrabbleBoard({
       {/* Blank Wildcard A-Z Modal */}
       {pendingBlankSquare && (
         <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-          <div className="bg-[#0b1325] border border-emerald-500/40 rounded-2xl p-5 max-w-xs w-full space-y-3">
-            <h4 className="text-sm font-extrabold text-white text-center">Choose Letter for Blank ★ Tile</h4>
+          <div className="bg-card border border-emerald-500/40 rounded-2xl p-5 max-w-xs w-full space-y-3">
+            <h4 className="text-sm font-extrabold text-heading text-center">Choose Letter for Blank ★ Tile</h4>
             <div className="grid grid-cols-7 gap-1.5">
               {ALPHABET.map((l) => (
                 <button
                   key={l}
                   type="button"
                   onClick={() => handleBlankPick(l)}
-                  className="py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600 text-white text-xs font-extrabold border border-slate-700"
+                  className="py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600 text-white text-xs font-extrabold border border-border"
                 >
                   {l}
                 </button>
@@ -397,7 +397,7 @@ export function ScrabbleBoard({
             <button
               type="button"
               onClick={() => setPendingBlankSquare(null)}
-              className="w-full py-2 rounded-xl bg-slate-900 text-slate-300 text-xs font-bold border border-slate-700"
+              className="w-full py-2 rounded-xl bg-card text-muted-foreground text-xs font-bold border border-border"
             >
               Cancel
             </button>

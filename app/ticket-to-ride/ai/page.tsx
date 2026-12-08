@@ -185,13 +185,13 @@ export default function TicketToRideAI() {
         <BackgroundBlur />
 
         <div className="w-full max-w-md z-10">
-          <div className="bg-[#081122] border border-cyan-500/30 rounded-[6px] p-6 md:p-8 shadow-2xl space-y-6 surface-3d">
+          <div className="bg-card border border-cyan-500/30 rounded-[6px] p-6 md:p-8 shadow-2xl space-y-6 surface-3d">
             <div className="text-center space-y-2">
               <div className="w-12 h-12 rounded-[6px] bg-gradient-to-b from-sky-500 to-indigo-700 text-white border border-sky-300/40 flex items-center justify-center mx-auto shadow-[0_4px_0_#3730a3]">
                 <Shield className="w-6 h-6" />
               </div>
-              <h1 className="text-2xl font-extrabold text-white tracking-tight">Play vs. Computer</h1>
-              <p className="text-xs text-slate-400">Pick player count, train color, and AI routing difficulty.</p>
+              <h1 className="text-2xl font-extrabold text-heading tracking-tight">Play vs. Computer</h1>
+              <p className="text-xs text-muted-foreground">Pick player count, train color, and AI routing difficulty.</p>
             </div>
 
             {errorMsg && (
@@ -202,22 +202,22 @@ export default function TicketToRideAI() {
 
             <form onSubmit={handlePlayVsComputer} className="space-y-4">
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">Conductor Name</label>
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block mb-1.5">Conductor Name</label>
                 <div className="relative">
-                  <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                  <User className="w-4 h-4 text-muted-foreground absolute left-3.5 top-3" />
                   <input
                     type="text"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="Enter conductor name"
-                    className="w-full bg-slate-900/90 border border-slate-700 rounded-[4px] pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-400 outline-none focus:border-sky-500"
+                    className="w-full bg-card/90 border border-border rounded-[4px] pl-10 pr-4 py-2.5 text-sm text-heading placeholder:text-slate-400 outline-none focus:border-sky-500"
                     maxLength={15}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">Total Conductors</label>
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block mb-1.5">Total Conductors</label>
                 <div className="grid grid-cols-4 gap-1.5">
                   {[2, 3, 4, 5].map((cnt) => (
                     <button
@@ -227,7 +227,7 @@ export default function TicketToRideAI() {
                       className={`py-2 rounded-[4px] font-bold text-xs border transition-all ${
                         totalPlayers === cnt
                           ? "bg-gradient-to-r from-sky-500 to-indigo-600 border-sky-300/40 text-white shadow-md btn-3d"
-                          : "bg-slate-900/90 border-slate-700 text-slate-300 hover:border-slate-500"
+                          : "bg-card/90 border-border text-muted-foreground hover:border-slate-500"
                       }`}
                     >
                       {cnt}P
@@ -237,7 +237,7 @@ export default function TicketToRideAI() {
               </div>
 
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">Train Color</label>
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block mb-1.5">Train Color</label>
                 <div className="grid grid-cols-5 gap-1.5">
                   {TTR_COLORS.map((c) => (
                     <button
@@ -247,7 +247,7 @@ export default function TicketToRideAI() {
                       className={`py-2 rounded-[4px] font-bold text-[10px] border flex items-center justify-center gap-1 transition-all ${
                         color === c
                           ? "bg-gradient-to-r from-sky-500 to-indigo-600 border-sky-300/40 text-white shadow-md btn-3d"
-                          : "bg-slate-900/90 border-slate-700 text-slate-300 hover:border-slate-500"
+                          : "bg-card/90 border-border text-muted-foreground hover:border-slate-500"
                       }`}
                     >
                       <span className={`w-2 h-2 rounded-full border border-white/50 ${PLAYER_STYLES[c].dot}`} />
@@ -258,7 +258,7 @@ export default function TicketToRideAI() {
               </div>
 
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">Difficulty</label>
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block mb-1.5">Difficulty</label>
                 <div className="grid grid-cols-3 gap-2">
                   {(["easy", "medium", "hard"] as const).map((level) => (
                     <button
@@ -268,7 +268,7 @@ export default function TicketToRideAI() {
                       className={`py-2 rounded-[4px] text-xs font-bold uppercase tracking-wider border transition-all ${
                         difficulty === level
                           ? "bg-gradient-to-r from-sky-500 to-indigo-600 text-white border-sky-300/40 shadow-md btn-3d"
-                          : "bg-slate-900/90 border-slate-700 text-slate-300 hover:border-slate-500"
+                          : "bg-card/90 border-border text-muted-foreground hover:border-slate-500"
                       }`}
                     >
                       {level}
@@ -317,12 +317,12 @@ export default function TicketToRideAI() {
         {onlineGame.status === "finished" && onlineGame.winner && (
           <div className="bg-amber-500/15 border border-amber-500/40 rounded-[6px] p-4 flex flex-wrap items-center justify-between gap-4 surface-3d">
             <div className="flex items-center gap-3">
-              <Award className="w-7 h-7 text-amber-400 shrink-0" />
+              <Award className="w-7 h-7 text-amber-600 dark:text-amber-400 shrink-0" />
               <div>
-                <h2 className="text-lg font-black text-white">
+                <h2 className="text-lg font-black text-heading">
                   {winnerPlayer?.username || onlineGame.winner} Wins ({onlineGame.board_state.scores[onlineGame.winner]} pts)!
                 </h2>
-                <p className="text-xs text-slate-300">Tickets and Longest Route bonuses scored.</p>
+                <p className="text-xs text-muted-foreground">Tickets and Longest Route bonuses scored.</p>
               </div>
             </div>
             <Link href="/ticket-to-ride" onClick={handleLeaveGame} className="px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-[4px] text-xs font-bold flex items-center gap-1.5">
@@ -344,16 +344,16 @@ export default function TicketToRideAI() {
           </div>
 
           <div className="xl:col-span-3 flex flex-col gap-3">
-            <div className="bg-[#081122] border border-cyan-500/25 rounded-[6px] p-3.5 surface-3d space-y-2">
+            <div className="bg-card border border-cyan-500/25 rounded-[6px] p-3.5 surface-3d space-y-2">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">Standings</h3>
+                <h3 className="text-xs font-black uppercase tracking-wider text-muted-foreground">Standings</h3>
                 <span className="text-[11px] font-bold uppercase text-sky-400">{difficulty} AI</span>
               </div>
               {onlineGame.players.map((p) => (
                 <div
                   key={p.color}
                   className={`p-2 rounded-[4px] border transition-all ${
-                    onlineGame.current_turn === p.color ? "bg-amber-500/15 border-amber-500/60" : "bg-slate-950/60 border-slate-800"
+                    onlineGame.current_turn === p.color ? "bg-amber-500/15 border-amber-500/60" : "bg-surface-subtle border-border"
                   }`}
                 >
                   <div className="flex items-center justify-between">
@@ -363,11 +363,11 @@ export default function TicketToRideAI() {
                         {p.username} {p.color === myColor ? "(You)" : ""}
                       </span>
                     </div>
-                    <span className="text-xs font-mono font-black text-amber-300">
+                    <span className="text-xs font-mono font-black text-amber-600 dark:text-amber-300">
                       {onlineGame.board_state.scores?.[p.color] || 0} pts
                     </span>
                   </div>
-                  <div className="flex items-center gap-3 mt-0.5 text-[10px] text-slate-400">
+                  <div className="flex items-center gap-3 mt-0.5 text-[10px] text-muted-foreground">
                     <span>{onlineGame.board_state.trains_left?.[p.color] ?? 45} Cars</span>
                     <span>{onlineGame.board_state.hands?.[p.color]?.length || 0} Cards</span>
                     <span>{onlineGame.board_state.tickets?.[p.color]?.length || 0} Tickets</span>
@@ -376,18 +376,18 @@ export default function TicketToRideAI() {
               ))}
             </div>
 
-            <div className="bg-[#081122] border border-cyan-500/25 rounded-[6px] p-3.5 surface-3d flex flex-col h-72">
-              <div className="flex items-center gap-1.5 pb-2 border-b border-slate-800 mb-2">
+            <div className="bg-card border border-cyan-500/25 rounded-[6px] p-3.5 surface-3d flex flex-col h-72">
+              <div className="flex items-center gap-1.5 pb-2 border-b border-border mb-2">
                 <TrainFront className="w-3.5 h-3.5 text-sky-400" />
-                <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">Dispatch Log</h3>
+                <h3 className="text-xs font-black uppercase tracking-wider text-muted-foreground">Dispatch Log</h3>
               </div>
               <div ref={feedContainerRef} className="flex-1 overflow-y-auto space-y-1.5 pr-1 text-xs">
                 {chatMessages.map((msg, i) => (
                   <div key={i} className="text-[11px] leading-snug">
                     {msg.type === "system" ? (
-                      <span className="text-amber-400 italic">{msg.message}</span>
+                      <span className="text-amber-600 dark:text-amber-400 italic">{msg.message}</span>
                     ) : (
-                      <span className="text-slate-300">
+                      <span className="text-muted-foreground">
                         <strong className="text-white">{msg.username}: </strong>
                         {msg.message}
                       </span>

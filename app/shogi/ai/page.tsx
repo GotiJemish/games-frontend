@@ -221,13 +221,13 @@ export default function ShogiAI() {
       )}
 
       {!isJoined ? (
-        <div className="w-full max-w-md bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-6 sm:p-7 surface-3d relative z-10">
+        <div className="w-full max-w-md bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-6 sm:p-7 surface-3d relative z-10">
           <div className="text-center space-y-2 mb-5">
             <div className="inline-flex items-center justify-center w-14 h-14 rounded-[5px] bg-gradient-to-b from-amber-500 to-orange-700 text-white border border-amber-300/40 shadow-[0_4px_0_#9a3412,0_12px_24px_-4px_rgba(245,158,11,0.4)] mb-2">
               <Shield className="w-7 h-7" />
             </div>
             <h2 className="text-2xl font-black text-slate-900 dark:text-cyan-50">Play vs. Computer</h2>
-            <p className="text-slate-500 dark:text-zinc-400 text-xs font-mono uppercase tracking-wider">Single Player // AI Shogi</p>
+            <p className="text-muted-foreground text-xs font-mono uppercase tracking-wider">Single Player // AI Shogi</p>
           </div>
 
           <form onSubmit={handlePlayVsComputer} className="space-y-4">
@@ -242,7 +242,7 @@ export default function ShogiAI() {
                   placeholder="Enter your username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] text-sm font-mono outline-none focus:ring-2 focus:ring-amber-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
+                  className="w-full pl-10 pr-4 py-3 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] text-sm font-mono outline-none focus:ring-2 focus:ring-amber-500/40 transition-all text-slate-900 dark:text-cyan-50 surface-3d-inset"
                 />
               </div>
             </div>
@@ -258,7 +258,7 @@ export default function ShogiAI() {
                   className={`py-3 rounded-[4px] border font-mono text-xs font-bold uppercase tracking-wider active:scale-95 transition-all cursor-pointer ${
                     color === "SENTE"
                       ? "bg-gradient-to-b from-amber-500 to-orange-600 text-white border-amber-300/40 btn-3d"
-                      : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-slate-600 dark:text-slate-300 hover:border-amber-500/50"
+                      : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-muted-foreground hover:border-amber-500/50"
                   }`}
                 >
                   Black (First)
@@ -269,7 +269,7 @@ export default function ShogiAI() {
                   className={`py-3 rounded-[4px] border font-mono text-xs font-bold uppercase tracking-wider active:scale-95 transition-all cursor-pointer ${
                     color === "GOTE"
                       ? "bg-gradient-to-b from-rose-500 to-red-700 text-white border-rose-300/40 btn-3d"
-                      : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-slate-600 dark:text-slate-300 hover:border-rose-500/50"
+                      : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-muted-foreground hover:border-rose-500/50"
                   }`}
                 >
                   White (Bot First)
@@ -290,7 +290,7 @@ export default function ShogiAI() {
                     className={`py-2.5 rounded-[4px] border font-mono text-xs font-bold uppercase tracking-wider active:scale-95 transition-all cursor-pointer ${
                       difficulty === diff
                         ? "bg-gradient-to-r from-amber-500 to-rose-600 border-white/40 text-white btn-3d"
-                        : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-slate-600 dark:text-slate-300 hover:border-amber-500/50"
+                        : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-muted-foreground hover:border-amber-500/50"
                     }`}
                   >
                     {diff}
@@ -303,7 +303,7 @@ export default function ShogiAI() {
               <Link href="/shogi" className="flex-1">
                 <button
                   type="button"
-                  className="w-full bg-gradient-to-b from-white to-slate-100 dark:from-slate-800 dark:to-slate-900 text-slate-800 dark:text-cyan-100 font-bold font-mono text-xs uppercase tracking-wider rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-slate-300 dark:border-cyan-500/30 btn-3d"
+                  className="w-full bg-gradient-to-b from-white to-slate-100 dark:from-slate-800 dark:to-slate-900 text-slate-800 dark:text-cyan-100 font-bold font-mono text-xs uppercase tracking-wider rounded-[4px] py-3.5 flex items-center justify-center gap-2 cursor-pointer transition-all border border-border btn-3d"
                 >
                   <ArrowLeft className="w-4 h-4" /> Back
                 </button>
@@ -321,7 +321,7 @@ export default function ShogiAI() {
       ) : onlineGame ? (
         <div className="w-full max-w-6xl mx-auto z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
           {/* Board */}
-          <div className="bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-4 sm:p-5 surface-3d">
+          <div className="bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-4 sm:p-5 surface-3d">
             <ShogiBoard
               boardState={onlineGame.board_state}
               currentTurn={onlineGame.current_turn}
@@ -334,7 +334,7 @@ export default function ShogiAI() {
 
           {/* Right HUD */}
           <div className="flex flex-col gap-4">
-            <div className="bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-5 surface-3d space-y-4">
+            <div className="bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-5 surface-3d space-y-4">
               <div className="flex items-center justify-between">
                 <span className="px-2 py-0.5 rounded-[3px] bg-amber-500/15 border border-amber-500/30 font-mono text-[10px] font-bold uppercase tracking-widest text-amber-700 dark:text-amber-300">
                   SHOGI // AI ({difficulty})
@@ -342,7 +342,7 @@ export default function ShogiAI() {
                 <button
                   type="button"
                   onClick={() => setShowKanji((v) => !v)}
-                  className="px-2.5 py-1 rounded-[4px] border border-slate-300 dark:border-cyan-500/25 bg-slate-100 dark:bg-[#040914] font-mono text-[10px] font-bold uppercase text-slate-600 dark:text-cyan-300 flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1 rounded-[4px] border border-border bg-slate-100 dark:bg-[#040914] font-mono text-[10px] font-bold uppercase text-slate-600 dark:text-cyan-300 flex items-center gap-1 cursor-pointer"
                 >
                   <Eye className="w-3 h-3" /> {showKanji ? "Kanji" : "English"}
                 </button>
@@ -373,7 +373,7 @@ export default function ShogiAI() {
                   <span>{onlineGame.winner === myPlayer?.color ? "You Won!" : "Computer Wins!"}</span>
                 </div>
               ) : (
-                <div className="font-mono text-xs font-bold flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-100 dark:bg-[#040914] border border-slate-300 dark:border-cyan-500/25 rounded-[4px] surface-3d-inset">
+                <div className="font-mono text-xs font-bold flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-100 dark:bg-[#040914] border border-border rounded-[4px] surface-3d-inset">
                   {onlineGame.current_turn === botPlayer?.color ? (
                     <>
                       <span className="relative flex h-2 w-2">
@@ -400,13 +400,13 @@ export default function ShogiAI() {
               )}
             </div>
 
-            <div className="bg-white/95 dark:bg-[#081122]/95 backdrop-blur-xl border border-slate-300 dark:border-cyan-500/30 rounded-[6px] p-4 surface-3d flex flex-col h-72">
+            <div className="bg-card/95 backdrop-blur-xl border border-border rounded-[6px] p-4 surface-3d flex flex-col h-72">
               <h4 className="font-mono text-[10px] font-black uppercase text-slate-500 dark:text-cyan-400/80 tracking-widest border-b border-slate-200 dark:border-cyan-500/20 pb-2">
                 Match Feed
               </h4>
               <div ref={feedContainerRef} className="flex-1 overflow-y-auto mt-2.5 space-y-1.5 text-[11px] font-mono pr-1">
                 {chatMessages.length === 0 ? (
-                  <p className="text-slate-400 dark:text-slate-500 italic">Match started. Click a piece or captured tray tile to move or drop.</p>
+                  <p className="text-muted-foreground dark:text-slate-500 italic">Match started. Click a piece or captured tray tile to move or drop.</p>
                 ) : (
                   chatMessages.map((msg, idx) => (
                     <div
@@ -414,7 +414,7 @@ export default function ShogiAI() {
                       className={`p-2 rounded-[4px] border break-words ${
                         msg.type === "move"
                           ? "bg-amber-500/10 text-amber-800 dark:text-amber-200 border-amber-500/20"
-                          : "bg-slate-100 dark:bg-[#040914] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-cyan-500/20"
+                          : "bg-slate-100 dark:bg-[#040914] text-muted-foreground border-slate-200 dark:border-cyan-500/20"
                       }`}
                     >
                       {msg.message}
