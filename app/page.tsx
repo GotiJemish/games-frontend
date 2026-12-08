@@ -21,7 +21,9 @@ import {
   TrainFront,
   Grid3X3,
   Trees,
-  Factory
+  Factory,
+  Type,
+  Layers
 } from "lucide-react";
 import { useGameConfig } from "@/lib/use-game-config";
 import { Button } from "./_components/button";
@@ -302,6 +304,45 @@ export default function GameLobby() {
       borderColor: "border-amber-500/25 hover:border-amber-500/60",
       shadow: "hover:shadow-amber-500/20",
       badge: "2-4 Players"
+    },
+    {
+      id: "scrabble",
+      name: "Scrabble",
+      description: "Build interlocking English words across a 15×15 board with Triple Word multipliers, wildcards, and 50-pt Bingos.",
+      route: "/scrabble",
+      icon: Type,
+      color: "from-emerald-500 to-teal-600",
+      accentColor: "text-emerald-600 dark:text-emerald-400",
+      bgGradient: "bg-emerald-500/10 dark:bg-emerald-500/20",
+      borderColor: "border-emerald-500/25 hover:border-emerald-500/60",
+      shadow: "hover:shadow-emerald-500/20",
+      badge: "2-4 Players"
+    },
+    {
+      id: "cluedo",
+      name: "Cluedo",
+      description: "Solve Dr. Black's murder at Tudor Close with Dr. Orchid, Rev. Green, Lead Piping & Spanner clues.",
+      route: "/cluedo",
+      icon: Search,
+      color: "from-violet-600 to-pink-600",
+      accentColor: "text-violet-600 dark:text-violet-400",
+      bgGradient: "bg-violet-500/10 dark:bg-violet-500/20",
+      borderColor: "border-violet-500/25 hover:border-violet-500/60",
+      shadow: "hover:shadow-violet-500/20",
+      badge: "2-6 Players"
+    },
+    {
+      id: "jenga",
+      name: "Jenga",
+      description: "Rotate the 18-story 3D wooden tower 360°, test block friction, pull smoothly, and stack without toppling.",
+      route: "/jenga",
+      icon: Layers,
+      color: "from-amber-500 to-orange-600",
+      accentColor: "text-amber-600 dark:text-amber-400",
+      bgGradient: "bg-amber-500/10 dark:bg-amber-500/20",
+      borderColor: "border-amber-500/25 hover:border-amber-500/60",
+      shadow: "hover:shadow-amber-500/20",
+      badge: "2-6 Players"
     }
   ];
 

@@ -39,7 +39,10 @@ const GAME_NAMES: Record<string, string> = {
   "cascadia": "Cascadia",
   "gloomhaven": "Gloomhaven (Black Barrow)",
   "brass-birmingham": "Brass: Birmingham",
-  "pachisi": "Pachisi"
+  "pachisi": "Pachisi",
+  "scrabble": "Scrabble",
+  "cluedo": "Cluedo (Tudor Close)",
+  "jenga": "Jenga Tower"
 };
 
 const ADMIN_AUTH_EVENT = "admin-auth-change";

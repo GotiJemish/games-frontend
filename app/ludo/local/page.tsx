@@ -2,10 +2,9 @@
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
-import { useTheme } from "@/lib/use-theme";
 import { Dice } from "@/app/_components/dice";
 import { 
-  Users, Coins, ArrowLeft, Monitor, LogOut, Check, Sparkles, Play, Star, Settings
+  Users, ArrowLeft, Monitor, LogOut, Check, Sparkles, Play, Star
 } from "lucide-react";
 import { DynamicLudoBoard } from "../_components/DynamicLudoBoard";
 import PlayerToken from "@/app/_components/PlayerToken";
@@ -210,7 +209,7 @@ export default function LudoLocalPage() {
     BLUE: "Player 4"
   });
   
-  const [pawnTheme, setPawnTheme] = useState("CuteBoyCookie");
+  const pawnTheme = "CuteBoyCookie";
 
   // Generate dynamic colors for >4 players
   const allActiveColors = useMemo(() => {

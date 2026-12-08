@@ -71,6 +71,9 @@ function getDefaultNavbarConfig(path: string): NavbarConfig {
     gloomhaven: "Gloomhaven",
     "brass-birmingham": "Brass: Birmingham",
     pachisi: "Pachisi",
+    scrabble: "Scrabble",
+    cluedo: "Cluedo",
+    jenga: "Jenga",
   };
   const gameName = gameNames[game] || game.charAt(0).toUpperCase() + game.slice(1);
 
