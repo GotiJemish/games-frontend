@@ -381,12 +381,16 @@ export default function LudoAIPage() {
     color: tokenColor, 
     tokenIdx, 
     isInteractive, 
-    onClick 
+    onClick,
+    sizeClass = "!w-[82%] !h-[82%]",
+    wrapperClass = ""
   }: { 
     color: string; 
     tokenIdx: number; 
     isInteractive: boolean; 
-    onClick?: () => void 
+    onClick?: () => void;
+    sizeClass?: string;
+    wrapperClass?: string;
   }) => {
     return (
       <button
@@ -396,9 +400,9 @@ export default function LudoAIPage() {
         }}
         disabled={!isInteractive}
         title={`${tokenColor} Token ${tokenIdx + 1}`}
-        className={`ludo-king-token ludo-king-token-${tokenColor.toLowerCase()} ${isInteractive ? "ring-4 ring-indigo-500 animate-pulse scale-110 cursor-pointer" : "cursor-default"}`}
+        className={`ludo-king-token ludo-king-token-${tokenColor.toLowerCase()} ${sizeClass} ${wrapperClass} ${isInteractive ? "ring-4 ring-indigo-500 animate-pulse scale-110 cursor-pointer" : "cursor-default"}`}
       >
-        <Star className="w-3.5 h-3.5 fill-current ludo-king-token-star" />
+        <Star className="w-[62%] h-[62%] fill-current ludo-king-token-star" />
       </button>
     );
   };
@@ -451,14 +455,32 @@ export default function LudoAIPage() {
         {label && !cellTokens.length && <span className="text-sm font-black opacity-90">{label}</span>}
         
         {cellTokens.length > 0 && (
-          <div className={`grid gap-0.5 justify-center items-center ${cellTokens.length > 1 ? "grid-cols-2 p-0.5" : "grid-cols-1"}`}>
-            {cellTokens.map((t) => (
+          <div
+            className={`w-full h-full grid place-items-center overflow-hidden ${
+              cellTokens.length === 1
+                ? "grid-cols-1"
+                : cellTokens.length <= 4
+                ? "grid-cols-2 p-[2px] gap-[1px]"
+                : "grid-cols-3 p-[1px] gap-[1px]"
+            }`}
+          >
+            {cellTokens.map((t, idx) => (
               <Token 
                 key={`${t.color}_${t.tokenIdx}`} 
                 color={t.color} 
                 tokenIdx={t.tokenIdx} 
                 isInteractive={!!(isMyTurn && game?.has_rolled && eligibleMoves.includes(t.tokenIdx) && myColor === t.color)}
                 onClick={() => handleMoveToken(t.tokenIdx)}
+                sizeClass={
+                  cellTokens.length === 1
+                    ? "!w-[80%] !h-[80%]"
+                    : cellTokens.length === 2
+                    ? "!w-[15px] !h-[15px] sm:!w-[17px] sm:!h-[17px]"
+                    : cellTokens.length <= 4
+                    ? "!w-[13px] !h-[13px] sm:!w-[15px] sm:!h-[15px]"
+                    : "!w-[10px] !h-[10px] sm:!w-[12px] sm:!h-[12px]"
+                }
+                wrapperClass={cellTokens.length === 3 && idx === 2 ? "col-span-2" : ""}
               />
             ))}
           </div>
@@ -672,24 +694,24 @@ export default function LudoAIPage() {
                   </div>
 
                   {/* Finished Tokens */}
-                  <div className="absolute left-2.5 top-1/2 -translate-y-1/2 flex flex-wrap gap-1 max-w-[32px] justify-center z-10">
+                  <div className="absolute left-1 top-1/2 -translate-y-1/2 flex flex-col items-center justify-center gap-0.5 z-10 pointer-events-none">
                     {tokensAtHome.RED.map((t) => (
-                      <Token key={t.tokenIdx} color="RED" tokenIdx={t.tokenIdx} isInteractive={false} />
+                      <Token key={t.tokenIdx} color="RED" tokenIdx={t.tokenIdx} isInteractive={false} sizeClass="!w-3 !h-3 sm:!w-3.5 sm:!h-3.5" />
                     ))}
                   </div>
-                  <div className="absolute top-2.5 left-1/2 -translate-x-1/2 flex flex-wrap gap-1 max-h-[32px] justify-center z-10">
+                  <div className="absolute top-1 left-1/2 -translate-x-1/2 flex flex-row items-center justify-center gap-0.5 z-10 pointer-events-none">
                     {tokensAtHome.GREEN.map((t) => (
-                      <Token key={t.tokenIdx} color="GREEN" tokenIdx={t.tokenIdx} isInteractive={false} />
+                      <Token key={t.tokenIdx} color="GREEN" tokenIdx={t.tokenIdx} isInteractive={false} sizeClass="!w-3 !h-3 sm:!w-3.5 sm:!h-3.5" />
                     ))}
                   </div>
-                  <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex flex-wrap gap-1 max-w-[32px] justify-center z-10">
+                  <div className="absolute right-1 top-1/2 -translate-y-1/2 flex flex-col items-center justify-center gap-0.5 z-10 pointer-events-none">
                     {tokensAtHome.YELLOW.map((t) => (
-                      <Token key={t.tokenIdx} color="YELLOW" tokenIdx={t.tokenIdx} isInteractive={false} />
+                      <Token key={t.tokenIdx} color="YELLOW" tokenIdx={t.tokenIdx} isInteractive={false} sizeClass="!w-3 !h-3 sm:!w-3.5 sm:!h-3.5" />
                     ))}
                   </div>
-                  <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex flex-wrap gap-1 max-h-[32px] justify-center z-10">
+                  <div className="absolute bottom-1 left-1/2 -translate-x-1/2 flex flex-row items-center justify-center gap-0.5 z-10 pointer-events-none">
                     {tokensAtHome.BLUE.map((t) => (
-                      <Token key={t.tokenIdx} color="BLUE" tokenIdx={t.tokenIdx} isInteractive={false} />
+                      <Token key={t.tokenIdx} color="BLUE" tokenIdx={t.tokenIdx} isInteractive={false} sizeClass="!w-3 !h-3 sm:!w-3.5 sm:!h-3.5" />
                     ))}
                   </div>
                 </div>

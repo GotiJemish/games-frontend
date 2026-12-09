@@ -177,7 +177,7 @@ const executeLocalMove = (
 const getCSSColor = (c: string) => {
     if (c === "RED") return "#ef4444";
     if (c === "GREEN") return "#10b981";
-    if (c === "YELLOW") return "#f59e0b";
+    if (c === "YELLOW") return "#eab308";
     if (c === "BLUE") return "#3b82f6";
     if (c.startsWith("COLOR_")) {
         const num = parseInt(c.replace("COLOR_", ""), 10);
@@ -444,12 +444,16 @@ export default function LudoLocalPage() {
     color: tokenColor, 
     tokenIdx, 
     isInteractive, 
-    onClick 
+    onClick,
+    sizeClass = "w-[84%] h-[84%]",
+    wrapperClass = ""
   }: { 
     color: string; 
     tokenIdx: number; 
     isInteractive: boolean; 
-    onClick?: () => void 
+    onClick?: () => void;
+    sizeClass?: string;
+    wrapperClass?: string;
   }) => {
     return (
       <button
@@ -459,7 +463,7 @@ export default function LudoLocalPage() {
         }}
         disabled={!isInteractive}
         title={`${tokenColor} Token ${tokenIdx + 1}`}
-        className={`relative flex items-center justify-center transition-transform w-8 h-8 md:w-10 md:h-10 ${isInteractive ? "scale-110 cursor-pointer animate-pulse z-10 drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]" : "cursor-default drop-shadow-md z-0"}`}
+        className={`relative flex items-center justify-center transition-transform ${sizeClass} ${wrapperClass} ${isInteractive ? "scale-110 cursor-pointer animate-pulse z-10 drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]" : "cursor-default drop-shadow-md z-0"}`}
       >
         <PlayerToken theme={pawnTheme} color={getCSSColor(tokenColor)} size="100%" />
       </button>
@@ -514,14 +518,32 @@ export default function LudoLocalPage() {
         {label && !cellTokens.length && <span className="text-sm font-black opacity-90">{label}</span>}
         
         {cellTokens.length > 0 && (
-          <div className={`grid gap-0.5 justify-center items-center ${cellTokens.length > 1 ? "grid-cols-2 p-0.5" : "grid-cols-1"}`}>
-            {cellTokens.map((t) => (
+          <div
+            className={`w-full h-full grid place-items-center overflow-hidden ${
+              cellTokens.length === 1
+                ? "grid-cols-1"
+                : cellTokens.length <= 4
+                ? "grid-cols-2 p-[2px] gap-[1px]"
+                : "grid-cols-3 p-[1px] gap-[1px]"
+            }`}
+          >
+            {cellTokens.map((t, idx) => (
               <Token 
                 key={`${t.color}_${t.tokenIdx}`} 
                 color={t.color} 
                 tokenIdx={t.tokenIdx} 
                 isInteractive={!!(isMyTurn && game?.has_rolled && eligibleMoves.includes(t.tokenIdx) && myColor === t.color)}
                 onClick={() => handleMoveToken(t.tokenIdx)}
+                sizeClass={
+                  cellTokens.length === 1
+                    ? "w-[82%] h-[82%]"
+                    : cellTokens.length === 2
+                    ? "w-[15px] h-[15px] sm:w-[17px] sm:h-[17px]"
+                    : cellTokens.length <= 4
+                    ? "w-[13px] h-[13px] sm:w-[15px] sm:h-[15px]"
+                    : "w-[10px] h-[10px] sm:w-[12px] sm:h-[12px]"
+                }
+                wrapperClass={cellTokens.length === 3 && idx === 2 ? "col-span-2" : ""}
               />
             ))}
           </div>
@@ -787,26 +809,34 @@ export default function LudoLocalPage() {
                     </div>
 
                     {/* Finished Tokens */}
-                    <div className="absolute left-2.5 top-1/2 -translate-y-1/2 flex flex-wrap gap-1 max-w-[32px] justify-center z-10">
-                    {tokensAtHome.RED.map((t) => (
-                      <PlayerToken key={t.tokenIdx} theme={pawnTheme} color={getCSSColor("RED")} size="100%" />
-                    ))}
-                  </div>
-                  <div className="absolute top-2.5 left-1/2 -translate-x-1/2 flex flex-wrap gap-1 max-h-[32px] justify-center z-10">
-                    {tokensAtHome.GREEN.map((t) => (
-                      <PlayerToken key={t.tokenIdx} theme={pawnTheme} color={getCSSColor("GREEN")} size="100%" />
-                    ))}
-                  </div>
-                  <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex flex-wrap gap-1 max-w-[32px] justify-center z-10">
-                    {tokensAtHome.YELLOW.map((t) => (
-                      <PlayerToken key={t.tokenIdx} theme={pawnTheme} color={getCSSColor("YELLOW")} size="100%" />
-                    ))}
-                  </div>
-                  <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex flex-wrap gap-1 max-h-[32px] justify-center z-10">
-                    {tokensAtHome.BLUE.map((t) => (
-                      <PlayerToken key={t.tokenIdx} theme={pawnTheme} color={getCSSColor("BLUE")} size="100%" />
-                    ))}
-                  </div>
+                    <div className="absolute left-1 top-1/2 -translate-y-1/2 flex flex-col items-center justify-center gap-0.5 z-10 pointer-events-none">
+                      {tokensAtHome.RED.map((t) => (
+                        <div key={t.tokenIdx} className="w-3 h-3 sm:w-3.5 sm:h-3.5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]">
+                          <PlayerToken theme={pawnTheme} color={getCSSColor("RED")} size="100%" />
+                        </div>
+                      ))}
+                    </div>
+                    <div className="absolute top-1 left-1/2 -translate-x-1/2 flex flex-row items-center justify-center gap-0.5 z-10 pointer-events-none">
+                      {tokensAtHome.GREEN.map((t) => (
+                        <div key={t.tokenIdx} className="w-3 h-3 sm:w-3.5 sm:h-3.5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]">
+                          <PlayerToken theme={pawnTheme} color={getCSSColor("GREEN")} size="100%" />
+                        </div>
+                      ))}
+                    </div>
+                    <div className="absolute right-1 top-1/2 -translate-y-1/2 flex flex-col items-center justify-center gap-0.5 z-10 pointer-events-none">
+                      {tokensAtHome.YELLOW.map((t) => (
+                        <div key={t.tokenIdx} className="w-3 h-3 sm:w-3.5 sm:h-3.5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]">
+                          <PlayerToken theme={pawnTheme} color={getCSSColor("YELLOW")} size="100%" />
+                        </div>
+                      ))}
+                    </div>
+                    <div className="absolute bottom-1 left-1/2 -translate-x-1/2 flex flex-row items-center justify-center gap-0.5 z-10 pointer-events-none">
+                      {tokensAtHome.BLUE.map((t) => (
+                        <div key={t.tokenIdx} className="w-3 h-3 sm:w-3.5 sm:h-3.5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]">
+                          <PlayerToken theme={pawnTheme} color={getCSSColor("BLUE")} size="100%" />
+                        </div>
+                      ))}
+                    </div>
                 </div>
               </div>
             </div>
