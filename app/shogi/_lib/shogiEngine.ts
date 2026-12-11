@@ -1,5 +1,4 @@
 export type ShogiColor = "SENTE" | "GOTE";
-
 export type HandBasePiece = "R" | "B" | "G" | "S" | "N" | "L" | "P";
 
 export interface ShogiMove {

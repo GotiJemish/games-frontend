@@ -773,8 +773,8 @@ export default function MonopolyLocalPage() {
                 <div className="flex-1 flex flex-col justify-center items-center my-4 space-y-4">
                   {/* Dice Box */}
                   <div className="flex gap-4">
-                    <Dice val={dice1} isRolling={isRolling} onClick={() => {}} disabled={true} color="RED" />
-                    <Dice val={dice2} isRolling={isRolling} onClick={() => {}} disabled={true} color="BLUE" />
+                    <Dice val={dice1} isRolling={isRolling} onClick={() => {}} disabled={true} color={players[currentTurn]?.color || "RED"} />
+                    <Dice val={dice2} isRolling={isRolling} onClick={() => {}} disabled={true} color={players[currentTurn]?.color || "RED"} />
                   </div>
 
                   {/* Info prompt */}

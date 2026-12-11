@@ -1182,7 +1182,7 @@ export default function LudoOnlinePage() {
                           isRolling={isRolling}
                           onClick={handleRollDice}
                           disabled={!isMyTurn || !!game?.has_rolled || isRolling || isActionPending}
-                          color={myColor || "RED"}
+                          color={game?.current_turn || myColor || "RED"}
                         />
                       )}
                     </div>

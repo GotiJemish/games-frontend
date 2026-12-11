@@ -898,7 +898,7 @@ export default function SnakeLadderOnlinePage() {
                           isRolling={isRolling}
                           onClick={handleRollDice}
                           disabled={!isMyTurn || isRolling}
-                          color={myColor || "RED"}
+                          color={game?.current_turn || myColor || "RED"}
                         />
                       )}
                     </div>

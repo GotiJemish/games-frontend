@@ -679,8 +679,8 @@ export default function MonopolyOnlinePage() {
                 <div className="flex-1 flex flex-col justify-center items-center my-4 space-y-4">
                   {/* Dice Box */}
                   <div className="flex gap-4">
-                    <Dice val={onlineGame.last_roll ? Math.ceil(onlineGame.last_roll / 2) : 1} isRolling={isRolling} onClick={() => {}} disabled={true} color="RED" />
-                    <Dice val={onlineGame.last_roll ? Math.floor(onlineGame.last_roll / 2) : 1} isRolling={isRolling} onClick={() => {}} disabled={true} color="BLUE" />
+                    <Dice val={onlineGame.last_roll ? Math.ceil(onlineGame.last_roll / 2) : 1} isRolling={isRolling} onClick={() => {}} disabled={true} color={onlineGame.current_turn || "RED"} />
+                    <Dice val={onlineGame.last_roll ? Math.floor(onlineGame.last_roll / 2) : 1} isRolling={isRolling} onClick={() => {}} disabled={true} color={onlineGame.current_turn || "RED"} />
                   </div>
 
                   {/* Active turn display */}
