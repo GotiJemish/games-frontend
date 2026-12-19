@@ -114,7 +114,7 @@ function promotePieceCode(piece: string): string {
 }
 
 function inPromotionZone(row: number, color: ShogiColor): boolean {
-  return color === "SENTE" ? row <= 2 : row >= 6;
+  return color === "SENTE" ? row <= 2 : row >= 6; 
 }
 
 function isDeadEndRank(base: string, row: number, color: ShogiColor): boolean {

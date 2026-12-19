@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useId } from "react";
+import React, { memo, useId } from "react";
 
 interface PlayerTokenSubProps {
   color?: string;
@@ -217,7 +217,12 @@ export function SweetCupcakeToken({ color, size = "100%", style }: PlayerTokenSu
 }
 
 // Router Component
-export default function PlayerToken({ theme = "CuteBoyCookie", color, size = "100%", style }: PlayerTokenProps) {
+const PlayerToken = memo(function PlayerToken({
+  theme = "CuteBoyCookie",
+  color,
+  size = "100%",
+  style,
+}: PlayerTokenProps) {
   switch (theme) {
     case "Classic":
       return <ClassicPawnToken color={color} size={size} style={style} />;
@@ -235,4 +240,6 @@ export default function PlayerToken({ theme = "CuteBoyCookie", color, size = "10
     default:
       return <CuteBoyCookie color={color} size={size} style={style} />;
   }
-}
+});
+
+export default PlayerToken;

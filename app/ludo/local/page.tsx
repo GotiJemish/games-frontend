@@ -1,13 +1,18 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Dice } from "@/app/_components/dice";
 import { 
   Users, ArrowLeft, Monitor, LogOut, Check, Sparkles, Play, Star
 } from "lucide-react";
-import { DynamicLudoBoard } from "../_components/DynamicLudoBoard";
 import PlayerToken from "@/app/_components/PlayerToken";
+
+const DynamicLudoBoard = dynamic(
+  () => import("../_components/DynamicLudoBoard").then((mod) => mod.DynamicLudoBoard),
+  { ssr: false }
+);
 
 // Track coordinate points around the Ludo board (0-51)
 const TRACK_COORDINATES: [number, number][] = [
@@ -43,6 +48,18 @@ const STARTING_TRACK_INDICES: Record<string, number> = {
 };
 
 const SAFE_TRACK_INDICES = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
+
+const MAX_PASS_PLAY_PLAYERS = 7;
+
+const PLAYER_COLOR_PALETTE = [
+  "RED",
+  "GREEN",
+  "YELLOW",
+  "BLUE",
+  "PURPLE",
+  "ORANGE",
+  "CYAN",
+];
 
 const COLOR_THEMES: Record<string, { bg: string; text: string; border: string; token: string; hover: string; tint: string; ring: string }> = {
   RED: { 
@@ -80,6 +97,33 @@ const COLOR_THEMES: Record<string, { bg: string; text: string; border: string; t
     hover: "hover:bg-blue-600",
     tint: "bg-blue-500/12",
     ring: "ring-blue-500/50"
+  },
+  PURPLE: {
+    bg: "bg-purple-600",
+    text: "text-purple-600 dark:text-purple-400",
+    border: "border-purple-500",
+    token: "bg-purple-500 shadow-purple-500/50 hover:shadow-purple-500/80",
+    hover: "hover:bg-purple-600",
+    tint: "bg-purple-500/12",
+    ring: "ring-purple-500/50"
+  },
+  ORANGE: {
+    bg: "bg-orange-600",
+    text: "text-orange-600 dark:text-orange-400",
+    border: "border-orange-500",
+    token: "bg-orange-500 shadow-orange-500/50 hover:shadow-orange-500/80",
+    hover: "hover:bg-orange-600",
+    tint: "bg-orange-500/12",
+    ring: "ring-orange-500/50"
+  },
+  CYAN: {
+    bg: "bg-cyan-600",
+    text: "text-cyan-600 dark:text-cyan-400",
+    border: "border-cyan-500",
+    token: "bg-cyan-500 shadow-cyan-500/50 hover:shadow-cyan-500/80",
+    hover: "hover:bg-cyan-600",
+    tint: "bg-cyan-500/12",
+    ring: "ring-cyan-500/50"
   }
 };
 
@@ -106,27 +150,59 @@ interface ChatMessage {
   message: string;
 }
 
-// Local mode utilities
-const getLocalAbsolutePosition = (color: string, stepCount: number): number => {
-  if (stepCount < 0 || stepCount > 50) return -1;
-  const start = STARTING_TRACK_INDICES[color];
-  return (start + stepCount) % 52;
+// Local mode utilities supporting both classic 4-arm board and dynamic N-player (up to 7) board
+const getTrackGeometry = (activeColors: string[], useDynamicBoard: boolean) => {
+  if (!useDynamicBoard) {
+    return {
+      homeGoal: 56,
+      safeIndices: SAFE_TRACK_INDICES,
+      getAbsPos: (color: string, stepCount: number): number => {
+        if (stepCount < 0 || stepCount > 50) return -1;
+        const start = STARTING_TRACK_INDICES[color];
+        if (start === undefined) return -1;
+        return (start + stepCount) % 52;
+      },
+    };
+  }
+
+  const numPlayers = Math.max(2, activeColors.length);
+  const trackSize = numPlayers * 13;
+  const homeStretchStart = trackSize - 2;
+  const homeGoal = trackSize + 4;
+  const safeIndices = new Set<number>();
+  for (let i = 0; i < numPlayers; i++) {
+    safeIndices.add(i * 13);
+    safeIndices.add(i * 13 + 8);
+  }
+
+  return {
+    homeGoal,
+    safeIndices,
+    getAbsPos: (color: string, stepCount: number): number => {
+      if (stepCount < 0 || stepCount > homeStretchStart) return -1;
+      const idx = activeColors.indexOf(color);
+      if (idx === -1) return -1;
+      return (idx * 13 + stepCount) % trackSize;
+    },
+  };
 };
 
 const getLocalNextTurn = (current: string, activeColors: string[]): string => {
-  const ORDER = ["RED", "GREEN", "YELLOW", "BLUE"];
-  const filtered = ORDER.filter(c => activeColors.includes(c));
-  if (!filtered.length) return current;
-  const idx = filtered.indexOf(current);
-  return filtered[(idx + 1) % filtered.length];
+  if (!activeColors.length) return current;
+  const idx = activeColors.indexOf(current);
+  if (idx === -1) return activeColors[0];
+  return activeColors[(idx + 1) % activeColors.length];
 };
 
 const executeLocalMove = (
   boardState: Record<string, number[]>,
   color: string,
   tokenIdx: number,
-  roll: number
-): { boardState: Record<string, number[]>; captured: boolean; message: string } => {
+  roll: number,
+  activeColors: string[],
+  useDynamicBoard: boolean
+): { boardState: Record<string, number[]>; captured: boolean; message: string; homeGoal: number } => {
+  const { homeGoal, safeIndices, getAbsPos } = getTrackGeometry(activeColors, useDynamicBoard);
   const tokens = [...boardState[color]];
   const currPos = tokens[tokenIdx];
   let newPos = currPos;
@@ -142,16 +218,16 @@ const executeLocalMove = (
   const nextBoardState = { ...boardState, [color]: tokens };
   let captured = false;
   let captureMsg = "";
-  const absPos = getLocalAbsolutePosition(color, newPos);
+  const absPos = getAbsPos(color, newPos);
 
-  if (absPos !== -1 && !SAFE_TRACK_INDICES.has(absPos)) {
+  if (absPos !== -1 && !safeIndices.has(absPos)) {
     Object.entries(nextBoardState).forEach(([oppColor, oppTokens]) => {
       if (oppColor === color) return;
       const updatedOppTokens = [...oppTokens];
       let oppUpdated = false;
       
       updatedOppTokens.forEach((oppPos, oppIdx) => {
-        const oppAbs = getLocalAbsolutePosition(oppColor, oppPos);
+        const oppAbs = getAbsPos(oppColor, oppPos);
         if (oppAbs === absPos) {
           updatedOppTokens[oppIdx] = -1; // Reset to yard
           oppUpdated = true;
@@ -167,18 +243,21 @@ const executeLocalMove = (
   }
 
   let message = `${color} token ${tokenIdx + 1} moved to step ${newPos}.`;
-  if (newPos === 56) message += " Reached Home!";
+  if (newPos === homeGoal) message += " Reached Home!";
   if (captured) message += captureMsg;
 
-  return { boardState: nextBoardState, captured, message };
+  return { boardState: nextBoardState, captured, message, homeGoal };
 };
 
-// Helper to convert strings like 'COLOR_5' into vibrant HSL hexes
+// Helper to convert color tokens into vibrant CSS hexes
 const getCSSColor = (c: string) => {
     if (c === "RED") return "#ef4444";
     if (c === "GREEN") return "#10b981";
     if (c === "YELLOW") return "#eab308";
     if (c === "BLUE") return "#3b82f6";
+    if (c === "PURPLE") return "#9333ea";
+    if (c === "ORANGE") return "#f97316";
+    if (c === "CYAN") return "#06b6d4";
     if (c.startsWith("COLOR_")) {
         const num = parseInt(c.replace("COLOR_", ""), 10);
         const hue = (num * 137.5) % 360;
@@ -197,38 +276,48 @@ const getCSSColor = (c: string) => {
 export default function LudoLocalPage() {
   const [isStarted, setIsStarted] = useState(false);
 
-  // Setup state
+  // Setup state (supports 2 to 7 players in Pass & Play)
   const [isCustomMode, setIsCustomMode] = useState(false);
-  const [localPlayerCount, setLocalPlayerCount] = useState<2 | 3 | 4>(2);
+  const [localPlayerCount, setLocalPlayerCount] = useState<number>(2);
   const [customPlayerCount, setCustomPlayerCount] = useState<number>(5);
   const [customPawnCount, setCustomPawnCount] = useState<number>(4);
   const [localPlayerNames, setLocalPlayerNames] = useState<Record<string, string>>({
     RED: "Player 1",
     GREEN: "Player 2",
     YELLOW: "Player 3",
-    BLUE: "Player 4"
+    BLUE: "Player 4",
+    PURPLE: "Player 5",
+    ORANGE: "Player 6",
+    CYAN: "Player 7"
   });
   
   const pawnTheme = "CuteBoyCookie";
 
-  // Generate dynamic colors for >4 players
+  // Active player colors (up to 7 players)
   const allActiveColors = useMemo(() => {
+    const count = Math.min(MAX_PASS_PLAY_PLAYERS, Math.max(2, isCustomMode ? customPlayerCount : localPlayerCount));
     if (!isCustomMode) {
-      if (localPlayerCount === 2) return ["RED", "YELLOW"];
-      if (localPlayerCount === 3) return ["RED", "GREEN", "YELLOW"];
-      return ["RED", "GREEN", "YELLOW", "BLUE"];
+      if (count === 2) return ["RED", "YELLOW"];
+      if (count === 3) return ["RED", "GREEN", "YELLOW"];
+      if (count === 4) return ["RED", "GREEN", "YELLOW", "BLUE"];
     }
-    const colors = ["RED", "GREEN", "YELLOW", "BLUE"];
-    for (let i = 4; i < customPlayerCount; i++) {
-      colors.push(`COLOR_${i + 1}`);
-    }
-    return colors;
+    return PLAYER_COLOR_PALETTE.slice(0, count);
   }, [isCustomMode, localPlayerCount, customPlayerCount]);
 
   // Game state
   const [localGame, setLocalGame] = useState<GameState | null>(null);
   const [localLogs, setLocalLogs] = useState<ChatMessage[]>([]);
   const [isRolling, setIsRolling] = useState(false);
+
+  const activeMatchColors = useMemo(
+    () => (localGame ? localGame.players.map((p) => p.color) : allActiveColors),
+    [localGame, allActiveColors]
+  );
+  const useDynamicBoard = isCustomMode || activeMatchColors.length > 4;
+  const activeHomeGoal = useMemo(
+    () => getTrackGeometry(activeMatchColors, useDynamicBoard).homeGoal,
+    [activeMatchColors, useDynamicBoard]
+  );
 
   const logContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -283,7 +372,7 @@ export default function LudoLocalPage() {
       let logMsg = `${activePlayer.username} (${turnColor}) rolled a ${roll}.`;
 
       // Check valid moves locally
-      const canMove = getEligibleMoves(turnColor, tokens, roll).length > 0;
+      const canMove = getEligibleMoves(turnColor, tokens, roll, activeHomeGoal).length > 0;
       
       if (!canMove) {
         const activeColors = localGame.players.map(p => p.color);
@@ -327,14 +416,16 @@ export default function LudoLocalPage() {
       }
     });
 
-    const { boardState: nextBoardState, captured, message } = executeLocalMove(
-      boardStateCopy, turnColor, tokenIdx, roll
+    const activeColors = localGame.players.map(p => p.color);
+    const dynamicMode = isCustomMode || activeColors.length > 4;
+    const { boardState: nextBoardState, captured, message, homeGoal } = executeLocalMove(
+      boardStateCopy, turnColor, tokenIdx, roll, activeColors, dynamicMode
     );
 
     const updatedGame: GameState = { ...localGame, board_state: nextBoardState };
     let logMsg = message;
 
-    const hasWon = nextBoardState[turnColor].every(pos => pos === 56);
+    const hasWon = nextBoardState[turnColor].every(pos => pos === homeGoal);
     if (hasWon) {
       updatedGame.status = "finished";
       updatedGame.winner = turnColor;
@@ -372,14 +463,14 @@ export default function LudoLocalPage() {
   const myColor = game?.current_turn; 
   const isMyTurn = game?.status === "playing";
 
-  const getEligibleMoves = (col: string, tokens: number[], roll: number | null): number[] => {
+  const getEligibleMoves = (col: string, tokens: number[], roll: number | null, homeGoal = activeHomeGoal): number[] => {
     if (roll === null || !Array.isArray(tokens)) return [];
     const eligible: number[] = [];
     tokens.forEach((pos, idx) => {
-      if (pos === 56) return;
+      if (pos === homeGoal) return;
       if (pos === -1) {
         if (roll === 6) eligible.push(idx);
-      } else if (pos + roll <= 56) {
+      } else if (pos + roll <= homeGoal) {
         eligible.push(idx);
       }
     });
@@ -388,12 +479,24 @@ export default function LudoLocalPage() {
 
   const eligibleMoves = useMemo(() => {
     if (!game || !myColor || !isMyTurn || !game.has_rolled || game.last_roll === null) return [];
-    return getEligibleMoves(myColor, game.board_state[myColor], game.last_roll);
-  }, [game, myColor, isMyTurn]);
+    const tokens = game.board_state[myColor];
+    if (!Array.isArray(tokens)) return [];
+    const roll = game.last_roll;
+    const eligible: number[] = [];
+    tokens.forEach((pos, idx) => {
+      if (pos === activeHomeGoal) return;
+      if (pos === -1) {
+        if (roll === 6) eligible.push(idx);
+      } else if (pos + roll <= activeHomeGoal) {
+        eligible.push(idx);
+      }
+    });
+    return eligible;
+  }, [game, myColor, isMyTurn, activeHomeGoal]);
 
   const tokensByCell = useMemo(() => {
     const cells: Record<string, { color: string; tokenIdx: number; stepCount: number }[]> = {};
-    if (!game || game.status === "waiting") return cells;
+    if (!game || game.status === "waiting" || useDynamicBoard) return cells;
 
     Object.entries(game.board_state).forEach(([color, tokens]) => {
       if (!Array.isArray(tokens)) return;
@@ -404,14 +507,19 @@ export default function LudoLocalPage() {
         let c = -1;
 
         if (stepCount >= 51 && stepCount <= 55) {
-          const coord = HOME_COLUMN_COORDINATES[color][stepCount - 51];
-          r = coord[0];
-          c = coord[1];
+          const coord = HOME_COLUMN_COORDINATES[color]?.[stepCount - 51];
+          if (coord) {
+            r = coord[0];
+            c = coord[1];
+          }
         } else if (stepCount >= 0 && stepCount <= 50) {
-          const absIdx = (STARTING_TRACK_INDICES[color] + stepCount) % 52;
-          const coord = TRACK_COORDINATES[absIdx];
-          r = coord[0];
-          c = coord[1];
+          const startIdx = STARTING_TRACK_INDICES[color];
+          if (startIdx !== undefined) {
+            const absIdx = (startIdx + stepCount) % 52;
+            const coord = TRACK_COORDINATES[absIdx];
+            r = coord[0];
+            c = coord[1];
+          }
         }
 
         if (r !== -1 && c !== -1) {
@@ -423,7 +531,7 @@ export default function LudoLocalPage() {
     });
 
     return cells;
-  }, [game]);
+  }, [game, useDynamicBoard]);
 
   const tokensAtHome = useMemo(() => {
     const home: Record<string, { tokenIdx: number }[]> = { RED: [], GREEN: [], YELLOW: [], BLUE: [] };
@@ -640,14 +748,14 @@ export default function LudoLocalPage() {
 
             {!isCustomMode ? (
               <div>
-                <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-cyan-400/80 mb-2">Total Players (Standard)</label>
+                <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-cyan-400/80 mb-2">Total Players (Max 7)</label>
                 <div className="grid grid-cols-3 gap-2">
-                  {[2, 3, 4].map((num) => (
+                  {[2, 3, 4, 5, 6, 7].map((num) => (
                     <button
                       key={num}
                       type="button"
-                      onClick={() => setLocalPlayerCount(num as 2 | 3 | 4)}
-                      className={`py-3 rounded-[4px] border font-mono text-xs font-bold transition-all cursor-pointer ${localPlayerCount === num 
+                      onClick={() => setLocalPlayerCount(num)}
+                      className={`py-2.5 rounded-[4px] border font-mono text-xs font-bold transition-all cursor-pointer ${localPlayerCount === num 
                           ? "bg-gradient-to-b from-emerald-500 to-teal-700 text-white border-emerald-300/40 btn-3d" 
                           : "bg-slate-100 dark:bg-[#040914] border-slate-300 dark:border-cyan-500/20 text-muted-foreground hover:border-cyan-500/50"
                         }`}
@@ -660,11 +768,11 @@ export default function LudoLocalPage() {
             ) : (
               <div className="space-y-4">
                 <div>
-                  <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-cyan-400/80 mb-2">Total Players: {customPlayerCount}</label>
+                  <label className="block font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-cyan-400/80 mb-2">Total Players: {customPlayerCount} (Max 7)</label>
                   <input 
-                    type="range" min="2" max="20" 
+                    type="range" min="2" max={MAX_PASS_PLAY_PLAYERS} 
                     value={customPlayerCount}
-                    onChange={(e) => setCustomPlayerCount(Number(e.target.value))}
+                    onChange={(e) => setCustomPlayerCount(Math.min(MAX_PASS_PLAY_PLAYERS, Math.max(2, Number(e.target.value))))}
                     className="w-full h-2 bg-slate-200 rounded-[4px] appearance-none cursor-pointer dark:bg-slate-700 accent-emerald-500"
                   />
                 </div>
@@ -687,7 +795,7 @@ export default function LudoLocalPage() {
                 {allActiveColors.map((col, i) => (
                   <div key={col}>
                     <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                      Player {i+1} {i < 4 ? `(${col})` : ""}
+                      Player {i+1} ({col})
                     </span>
                     <input
                       type="text"
@@ -723,43 +831,46 @@ export default function LudoLocalPage() {
         <div className="w-full max-w-[1100px] mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_390px] xl:grid-cols-[minmax(0,1fr)_420px] gap-5 items-stretch relative z-10">
           {/* Left / Center Stage: HUD Bar + 3D Board */}
           <div className="flex flex-col items-center justify-center gap-2.5">
-            {!isCustomMode && (
-              <div className="w-full max-w-[min(610px,calc(100vh-152px))] bg-card/95 border border-border rounded-[5px] px-4 py-2.5 flex items-center justify-between gap-3 surface-3d backdrop-blur-xl">
-                <div className="flex items-center gap-2.5">
-                  <span className="px-2 py-0.5 rounded-[3px] bg-emerald-500/15 border border-emerald-500/30 font-mono text-[10px] font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-300">
-                    LUDO // LOCAL
-                  </span>
-                  <span className="font-mono text-xs text-muted-foreground hidden sm:inline">
-                    {game?.players.length || 0} Players
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2 font-mono text-xs font-bold">
-                  {game?.status === "finished" ? (
-                    <span className="inline-flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
-                      <Sparkles className="w-3.5 h-3.5" /> WINNER: {game.winner}
-                    </span>
-                  ) : (
-                    <>
-                      <span className={`w-2.5 h-2.5 rounded-full ${COLOR_THEMES[game?.current_turn || "RED"]?.bg} animate-pulse`} />
-                      <span className="text-muted-foreground uppercase tracking-wider text-[11px]">
-                        TURN: <strong className={COLOR_THEMES[game?.current_turn || "RED"]?.text}>{game?.players.find(p => p.color === game.current_turn)?.username || game?.current_turn}</strong>
-                      </span>
-                    </>
-                  )}
-                </div>
+            <div className="w-full max-w-[min(610px,calc(100vh-152px))] bg-card/95 border border-border rounded-[5px] px-4 py-2.5 flex items-center justify-between gap-3 surface-3d backdrop-blur-xl">
+              <div className="flex items-center gap-2.5">
+                <span className="px-2 py-0.5 rounded-[3px] bg-emerald-500/15 border border-emerald-500/30 font-mono text-[10px] font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-300">
+                  LUDO // LOCAL
+                </span>
+                <span className="font-mono text-xs text-muted-foreground hidden sm:inline">
+                  {game?.players.length || 0} Players
+                </span>
               </div>
-            )}
 
-            {isCustomMode ? (
+              <div className="flex items-center gap-2 font-mono text-xs font-bold">
+                {game?.status === "finished" ? (
+                  <span className="inline-flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
+                    <Sparkles className="w-3.5 h-3.5" /> WINNER: {game.winner}
+                  </span>
+                ) : (
+                  <>
+                    <span className={`w-2.5 h-2.5 rounded-full ${COLOR_THEMES[game?.current_turn || "RED"]?.bg} animate-pulse`} />
+                    <span className="text-muted-foreground uppercase tracking-wider text-[11px]">
+                      TURN: <strong className={COLOR_THEMES[game?.current_turn || "RED"]?.text}>{game?.players.find(p => p.color === game.current_turn)?.username || game?.current_turn}</strong>
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {useDynamicBoard ? (
               <DynamicLudoBoard 
-                numPlayers={game?.players.length || customPlayerCount}
-                numPawns={customPawnCount}
+                numPlayers={game?.players.length || activeMatchColors.length}
+                numPawns={isCustomMode ? customPawnCount : 4}
                 activeColors={game?.players.map(p => p.color) || []}
                 boardState={game?.board_state || {}}
-                onTokenClick={(color, idx) => handleMoveToken(idx)}
+                onTokenClick={(color, idx) => {
+                  if (color === myColor && eligibleMoves.includes(idx)) {
+                    handleMoveToken(idx);
+                  }
+                }}
                 currentTurn={game?.current_turn || null}
                 pawnTheme={pawnTheme}
+                eligibleTokenIndices={isMyTurn && game?.has_rolled ? eligibleMoves : []}
               />
             ) : (
               <div className="w-full max-w-[min(610px,calc(100vh-152px))] aspect-square bg-card/95 border border-slate-300 dark:border-cyan-500/35 rounded-[6px] p-3 md:p-4 surface-3d relative transition-all">
@@ -859,13 +970,13 @@ export default function LudoLocalPage() {
               </div>
 
               <div className="space-y-4 text-sm">
-                {/* 2x2 Desktop Player Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-0.5">
+                {/* Desktop Player Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-52 overflow-y-auto pr-0.5">
                   {game?.players.map((p) => {
                     const isTurn = game?.status === "playing" && game?.current_turn === p.color;
                     const theme = COLOR_THEMES[p.color];
                     const totalTokens = Array.isArray(game?.board_state?.[p.color]) ? game.board_state[p.color].length : 4;
-                    const homeGoal = isCustomMode ? (game?.players.length || 4) * 13 + 4 : 56;
+                    const homeGoal = activeHomeGoal;
                     const homeCount = Array.isArray(game?.board_state?.[p.color])
                       ? game.board_state[p.color].filter((pos) => pos === homeGoal).length
                       : 0;

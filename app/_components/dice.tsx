@@ -1,7 +1,4 @@
 "use client";
-
-import React from "react";
-
 interface DiceProps {
   val: number;
   isRolling: boolean;
@@ -35,7 +32,9 @@ const NAMED_COLORS: Record<string, string> = {
   PURPLE: "#a855f7",
   PLUM: "#9333ea",
   ORCHID: "#ec4899",
+  PINK: "#ec4899",
   ORANGE: "#f97316",
+  CYAN: "#06b6d4",
   WHITE: "#f1f5f9",
   SENTE: "#f59e0b",
   GOTE: "#475569",

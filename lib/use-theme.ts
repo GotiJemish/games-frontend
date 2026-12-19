@@ -155,11 +155,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     [pathname]
   );
 
-  return React.createElement(
-    ThemeContext.Provider,
-    { value: { theme, toggle, mounted, navbarConfig, setNavbarConfig } },
-    children
+  const contextValue = useMemo(
+    () => ({ theme, toggle, mounted, navbarConfig, setNavbarConfig }),
+    [theme, toggle, mounted, navbarConfig, setNavbarConfig]
   );
+
+  return React.createElement(ThemeContext.Provider, { value: contextValue }, children);
 }
 
 export function useTheme() {

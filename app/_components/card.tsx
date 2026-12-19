@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { memo, useCallback, useEffect, useRef } from "react";
 import Link from "next/link";
 import { Sparkles, ArrowUpRight, LucideIcon } from "lucide-react";
 import { Button } from "./button";
@@ -19,7 +19,11 @@ interface CardProps {
   buttonText?: string;
 }
 
-export function Card({
+/**
+ * 3D interactive arcade card using RAF-throttled direct DOM transform & glare updates
+ * so cursor movement runs at native refresh rate with zero React re-renders.
+ */
+export const Card = memo(function Card({
   name,
   description,
   route,
@@ -30,31 +34,65 @@ export function Card({
   shadow,
   badge = "Arcade Mode",
   icon: IconComponent,
-  buttonText = "Launch Module"
+  buttonText = "Launch Module",
 }: CardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 20, active: false });
+  const glareRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number | null>(null);
+  const pointerPosRef = useRef({ x: 0, y: 0, w: 1, h: 1 });
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, []);
+
+  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     const el = cardRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width;
-    const y = (e.clientY - rect.top) / rect.height;
-    const rx = (0.5 - y) * 8;
-    const ry = (x - 0.5) * 9;
-    setTilt({
-      rx,
-      ry,
-      gx: x * 100,
-      gy: y * 100,
-      active: true
-    });
-  };
+    pointerPosRef.current = {
+      x: (e.clientX - rect.left) / (rect.width || 1),
+      y: (e.clientY - rect.top) / (rect.height || 1),
+      w: rect.width,
+      h: rect.height,
+    };
 
-  const handleMouseLeave = () => {
-    setTilt({ rx: 0, ry: 0, gx: 50, gy: 20, active: false });
-  };
+    if (rafRef.current !== null) return;
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+      const cardEl = cardRef.current;
+      const glareEl = glareRef.current;
+      if (!cardEl) return;
+
+      const { x, y } = pointerPosRef.current;
+      const rx = (0.5 - y) * 8;
+      const ry = (x - 0.5) * 9;
+      cardEl.style.transitionDuration = "75ms";
+      cardEl.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
+
+      if (glareEl) {
+        glareEl.style.opacity = "1";
+        glareEl.style.background = `radial-gradient(300px circle at ${(x * 100).toFixed(1)}% ${(y * 100).toFixed(1)}%, rgba(34, 211, 238, 0.18), transparent 62%)`;
+      }
+    });
+  }, []);
+
+  const handleMouseLeave = useCallback(() => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (cardRef.current) {
+      cardRef.current.style.transitionDuration = "220ms";
+      cardRef.current.style.transform = "rotateX(0deg) rotateY(0deg) translateY(0px)";
+    }
+    if (glareRef.current) {
+      glareRef.current.style.opacity = "0";
+    }
+  }, []);
 
   return (
     <div style={{ perspective: "1000px" }} className="h-full">
@@ -63,12 +101,10 @@ export function Card({
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         style={{
-          transform: tilt.active
-            ? `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateY(-4px)`
-            : "rotateX(0deg) rotateY(0deg) translateY(0px)",
+          transform: "rotateX(0deg) rotateY(0deg) translateY(0px)",
           transformStyle: "preserve-3d",
         }}
-        className={`relative h-full bg-gradient-to-b from-card to-surface-elevated/95 backdrop-blur-xl border ${borderColor} rounded-[6px] p-7 transition-transform duration-200 ease-out flex flex-col justify-between surface-3d ${shadow} group overflow-hidden`}
+        className={`relative h-full bg-gradient-to-b from-card to-surface-elevated/95 backdrop-blur-xl border ${borderColor} rounded-[6px] p-7 transition-transform duration-200 ease-out will-change-transform flex flex-col justify-between surface-3d ${shadow} group overflow-hidden`}
       >
         {/* Top Holographic Conduit Bar */}
         <div
@@ -81,11 +117,8 @@ export function Card({
 
         {/* Dynamic Cyan Holographic Specular Glare */}
         <div
-          className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-          style={{
-            opacity: tilt.active ? 1 : 0,
-            background: `radial-gradient(300px circle at ${tilt.gx}% ${tilt.gy}%, rgba(34, 211, 238, 0.18), transparent 62%)`
-          }}
+          ref={glareRef}
+          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300"
           aria-hidden
         />
 
@@ -137,4 +170,4 @@ export function Card({
       </div>
     </div>
   );
-}
+});

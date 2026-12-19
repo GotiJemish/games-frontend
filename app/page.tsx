@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import Link from "next/link";
 import {
   Gamepad2,
@@ -28,10 +29,9 @@ import {
 import { useGameConfig } from "@/lib/use-game-config";
 import { Button } from "./_components/button";
 import { Card } from "./_components/card";
+import { GoogleAdSlot } from "./_components/google-ad";
 
-export default function GameLobby() {
-
-  const games = [
+const ARCADE_GAMES = [
     {
       id: "ludo",
       name: "Classic Ludo",
@@ -344,22 +344,19 @@ export default function GameLobby() {
       shadow: "hover:shadow-amber-500/20",
       badge: "2-6 Players"
     }
-  ];
+];
 
+export default function GameLobby() {
   const { config: allConfigs } = useGameConfig();
 
-  // Build config map from the array response
-  const configs: Record<string, { is_public: boolean }> = {};
-  if (Array.isArray(allConfigs)) {
-    allConfigs.forEach((cfg: { id: string; is_public: boolean }) => {
-      configs[cfg.id] = { is_public: cfg.is_public };
-    });
-  }
-
-  const visibleGames = games.filter(game => {
-    const config = configs[game.id];
-    return config ? config.is_public : true;
-  });
+  const visibleGames = useMemo(() => {
+    if (!Array.isArray(allConfigs)) return ARCADE_GAMES;
+    const configs: Record<string, boolean> = {};
+    for (const cfg of allConfigs as { id: string; is_public: boolean }[]) {
+      configs[cfg.id] = cfg.is_public;
+    }
+    return ARCADE_GAMES.filter((game) => configs[game.id] ?? true);
+  }, [allConfigs]);
 
   return (
     <main className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center px-4 py-10 md:p-10 transition-colors duration-300 relative overflow-hidden">
@@ -460,6 +457,9 @@ export default function GameLobby() {
             />
           ))}
         </div>
+
+        {/* Google AdSense Home Inline Slot */}
+        <GoogleAdSlot placement="home-inline" format="horizontal" />
 
         {/* Footer */}
         <div className="flex flex-wrap justify-center items-center gap-4 md:gap-6 text-xs font-mono text-muted-foreground border-t border-border pt-7 select-none">

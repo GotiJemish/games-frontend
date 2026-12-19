@@ -102,3 +102,24 @@ return (
   </GameGate>
 );
 ```
+
+
+---
+
+## 📢 Google Ads (Google AdSense)
+
+Google AdSense integration lives exclusively in `games-frontend` (not `games-app`):
+
+- `lib/ads.ts`: Environment-driven publisher/slot configuration & test-mode helpers.
+- `app/_components/google-ad.tsx`: `GoogleAdSlot` and `RouteAdBanner` responsive ad containers (automatically hidden on `/admin`, handles App Router route changes and prevents zero-width slot initialization).
+- `app/layout.tsx`: Injects `<meta name="google-adsense-account" ...>` and the `adsbygoogle.js` `Script` when `NEXT_PUBLIC_ADSENSE_CLIENT_ID` is configured, plus `RouteAdBanner` below page content.
+- `app/page.tsx`: Displays the `home-inline` responsive ad unit above the footer.
+- `app/ads.txt/route.ts`: Dynamically serves `/ads.txt` from `NEXT_PUBLIC_ADSENSE_CLIENT_ID`.
+
+Configure in `games-frontend/.env`:
+```env
+NEXT_PUBLIC_ADS_ENABLED=true
+NEXT_PUBLIC_ADSENSE_CLIENT_ID=ca-pub-XXXXXXXXXXXXXXXX
+NEXT_PUBLIC_ADSENSE_SLOT_HOME_INLINE=1234567890
+NEXT_PUBLIC_ADSENSE_SLOT_BOTTOM_BANNER=0987654321
+```

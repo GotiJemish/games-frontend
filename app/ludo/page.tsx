@@ -25,7 +25,7 @@ export default function LudoLobby() {
     {
       id: "local",
       name: "Pass & Play",
-      description: "Play offline on a single device. Features turn-based rolling, active coin selections, and home tracks.",
+      description: "Play offline on a single device with 2 to 7 players. Features dynamic multi-player boards, active coin selections, and home tracks.",
       route: "/ludo/local",
       icon: Monitor,
       color: "from-red-500 to-rose-600",
@@ -33,7 +33,7 @@ export default function LudoLobby() {
       bgGradient: "bg-red-500/10 dark:bg-red-550/20",
       borderColor: "border-red-500/20 hover:border-red-500/50",
       shadow: "shadow-red-500/10 hover:shadow-red-500/25",
-      badge: "Local 2-4P"
+      badge: "Local 2-7P"
     },
     {
       id: "online",

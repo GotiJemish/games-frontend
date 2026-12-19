@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import dynamic from "next/dynamic";
 import axios from "axios";
 import api, { getWsUrl } from "@/lib/axios";
 import { Dice } from "@/app/_components/dice";
@@ -9,7 +10,11 @@ import {
   User, ArrowLeft, Check, LogOut, Send,
   MessageSquare, AlertCircle, Sparkles, Globe, Copy, Users, Plus, Star
 } from "lucide-react";
-import { DynamicLudoBoard } from "../_components/DynamicLudoBoard";
+
+const DynamicLudoBoard = dynamic(
+  () => import("../_components/DynamicLudoBoard").then((mod) => mod.DynamicLudoBoard),
+  { ssr: false }
+);
 
 // Track coordinate points around the Ludo board (0-51)
 const TRACK_COORDINATES: [number, number][] = [
