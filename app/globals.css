@@ -474,6 +474,22 @@ body {
   filter: drop-shadow(0 1px 1px rgba(0,0,0,0.5)) !important;
 }
 
+/* Smooth MindiCoat Card Play & Trick Reveal Transitions */
+@keyframes mindi-card-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.mindi-card-enter {
+  animation: mindi-card-enter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 
 
 

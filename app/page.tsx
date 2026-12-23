@@ -24,7 +24,8 @@ import {
   Trees,
   Factory,
   Type,
-  Layers
+  Layers,
+  Spade
 } from "lucide-react";
 import { useGameConfig } from "@/lib/use-game-config";
 import { Button } from "./_components/button";
@@ -343,6 +344,19 @@ const ARCADE_GAMES = [
       borderColor: "border-amber-500/25 hover:border-amber-500/60",
       shadow: "hover:shadow-amber-500/20",
       badge: "2-6 Players"
+    },
+    {
+      id: "mindicoat",
+      name: "MindiCoat",
+      description: "4-player Indian trick-taking partnership card game. Trigger Cut-Hukum trump and capture all four 10s!",
+      route: "/mindicoat",
+      icon: Spade,
+      color: "from-emerald-500 to-teal-600",
+      accentColor: "text-emerald-600 dark:text-emerald-400",
+      bgGradient: "bg-emerald-500/10 dark:bg-emerald-500/20",
+      borderColor: "border-emerald-500/25 hover:border-emerald-500/60",
+      shadow: "hover:shadow-emerald-500/20",
+      badge: "4P Cards"
     }
 ];
 

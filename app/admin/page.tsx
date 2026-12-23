@@ -42,7 +42,8 @@ const GAME_NAMES: Record<string, string> = {
   "pachisi": "Pachisi",
   "scrabble": "Scrabble",
   "cluedo": "Cluedo (Tudor Close)",
-  "jenga": "Jenga Tower"
+  "jenga": "Jenga Tower",
+  "mindicoat": "MindiCoat (Dehla Pakad)"
 };
 
 const ADMIN_AUTH_EVENT = "admin-auth-change";

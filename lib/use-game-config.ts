@@ -69,7 +69,16 @@ export function useGameConfig(gameId?: string): { config: ConfigValue | null; lo
           setConfig(data);
         }
       })
-      .catch(err => console.error(`Failed to load config for ${key}:`, err))
+      .catch(err => {
+        if (!cancelled && gameId) {
+          setConfig({
+            id: gameId,
+            is_public: true,
+            modes_enabled: ["local", "online", "ai"],
+          });
+        }
+        console.warn(`Using default config for ${key}:`, err?.message ?? err);
+      })
       .finally(() => {
         if (!cancelled) {
           setLoading(false);

@@ -74,6 +74,7 @@ function getDefaultNavbarConfig(path: string): NavbarConfig {
     scrabble: "Scrabble",
     cluedo: "Cluedo",
     jenga: "Jenga",
+    mindicoat: "MindiCoat",
   };
   const gameName = gameNames[game] || game.charAt(0).toUpperCase() + game.slice(1);
 
