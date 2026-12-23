@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import axios from "axios";
-import api from "@/lib/axios";
+import api, { getWsUrl } from "@/lib/axios";
 import Link from "next/link";
 import { Dice } from "@/app/_components/dice";
 import { 
@@ -144,10 +144,6 @@ export default function SnakeLadderOnlinePage() {
   const logContainerRef = useRef<HTMLDivElement | null>(null);
   const chatContainerRef = useRef<HTMLDivElement | null>(null);
 
-  // Resolve API Base URL
-  const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/";
-  const httpUrl = apiBaseUrl.endsWith("/") ? apiBaseUrl : `${apiBaseUrl}/`;
-
   // Autoscroll active deck feed without scrolling the outer viewport
   useEffect(() => {
     if (logContainerRef.current) {
@@ -179,9 +175,7 @@ export default function SnakeLadderOnlinePage() {
     pendingWsMessagesRef.current = [];
     if (wsRef.current) wsRef.current.close();
 
-    const wsProto = httpUrl.startsWith("https") ? "wss:" : "ws:";
-    const cleanHost = httpUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
-    const wsUrl = `${wsProto}//${cleanHost}/games/${gId}/ws?username=${encodeURIComponent(uName)}`;
+    const wsUrl = getWsUrl(`/games/${gId}/ws?username=${encodeURIComponent(uName)}`);
 
     const ws = new WebSocket(wsUrl);
     wsRef.current = ws;

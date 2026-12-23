@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import axios from "axios";
-import api from "@/lib/axios";
+import api, { getWsUrl } from "@/lib/axios";
 import { 
   Coins, ArrowLeft, Globe, Copy, Send, 
   ShieldAlert, CheckCircle2, ChevronRight, HelpCircle, LogOut
@@ -166,9 +166,6 @@ export default function MonopolyOnlinePage() {
   const intentionalLeaveRef = useRef(false);
   const feedContainerRef = useRef<HTMLDivElement | null>(null);
 
-  const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/";
-  const httpUrl = apiBaseUrl.endsWith("/") ? apiBaseUrl : `${apiBaseUrl}/`;
-
   // Autoscroll feed inside container without scrolling outer viewport
   useEffect(() => {
     if (feedContainerRef.current) {
@@ -196,9 +193,7 @@ export default function MonopolyOnlinePage() {
     pendingWsMessagesRef.current = [];
     if (wsRef.current) wsRef.current.close();
 
-    const wsProto = httpUrl.startsWith("https") ? "wss:" : "ws:";
-    const cleanHost = httpUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
-    const wsUrl = `${wsProto}//${cleanHost}/games/${gId}/ws?username=${encodeURIComponent(uName)}`;
+    const wsUrl = getWsUrl(`/games/${gId}/ws?username=${encodeURIComponent(uName)}`);
 
     const ws = new WebSocket(wsUrl);
     wsRef.current = ws;

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import axios from "axios";
-import api from "@/lib/axios";
+import api, { getWsUrl } from "@/lib/axios";
 import { useTheme } from "@/lib/use-theme";
 import { User, Play, Award, Globe, Users, Copy, Send } from "lucide-react";
 
@@ -34,16 +34,12 @@ export default function CheckersOnline() {
 
   const wsRef = useRef<WebSocket | null>(null);
   const chatBottomRef = useRef<HTMLDivElement | null>(null);
-  const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/";
-  const httpUrl = apiBaseUrl.endsWith("/") ? apiBaseUrl : `${apiBaseUrl}/`;
 
   useEffect(() => { chatBottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [chatMessages]);
 
   const connectWebSocket = (gId: string, uName: string) => {
     if (wsRef.current) wsRef.current.close();
-    const wsProto = httpUrl.startsWith("https") ? "wss:" : "ws:";
-    const cleanHost = httpUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
-    const wsUrl = `${wsProto}//${cleanHost}/checkers/${gId}/ws?username=${encodeURIComponent(uName)}`;
+    const wsUrl = getWsUrl(`/checkers/${gId}/ws?username=${encodeURIComponent(uName)}`);
     const ws = new WebSocket(wsUrl);
     wsRef.current = ws;
 

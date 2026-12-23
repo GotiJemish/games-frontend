@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import axios from "axios";
-import api from "@/lib/axios";
+import api, { getWsUrl } from "@/lib/axios";
 import Link from "next/link";
 import { useTheme } from "@/lib/use-theme";
 import { 
@@ -68,10 +68,6 @@ export default function TicTacToeAI() {
   const intentionalLeaveRef = useRef(false);
   const feedContainerRef = useRef<HTMLDivElement | null>(null);
 
-  // Resolve API URLs
-  const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/";
-  const httpUrl = apiBaseUrl.endsWith("/") ? apiBaseUrl : `${apiBaseUrl}/`;
-
   const handleLeaveGame = useCallback(() => {
     intentionalLeaveRef.current = true;
     pendingWsMessagesRef.current = [];
@@ -124,9 +120,7 @@ export default function TicTacToeAI() {
     pendingWsMessagesRef.current = [];
     if (wsRef.current) wsRef.current.close();
 
-    const wsProto = httpUrl.startsWith("https") ? "wss:" : "ws:";
-    const cleanHost = httpUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
-    const wsUrl = `${wsProto}//${cleanHost}/tic-tac-toe/${gId}/ws?username=${encodeURIComponent(uName)}`;
+    const wsUrl = getWsUrl(`/tic-tac-toe/${gId}/ws?username=${encodeURIComponent(uName)}`);
 
     const ws = new WebSocket(wsUrl);
     wsRef.current = ws;

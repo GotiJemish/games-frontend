@@ -1,10 +1,15 @@
 import type { NextConfig } from "next";
 
+const allowedDevOrigins = (process.env.ALLOWED_DEV_ORIGINS ?? "localhost,127.0.0.1")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
-  allowedDevOrigins: ["192.168.1.11", "localhost", "127.0.0.1", "192.168.1.*"],
+  allowedDevOrigins,
   experimental: {
     optimizePackageImports: ["lucide-react", "chess.js"],
   },

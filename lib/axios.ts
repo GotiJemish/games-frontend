@@ -11,18 +11,20 @@ export function getApiBaseUrl(): string {
       (!envUrl || /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(envUrl))
     ) {
       const proto = window.location.protocol === 'https:' ? 'https:' : 'http:';
-      let port = '8000';
+      const defaultPort = process.env.NEXT_PUBLIC_BACKEND_PORT || '8000';
+      let port = defaultPort;
       if (envUrl) {
         try {
-          port = new URL(envUrl).port || '8000';
+          port = new URL(envUrl).port || defaultPort;
         } catch {
-          port = '8000';
+          port = defaultPort;
         }
       }
       return `${proto}//${pageHost}:${port}/`;
     }
   }
-  const fallback = envUrl || 'http://127.0.0.1:8000/';
+  const defaultPort = process.env.NEXT_PUBLIC_BACKEND_PORT || '8000';
+  const fallback = envUrl || `http://127.0.0.1:${defaultPort}/`;
   return fallback.endsWith('/') ? fallback : `${fallback}/`;
 }
 

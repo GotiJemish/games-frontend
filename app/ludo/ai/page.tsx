@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
 import axios from "axios";
-import api from "@/lib/axios";
+import api, { getWsUrl } from "@/lib/axios";
 import { Dice } from "@/app/_components/dice";
 import {
   User, ArrowLeft, Play, Check, LogOut,
@@ -129,10 +129,6 @@ export default function LudoAIPage() {
   const intentionalLeaveRef = useRef(false);
   const logContainerRef = useRef<HTMLDivElement | null>(null);
 
-  // Resolve API Base URL
-  const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/";
-  const httpUrl = apiBaseUrl.endsWith("/") ? apiBaseUrl : `${apiBaseUrl}/`;
-
   // Autoscroll logs inside container without scrolling window
   useEffect(() => {
     if (logContainerRef.current) {
@@ -146,9 +142,7 @@ export default function LudoAIPage() {
     pendingWsMessagesRef.current = [];
     setIsWsConnected(false);
 
-    const wsProto = httpUrl.startsWith("https") ? "wss:" : "ws:";
-    const cleanHost = httpUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
-    const wsUrl = `${wsProto}//${cleanHost}/games/${gId}/ws?username=${encodeURIComponent(uName)}`;
+    const wsUrl = getWsUrl(`/games/${gId}/ws?username=${encodeURIComponent(uName)}`);
 
     const ws = new WebSocket(wsUrl);
     wsRef.current = ws;
