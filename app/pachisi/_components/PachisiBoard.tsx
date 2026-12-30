@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Sparkles, Crown, Shield, Award } from "lucide-react";
 import {
   ARM_FOR_COLOR,

@@ -59,7 +59,6 @@ export default function MindiCoatOnline() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [gameId, setGameId] = useState("");
   const [copied, setCopied] = useState(false);
-
   const [onlineGame, setOnlineGame] = useState<GameState | null>(null);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [chatInput, setChatInput] = useState("");

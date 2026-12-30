@@ -7,7 +7,6 @@ import { GameGate } from "../_components/game-gate";
 import { BackgroundBlur } from "../_components/utils";
 
 export default function CheckersLobby() {
-
   const modes = [
     {
       id: "ai",

@@ -47,18 +47,15 @@ export default function ChaturangaOnline() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isStartingMatch, setIsStartingMatch] = useState(false);
   const [copiedText, setCopiedText] = useState(false);
-
   const [gameId, setGameId] = useState("");
   const [onlineGame, setOnlineGame] = useState<GameState | null>(null);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [chatInput, setChatInput] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
-
   const wsRef = useRef<WebSocket | null>(null);
   const pendingWsMessagesRef = useRef<string[]>([]);
   const intentionalLeaveRef = useRef(false);
   const feedContainerRef = useRef<HTMLDivElement | null>(null);
-
   const handleLeaveGame = useCallback(() => {
     intentionalLeaveRef.current = true;
     pendingWsMessagesRef.current = [];

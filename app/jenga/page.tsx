@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
 import { BackgroundBlur } from "../_components/utils";
 import { Cpu, Users, Globe, ArrowLeft, Layers, Sparkles } from "lucide-react";

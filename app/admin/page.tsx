@@ -43,7 +43,8 @@ const GAME_NAMES: Record<string, string> = {
   "scrabble": "Scrabble",
   "cluedo": "Cluedo (Tudor Close)",
   "jenga": "Jenga Tower",
-  "mindicoat": "MindiCoat (Dehla Pakad)"
+  "mindicoat": "MindiCoat (Dehla Pakad)",
+  "teen-patti": "Royal Teen Patti"
 };
 
 const ADMIN_AUTH_EVENT = "admin-auth-change";

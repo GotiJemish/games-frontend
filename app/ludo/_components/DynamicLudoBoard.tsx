@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import { useTheme } from "@/lib/use-theme";
 import PlayerToken from "@/app/_components/PlayerToken";
 

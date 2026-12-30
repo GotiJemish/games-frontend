@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Swords, Footprints, Heart, Shield, Flame, Lock, Coins, SkipForward, Skull } from "lucide-react";
 import {
   ELEMENTS,

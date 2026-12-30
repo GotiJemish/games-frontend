@@ -1,6 +1,6 @@
 "use client";
 
-import React, { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Crown, Eye, Lock, Sparkles } from "lucide-react";
 import {
   LastTrickInfo,

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { memo, useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { Megaphone } from "lucide-react";
 import {

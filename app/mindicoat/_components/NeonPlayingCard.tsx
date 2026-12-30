@@ -1,6 +1,6 @@
 "use client";
 
-import React, { memo, useId } from "react";
+import { memo, useId } from "react";
 import { MindiSuit, cardRank, cardSuit, formatCardLabel } from "../_lib/mindiEngine";
 
 interface NeonPlayingCardProps {

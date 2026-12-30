@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Factory, Train, Wrench, Beer, Landmark, Compass, Coins, TrendingUp, Trophy } from "lucide-react";
 import {
   BrassBoardState,

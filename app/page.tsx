@@ -357,6 +357,19 @@ const ARCADE_GAMES = [
       borderColor: "border-emerald-500/25 hover:border-emerald-500/60",
       shadow: "hover:shadow-emerald-500/20",
       badge: "4P Cards"
+    },
+    {
+      id: "teen-patti",
+      name: "Teen Patti",
+      description: "2-6 player Indian 3-card Poker. Play Blind or Seen, call Side Shows, and chase a Pure Sequence or Trail!",
+      route: "/teen-patti",
+      icon: Sparkles,
+      color: "from-purple-600 to-rose-600",
+      accentColor: "text-purple-600 dark:text-purple-400",
+      bgGradient: "bg-purple-500/10 dark:bg-purple-500/20",
+      borderColor: "border-purple-500/25 hover:border-purple-500/60",
+      shadow: "hover:shadow-purple-500/20",
+      badge: "2-6P Poker"
     }
 ];
 

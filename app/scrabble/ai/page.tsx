@@ -39,7 +39,6 @@ export default function ScrabbleAI() {
   const [color, setColor] = useState<ScrabbleColor>("RED");
   const [isJoined, setIsJoined] = useState(false);
   const [isStartingMatch, setIsStartingMatch] = useState(false);
-
   const [onlineGame, setOnlineGame] = useState<GameState | null>(null);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [errorMsg, setErrorMsg] = useState("");

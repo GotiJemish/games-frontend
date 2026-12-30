@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useTheme } from "@/lib/use-theme";
 import { BackgroundBlur } from "../../_components/utils";
 import { PachisiBoard, PACHISI_COLOR_META } from "../_components/PachisiBoard";

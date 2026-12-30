@@ -1,7 +1,6 @@
 export type CatanColor = "RED" | "BLUE" | "ORANGE" | "WHITE";
 export type ResourceType = "wood" | "brick" | "sheep" | "wheat" | "ore";
 export type TileResource = ResourceType | "desert";
-
 export const RESOURCES: ResourceType[] = ["wood", "brick", "sheep", "wheat", "ore"];
 export const CATAN_COLORS: CatanColor[] = ["RED", "BLUE", "ORANGE", "WHITE"];
 

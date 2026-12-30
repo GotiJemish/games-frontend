@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Shuffle, RotateCcw, Send, ArrowLeftRight, SkipForward, Trophy, Star } from "lucide-react";
 import {
   LETTER_POINTS,
